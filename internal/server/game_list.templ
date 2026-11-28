@@ -1,9 +1,13 @@
 package server
 
-import "github.com/koenvanzuijlen/outpost/internal/database"
+import (
+	"github.com/koenvanzuijlen/outpost/internal/database"
+	"github.com/koenvanzuijlen/outpost/internal/database/dbgen"
+	"strconv"
+)
 
 // gameListView renders the page of a list: the name, the description, the actions, the sort form and the games of
-// the list as game cards with their status and rating.
+// the list as game cards with their status, their rating and a control that removes the game from the list.
 templ gameListView(page gameListPage) {
 	@layout("") {
 		<header class="game-list__header">
@@ -36,7 +40,7 @@ templ gameListView(page gameListPage) {
 			<ul class="game-grid">
 				for _, entry := range page.Games {
 					<li>
-						@gameCard(entry.Game, database.GameStatus(derefOrZero(entry.Status)), derefOrZero(entry.Rating))
+						@gameListEntry(page, entry)
 					</li>
 				}
 			</ul>
@@ -85,6 +89,24 @@ templ gameListActions(page gameListPage) {
 			<form method="post" action={ gameListURL(page.List.ID) + "/delete" }>
 				<p>Deletes the list. The games stay in your library and on your wishlist.</p>
 				<button type="submit">Really delete</button>
+			</form>
+		</details>
+	</div>
+}
+
+// gameListEntry is one game on a list page: the game card with its status and rating, and a × over the cover that
+// opens the confirm to remove the game from the list. The confirm returns to the page with the same sort.
+templ gameListEntry(page gameListPage, entry dbgen.ListGameListEntriesRow) {
+	<div class="game-list-entry">
+		@gameCard(entry.Game, database.GameStatus(derefOrZero(entry.Status)), derefOrZero(entry.Rating))
+		<details class="game-list-entry__remove">
+			<summary class="game-list-entry__remove-toggle">
+				@icon("x")
+				<span class="visually-hidden">Remove { entry.Game.Title } from the list</span>
+			</summary>
+			<form method="post" action={ gameURL(entry.Game.IgdbID) + "/lists/" + strconv.FormatInt(page.List.ID, 10) + "/remove" }>
+				<input type="hidden" name="next" value={ page.ReturnURL }/>
+				<button type="submit">Really remove</button>
 			</form>
 		</details>
 	</div>

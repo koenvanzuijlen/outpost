@@ -923,6 +923,78 @@
     outline-offset: -1px;
   }
 
+  /* An entry of a list page: a game card and the control that removes the game from the list. */
+  .game-list-entry {
+    position: relative;
+  }
+
+  /* The remove control covers the cover of the card: a box with the width of the card and the aspect ratio of the
+     cover. While it is closed, clicks go through it to the card link. */
+  .game-list-entry__remove {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    aspect-ratio: 264 / 374;
+    pointer-events: none;
+  }
+
+  /* The × is in the bottom right corner of the cover, because the status and the rating use the top corners. It shows
+     on hover and keyboard focus, like the overlays of the card. */
+  .game-list-entry__remove-toggle {
+    position: absolute;
+    inset-block-end: 0.5rem;
+    inset-inline-end: 0.5rem;
+    display: grid;
+    place-items: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-surface);
+    color: var(--color-text-muted);
+    list-style: none;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: auto;
+    transition: opacity 150ms ease-out;
+  }
+
+  .game-list-entry__remove-toggle::-webkit-details-marker {
+    display: none;
+  }
+
+  .game-list-entry__remove-toggle:hover {
+    border-color: var(--color-danger);
+    color: var(--color-danger);
+  }
+
+  .game-list-entry:is(:hover, :focus-within) .game-list-entry__remove-toggle,
+  .game-list-entry__remove[open] > .game-list-entry__remove-toggle {
+    opacity: 1;
+  }
+
+  /* The open control dims the cover and shows the confirm button in its middle. */
+  .game-list-entry__remove[open] {
+    display: grid;
+    place-items: center;
+    border-radius: 0.5rem;
+    background: color-mix(in oklch, var(--color-surface) 85%, transparent);
+    pointer-events: auto;
+  }
+
+  /* Touch screens have no hover, so the × always shows. These rules come after the base rule of the ×, so they win. */
+  @media (hover: none) {
+    .game-list-entry__remove-toggle {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .game-list-entry__remove-toggle {
+      transition: none;
+    }
+  }
+
   .library-edit {
     display: flex;
     flex-direction: column;
@@ -1246,7 +1318,8 @@
   .game-remove button,
   .admin-user__delete button,
   .game-list__delete button,
-  .game-list-links__remove button {
+  .game-list-links__remove button,
+  .game-list-entry__remove button {
     padding: 0.375rem 0.75rem;
     border: 1px solid var(--color-danger);
     border-radius: 0.5rem;
@@ -1261,7 +1334,8 @@
   .game-remove button:hover,
   .admin-user__delete button:hover,
   .game-list__delete button:hover,
-  .game-list-links__remove button:hover {
+  .game-list-links__remove button:hover,
+  .game-list-entry__remove button:hover {
     border-color: var(--color-danger-hover);
     background: var(--color-danger-hover);
     color: var(--color-danger-text);

@@ -473,3 +473,18 @@ func TestHandleRemoveFromGameList(t *testing.T) {
 		})
 	}
 }
+
+// TestHandleGameListRemoveForm checks that the remove form of a card sends the URL of the page with its sort as next.
+func TestHandleGameListRemoveForm(t *testing.T) {
+	server := newTestServer(t)
+	listID := createTestGameList(t, server, "RPGs")
+	addToTestGameList(t, server, listID)
+
+	w := getPage(t, server, "/lists/1?sort=title")
+	form := formByAction(t, w, "/games/1942/lists/1/remove")
+	for _, want := range []string{`name="next"`, `value="/lists/1?order=asc&amp;sort=title"`} {
+		if !strings.Contains(form, want) {
+			t.Errorf("remove form = %q, want it to contain %q", form, want)
+		}
+	}
+}
