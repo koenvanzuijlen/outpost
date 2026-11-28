@@ -180,3 +180,61 @@ func (server *Server) handleDeleteGameList(w http.ResponseWriter, r *http.Reques
 
 	http.Redirect(w, r, "/lists", http.StatusSeeOther)
 }
+
+// gameListsPage is the data for gameListsView: the lists of the user with their summaries, and the values and the
+// message of a failed create.
+type gameListsPage struct {
+	Lists       []database.GameListSummary
+	Name        string
+	Description string
+	Error       string
+}
+
+// renderGameLists renders the overview of the lists of the signed-in user with status. It fills page.Lists.
+func (server *Server) renderGameLists(w http.ResponseWriter, r *http.Request, status int, page gameListsPage) {
+	lists, err := server.store.ListGameLists(r.Context(), currentUser(r).ID)
+	if err != nil {
+		server.logger.Error("failed to list lists", "error", err)
+		server.renderServerError(w, r)
+		return
+	}
+	page.Lists = lists
+	server.renderComponent(w, r, status, gameListsView(page))
+}
+
+// handleGameLists renders the overview of the lists of the signed-in user, with the form that creates a list.
+func (server *Server) handleGameLists(w http.ResponseWriter, r *http.Request) {
+	server.renderGameLists(w, r, http.StatusOK, gameListsPage{})
+}
+
+// handleCreateGameList creates a list for the signed-in user. It reads form values name and description
+// (optional), and redirects to the page of the new list.
+func (server *Server) handleCreateGameList(w http.ResponseWriter, r *http.Request) {
+	details, problem := gameListDetailsFromForm(r)
+
+	if problem != "" {
+		server.renderGameLists(w, r, http.StatusBadRequest, gameListsPage{
+			Name:        details.Name,
+			Description: derefOrZero(details.Description),
+			Error:       problem,
+		})
+		return
+	}
+
+	list, err := server.store.CreateGameList(r.Context(), currentUser(r).ID, details)
+	if err != nil {
+		if errors.Is(err, database.ErrGameListNameTaken) {
+			server.renderGameLists(w, r, http.StatusBadRequest, gameListsPage{
+				Name:        details.Name,
+				Description: derefOrZero(details.Description),
+				Error:       "You already have a list with this name",
+			})
+			return
+		}
+		server.logger.Error("failed to create list", "error", err)
+		server.renderServerError(w, r)
+		return
+	}
+
+	http.Redirect(w, r, gameListURL(list.ID), http.StatusSeeOther)
+}

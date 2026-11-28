@@ -14,6 +14,7 @@ func TestMenuBar(t *testing.T) {
 		assertBodyContains(t, w, `action="/sign-out"`)
 		assertBodyNotContains(t, w, `href="/settings/export.json"`)
 		assertBodyContains(t, w, `href="/admin/users"`)
+		assertBodyContains(t, w, `href="/lists"`)
 	})
 
 	t.Run("signed in as user", func(t *testing.T) {

@@ -22,6 +22,14 @@ func gameListURL(listID int64) string {
 	return fmt.Sprintf("/lists/%d", listID)
 }
 
+// gameCountLabel returns the number of games in a list as text: "1 game" or "<n> games".
+func gameCountLabel(count int) string {
+	if count == 1 {
+		return "1 game"
+	}
+	return fmt.Sprintf("%d games", count)
+}
+
 // ratingScore returns the rating as a number of stars from 0.5 to 5, without trailing zeros ("4.5", "5").
 func ratingScore(rating int64) string {
 	starCount := float64(rating) / 2

@@ -9,6 +9,24 @@ import (
 	"github.com/koenvanzuijlen/outpost/internal/database/dbgen"
 )
 
+// TestGameCountLabel checks the singular and the plural of the game count of a list.
+func TestGameCountLabel(t *testing.T) {
+	tests := []struct {
+		count int
+		want  string
+	}{
+		{count: 0, want: "0 games"},
+		{count: 1, want: "1 game"},
+		{count: 2, want: "2 games"},
+	}
+
+	for _, tt := range tests {
+		if got := gameCountLabel(tt.count); got != tt.want {
+			t.Errorf("gameCountLabel(%d) = %q, want %q", tt.count, got, tt.want)
+		}
+	}
+}
+
 func TestDLCTitle(t *testing.T) {
 	tests := []struct {
 		name        string

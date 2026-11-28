@@ -3,6 +3,7 @@ package server
 import (
 	"errors"
 	"net/http"
+	"slices"
 	"strings"
 	"testing"
 
@@ -181,4 +182,137 @@ func TestHandleDeleteGameList(t *testing.T) {
 	if _, err := server.store.GetGameList(ctx, anna.ID, 2); err != nil {
 		t.Errorf("GetGameList(2) error = %v, want nil", err)
 	}
+}
+
+// TestHandleCreateGameList checks which new lists are created, and that a failed create adds no list.
+func TestHandleCreateGameList(t *testing.T) {
+	tests := []struct {
+		name         string
+		existing     string
+		body         string
+		wantStatus   int
+		wantLocation string
+		wantNames    []string
+	}{
+		{
+			name:         "name only",
+			body:         "name=RPGs",
+			wantStatus:   http.StatusSeeOther,
+			wantLocation: "/lists/1",
+			wantNames:    []string{"RPGs"},
+		},
+		{
+			name:         "with description",
+			body:         "name=RPGs&description=Long+games",
+			wantStatus:   http.StatusSeeOther,
+			wantLocation: "/lists/1",
+			wantNames:    []string{"RPGs"},
+		},
+		{
+			name:         "spaces",
+			body:         "name=+RPGs+",
+			wantStatus:   http.StatusSeeOther,
+			wantLocation: "/lists/1",
+			wantNames:    []string{"RPGs"},
+		},
+		{name: "empty name", body: "name=+", wantStatus: http.StatusBadRequest, wantNames: []string{}},
+		{
+			name:       "name too long",
+			body:       "name=" + strings.Repeat("a", 101),
+			wantStatus: http.StatusBadRequest,
+			wantNames:  []string{},
+		},
+		{
+			name:       "description too long",
+			body:       "name=RPGs&description=" + strings.Repeat("a", 1001),
+			wantStatus: http.StatusBadRequest,
+			wantNames:  []string{},
+		},
+		{
+			name:       "name taken",
+			existing:   "RPGs",
+			body:       "name=rpgs",
+			wantStatus: http.StatusBadRequest,
+			wantNames:  []string{"RPGs"},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			server := newTestServer(t)
+			if tt.existing != "" {
+				createTestGameList(t, server, tt.existing)
+			}
+
+			w := postForm(t, server, "/lists", tt.body)
+			if w.Code != tt.wantStatus {
+				t.Errorf("POST /lists status = %d, want %d", w.Code, tt.wantStatus)
+			}
+			assertLocation(t, w, tt.wantLocation)
+
+			summaries, err := server.store.ListGameLists(t.Context(), testUserID)
+			if err != nil {
+				t.Fatalf("ListGameLists() failed: %v", err)
+			}
+			names := []string{}
+			for _, s := range summaries {
+				names = append(names, s.List.Name)
+			}
+			if !slices.Equal(names, tt.wantNames) {
+				t.Errorf("ListGameLists() names = %v, want %v", names, tt.wantNames)
+			}
+		})
+	}
+}
+
+// TestHandleCreateGameListDescription checks that a new list stores its description.
+func TestHandleCreateGameListDescription(t *testing.T) {
+	server := newTestServer(t)
+
+	w := postForm(t, server, "/lists", "name=RPGs&description=Long+games")
+	if w.Code != http.StatusSeeOther {
+		t.Fatalf("POST /lists status = %d, want %d", w.Code, http.StatusSeeOther)
+	}
+
+	list, err := server.store.GetGameList(t.Context(), testUserID, 1)
+	if err != nil {
+		t.Fatalf("GetGameList() failed: %v", err)
+	}
+	if got := derefOrNil(list.Description); got != "Long games" {
+		t.Errorf("GetGameList() Description = %v, want %q", got, "Long games")
+	}
+}
+
+// TestHandleCreateGameListNameTaken checks that a name of another list shows the message and the typed name.
+func TestHandleCreateGameListNameTaken(t *testing.T) {
+	server := newTestServer(t)
+	createTestGameList(t, server, "RPGs")
+
+	w := postForm(t, server, "/lists", "name=rpgs")
+	if w.Code != http.StatusBadRequest {
+		t.Fatalf("POST /lists status = %d, want %d", w.Code, http.StatusBadRequest)
+	}
+	assertBodyContains(t, w, `You already have a list with this name`)
+	assertBodyContains(t, w, `value="rpgs"`)
+}
+
+// TestHandleGameListsRendersCards checks that the overview shows a card per list with its link and its game count.
+func TestHandleGameListsRendersCards(t *testing.T) {
+	server := newTestServer(t)
+	rpgs := createTestGameList(t, server, "RPGs")
+	addToTestGameList(t, server, rpgs)
+	createTestGameList(t, server, "Co-op")
+
+	w := getPage(t, server, "/lists")
+	assertBodyContains(t, w, `href="/lists/1"`)
+	assertBodyContains(t, w, `RPGs`)
+	assertBodyContains(t, w, `1 game`)
+	assertBodyContains(t, w, `href="/lists/2"`)
+	assertBodyContains(t, w, `0 games`)
+}
+
+// TestHandleGameListsEmpty checks the text of the overview for a user without lists.
+func TestHandleGameListsEmpty(t *testing.T) {
+	w := getPage(t, newTestServer(t), "/lists")
+	assertBodyContains(t, w, `You have no lists yet.`)
 }

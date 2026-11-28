@@ -1,0 +1,75 @@
+package server
+
+import "github.com/koenvanzuijlen/outpost/internal/database"
+
+// gameListsView renders the overview of the lists: one card per list, and the form that creates a list.
+templ gameListsView(page gameListsPage) {
+	@layout("") {
+		<h1>Lists</h1>
+		if len(page.Lists) > 0 {
+			<ul class="game-grid">
+				for _, list := range page.Lists {
+					<li>
+						@gameListCard(list)
+					</li>
+				}
+			</ul>
+		} else {
+			<p>You have no lists yet.</p>
+		}
+		<section class="game-list-create">
+			<h2>New list</h2>
+			@gameListCreateForm(page)
+		</section>
+	}
+}
+
+// gameListCard is the card of one list on the overview: the covers of up to 4 games in 2 rows, the name and the
+// game count. The whole card links to the list page. An empty list, or a list without covers, shows a list icon.
+templ gameListCard(summary database.GameListSummary) {
+	<a class="game-list-card" href={ gameListURL(summary.List.ID) }>
+		<span class="game-list-card__covers">
+			if len(summary.Covers) == 0 {
+				@icon("list")
+			}
+			for _, cover := range summary.Covers {
+				<img src={ cover } alt="" width="264" height="374" loading="lazy"/>
+			}
+		</span>
+		<span class="game-list-card__name">{ summary.List.Name }</span>
+		<span class="game-list-card__count">{ gameCountLabel(summary.GameCount) }</span>
+	</a>
+}
+
+// gameListCreateForm is the form that creates a list with a name and a description. It is prefilled with the values
+// of a failed attempt and shows its message.
+templ gameListCreateForm(page gameListsPage) {
+	<form class="account-form" method="post" action="/lists">
+		if page.Error != "" {
+			@accountFormError(page.Error)
+		}
+		<label class="account-form__field">
+			Name
+			<input
+				class="account-form__input"
+				type="text"
+				name="name"
+				required
+				maxlength="100"
+				autocomplete="off"
+				value={ page.Name }
+			/>
+		</label>
+		<label class="account-form__field">
+			Description
+			<textarea
+				class="account-form__input"
+				name="description"
+				maxlength="1000"
+				rows="3"
+			>{ page.Description }</textarea>
+			<span class="account-form__hint">Optional.</span>
+		</label>
+		<button class="account-form__submit" type="submit">Create list</button>
+	</form>
+}
