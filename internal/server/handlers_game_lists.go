@@ -8,6 +8,7 @@ import (
 
 	"github.com/koenvanzuijlen/outpost/internal/database"
 	"github.com/koenvanzuijlen/outpost/internal/database/dbgen"
+	"github.com/koenvanzuijlen/outpost/internal/igdb"
 )
 
 // The maximum lengths of the name and the description of a list, in characters.
@@ -237,4 +238,82 @@ func (server *Server) handleCreateGameList(w http.ResponseWriter, r *http.Reques
 	}
 
 	http.Redirect(w, r, gameListURL(list.ID), http.StatusSeeOther)
+}
+
+// handleAddToGameList adds a game to a list of the signed-in user, see database.Store.AddToGameList. It reads path
+// value igdbID and form value list_id, and redirects to the lists section of the game page. A game that is already
+// in the list counts as success.
+func (server *Server) handleAddToGameList(w http.ResponseWriter, r *http.Request) {
+	igdbID, ok := pathID(r, "igdbID")
+	if !ok {
+		server.renderError(w, r, http.StatusBadRequest, "Invalid IGDB ID")
+		return
+	}
+
+	listID, ok := formOptionalPositiveInt(r, "list_id")
+	if !ok {
+		server.renderError(w, r, http.StatusBadRequest, "Invalid list")
+		return
+	}
+	if listID == nil {
+		server.renderError(w, r, http.StatusBadRequest, "Choose a list")
+		return
+	}
+
+	game, err := server.igdbClient.GameByID(r.Context(), int(igdbID))
+	if err != nil {
+		if errors.Is(err, igdb.ErrGameNotFound) {
+			server.renderError(w, r, http.StatusNotFound, "Game not found")
+		} else {
+			server.logger.Error("failed to fetch game", "error", err)
+			server.renderServerError(w, r)
+		}
+		return
+	}
+
+	now := server.now().UTC()
+	err = server.store.AddToGameList(r.Context(), currentUser(r).ID, *listID, upsertGameParamsFromIGDB(game, now), now)
+	if err != nil {
+		if errors.Is(err, database.ErrGameListNotFound) {
+			server.renderError(w, r, http.StatusNotFound, "List not found")
+			return
+		}
+		server.logger.Error("failed to add to list", "error", err)
+		server.renderServerError(w, r)
+		return
+	}
+
+	http.Redirect(w, r, gameURL(igdbID)+"#lists", http.StatusSeeOther)
+}
+
+// handleRemoveFromGameList removes a game from a list of the signed-in user. It reads path values igdbID and listID
+// and form value next (optional). It redirects to next if next is a local path (see nextPath), and to the lists
+// section of the game page without next. A game that is not in the list counts as success.
+func (server *Server) handleRemoveFromGameList(w http.ResponseWriter, r *http.Request) {
+	igdbID, ok := pathID(r, "igdbID")
+	if !ok {
+		server.renderError(w, r, http.StatusBadRequest, "Invalid IGDB ID")
+		return
+	}
+
+	listID, ok := pathID(r, "listID")
+	if !ok {
+		server.renderError(w, r, http.StatusBadRequest, "Invalid list ID")
+		return
+	}
+
+	err := server.store.RemoveFromGameList(r.Context(), currentUser(r).ID, listID, igdbID)
+	if err != nil {
+		server.logger.Error("failed to remove from list", "error", err)
+		server.renderServerError(w, r)
+		return
+	}
+
+	next := r.PostFormValue("next")
+	if next == "" {
+		next = gameURL(igdbID) + "#lists"
+	} else {
+		next = nextPath(next)
+	}
+	http.Redirect(w, r, next, http.StatusSeeOther)
 }

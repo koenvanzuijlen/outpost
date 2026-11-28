@@ -24,9 +24,9 @@ func signInURL(r *http.Request) string {
 	return "/sign-in?" + values.Encode()
 }
 
-// nextPath returns raw if it is a local path, and "/" otherwise. The sign-in pages redirect to the result, so a link
-// cannot send the user to another site. A local path starts with one "/" that no "/" or "\" follows. It has no
-// scheme, no host and no control characters.
+// nextPath returns raw if it is a local path, and "/" otherwise. The sign-in pages and the form that removes a game
+// from a list redirect to the result, so a link or a form cannot send the user to another site. A local path starts
+// with one "/" that no "/" or "\" follows. It has no scheme, no host and no control characters.
 func nextPath(raw string) string {
 	if !strings.HasPrefix(raw, "/") {
 		return "/"

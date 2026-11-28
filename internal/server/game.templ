@@ -8,8 +8,8 @@ import (
 )
 
 // gameView renders the game page as a header and sections, in this order: the IGDB details, the DLC (only for a base
-// game), your library, your copies and your playthroughs. The library and playthrough sections show only for a game in
-// the library that is not wishlisted.
+// game), your library, your copies, your playthroughs and your lists. The library and playthrough sections show only
+// for a game in the library that is not wishlisted.
 templ gameView(page gamePage) {
 	{{ inLibrary := page.Details.UserGame != nil && !page.Details.UserGame.Wishlisted }}
 	@layout("") {
@@ -24,6 +24,7 @@ templ gameView(page gamePage) {
 		if inLibrary {
 			@gamePlaythroughs(page)
 		}
+		@gameListsSection(page)
 	}
 }
 
@@ -405,4 +406,45 @@ templ gameRemove(page gamePage) {
 			<button type="submit">Really remove</button>
 		</form>
 	</details>
+}
+
+// gameListsSection is the section with the lists of the user: the lists that hold the game, each a link to the
+// list with a confirm that removes the game from it, and a form that adds the game to one of the other lists. A
+// user without lists gets a link to the lists page instead.
+templ gameListsSection(page gamePage) {
+	<section class="page-section" id="lists">
+		<h2>Your lists</h2>
+		if len(page.GameLists) == 0 && len(page.GameListOptions) == 0 {
+			<p>You have no lists yet. <a href="/lists">Create a list</a></p>
+		} else if len(page.GameLists) == 0 {
+			<p>Not in any of your lists.</p>
+		} else {
+			<ul class="game-list-links">
+				for _, list := range page.GameLists {
+					<li class="game-list-links__item">
+						<a href={ gameListURL(list.ID) }>{ list.Name }</a>
+						<details class="game-list-links__remove">
+							<summary>Remove <span class="visually-hidden">from { list.Name }</span></summary>
+							<form method="post" action={ gameURL(page.Details.Game.IgdbID) + "/lists/" + strconv.FormatInt(list.ID, 10) + "/remove" }>
+								<button type="submit">Really remove</button>
+							</form>
+						</details>
+					</li>
+				}
+			</ul>
+		}
+		if len(page.GameListOptions) > 0 {
+			<form class="add-form" method="post" action={ gameURL(page.Details.Game.IgdbID) + "/lists" }>
+				<label class="add-form__field">
+					List
+					<select class="add-form__input" name="list_id">
+						for _, list := range page.GameListOptions {
+							<option value={ strconv.FormatInt(list.ID, 10) }>{ list.Name }</option>
+						}
+					</select>
+				</label>
+				<button class="add-form__submit" type="submit">Add to list</button>
+			</form>
+		}
+	</section>
 }

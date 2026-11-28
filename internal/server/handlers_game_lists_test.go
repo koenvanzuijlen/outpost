@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/koenvanzuijlen/outpost/internal/database"
+	"github.com/koenvanzuijlen/outpost/internal/igdb"
 )
 
 // TestHandleGameList checks the status of the list page for valid and invalid requests.
@@ -315,4 +316,160 @@ func TestHandleGameListsRendersCards(t *testing.T) {
 func TestHandleGameListsEmpty(t *testing.T) {
 	w := getPage(t, newTestServer(t), "/lists")
 	assertBodyContains(t, w, `You have no lists yet.`)
+}
+
+// countTestGameListEntries returns the number of games in the list of the test user with listID. It fails the test if
+// the entries cannot be read.
+func countTestGameListEntries(t *testing.T, server *Server, listID int64) int {
+	t.Helper()
+	entries, err := server.store.ListGameListEntries(t.Context(), testUserID, listID)
+	if err != nil {
+		t.Fatalf("ListGameListEntries() failed: %v", err)
+	}
+	return len(entries)
+}
+
+// TestHandleAddToGameList checks which adds succeed, and that a failed add puts no game in the list.
+func TestHandleAddToGameList(t *testing.T) {
+	tests := []struct {
+		name         string
+		path         string
+		body         string
+		gameErr      error
+		wantStatus   int
+		wantLocation string
+		wantEntries  int
+	}{
+		{
+			name:         "add",
+			path:         "/games/1942/lists",
+			body:         "list_id=1",
+			wantStatus:   http.StatusSeeOther,
+			wantLocation: "/games/1942#lists",
+			wantEntries:  1,
+		},
+		{name: "no list", path: "/games/1942/lists", body: "list_id=", wantStatus: http.StatusBadRequest},
+		{name: "invalid list", path: "/games/1942/lists", body: "list_id=abc", wantStatus: http.StatusBadRequest},
+		{name: "unknown list", path: "/games/1942/lists", body: "list_id=99", wantStatus: http.StatusNotFound},
+		{name: "other user", path: "/games/1942/lists", body: "list_id=2", wantStatus: http.StatusNotFound},
+		{name: "invalid IGDB ID", path: "/games/abc/lists", body: "list_id=1", wantStatus: http.StatusBadRequest},
+		{
+			name:       "unknown game",
+			path:       "/games/1942/lists",
+			body:       "list_id=1",
+			gameErr:    igdb.ErrGameNotFound,
+			wantStatus: http.StatusNotFound,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			server := newTestServer(t)
+			server.igdbClient = &fakeIGDB{game: loadIGDBGame(t, "game_by_id.json"), gameErr: tt.gameErr}
+			if id := createTestGameList(t, server, "RPGs"); id != 1 {
+				t.Fatalf("createTestGameList() = %d, want %d", id, 1)
+			}
+			anna, _ := addSignedInUser(t, server, "anna")
+			mine, err := server.store.CreateGameList(t.Context(), anna.ID, database.GameListDetails{Name: "Mine"})
+			if err != nil || mine.ID != 2 {
+				t.Fatalf("CreateGameList(Mine) = %d, %v, want 2, nil", mine.ID, err)
+			}
+
+			w := postForm(t, server, tt.path, tt.body)
+			if w.Code != tt.wantStatus {
+				t.Errorf("POST %s status = %d, want %d", tt.path, w.Code, tt.wantStatus)
+			}
+			assertLocation(t, w, tt.wantLocation)
+			if got := countTestGameListEntries(t, server, 1); got != tt.wantEntries {
+				t.Errorf("entries in list 1 = %d, want %d", got, tt.wantEntries)
+			}
+		})
+	}
+}
+
+// TestHandleAddToGameListTwice checks that adding a game that is already in the list counts as success.
+func TestHandleAddToGameListTwice(t *testing.T) {
+	server := newTestServer(t)
+	server.igdbClient = &fakeIGDB{game: loadIGDBGame(t, "game_by_id.json")}
+	createTestGameList(t, server, "RPGs")
+
+	for _, step := range []string{"first add", "second add"} {
+		w := postForm(t, server, "/games/1942/lists", "list_id=1")
+		if w.Code != http.StatusSeeOther {
+			t.Errorf("%s: status = %d, want %d", step, w.Code, http.StatusSeeOther)
+		}
+	}
+	if got := countTestGameListEntries(t, server, 1); got != 1 {
+		t.Errorf("entries in list 1 = %d, want %d", got, 1)
+	}
+}
+
+// TestHandleRemoveFromGameList checks the redirect after a remove, with and without next, and that next never leaves
+// the site.
+func TestHandleRemoveFromGameList(t *testing.T) {
+	tests := []struct {
+		name         string
+		inList       bool
+		path         string
+		body         string
+		wantStatus   int
+		wantLocation string
+		wantEntries  int
+	}{
+		{
+			name:         "from game page",
+			inList:       true,
+			path:         "/games/1942/lists/1/remove",
+			wantStatus:   http.StatusSeeOther,
+			wantLocation: "/games/1942#lists",
+		},
+		{
+			name:         "from list page",
+			inList:       true,
+			path:         "/games/1942/lists/1/remove",
+			body:         "next=%2Flists%2F1%3Forder%3Ddesc%26sort%3Dadded",
+			wantStatus:   http.StatusSeeOther,
+			wantLocation: "/lists/1?order=desc&sort=added",
+		},
+		{
+			name:         "other site",
+			inList:       true,
+			path:         "/games/1942/lists/1/remove",
+			body:         "next=https%3A%2F%2Fexample.com",
+			wantStatus:   http.StatusSeeOther,
+			wantLocation: "/",
+		},
+		{
+			name:         "not in list",
+			path:         "/games/1942/lists/1/remove",
+			wantStatus:   http.StatusSeeOther,
+			wantLocation: "/games/1942#lists",
+		},
+		{
+			name:        "invalid list ID",
+			inList:      true,
+			path:        "/games/1942/lists/abc/remove",
+			wantStatus:  http.StatusBadRequest,
+			wantEntries: 1,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			server := newTestServer(t)
+			listID := createTestGameList(t, server, "RPGs")
+			if tt.inList {
+				addToTestGameList(t, server, listID)
+			}
+
+			w := postForm(t, server, tt.path, tt.body)
+			if w.Code != tt.wantStatus {
+				t.Errorf("POST %s status = %d, want %d", tt.path, w.Code, tt.wantStatus)
+			}
+			assertLocation(t, w, tt.wantLocation)
+			if got := countTestGameListEntries(t, server, listID); got != tt.wantEntries {
+				t.Errorf("entries in list = %d, want %d", got, tt.wantEntries)
+			}
+		})
+	}
 }
