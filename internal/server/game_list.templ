@@ -1,0 +1,91 @@
+package server
+
+import "github.com/koenvanzuijlen/outpost/internal/database"
+
+// gameListView renders the page of a list: the name, the description, the actions, the sort form and the games of
+// the list as game cards with their status and rating.
+templ gameListView(page gameListPage) {
+	@layout("") {
+		<header class="game-list__header">
+			<h1>{ page.List.Name }</h1>
+			if page.List.Description != nil {
+				<p class="game-list__description">{ *page.List.Description }</p>
+			}
+			<a href="/lists">All lists</a>
+		</header>
+		@gameListActions(page)
+		<div class="list-controls">
+			<form class="sort-form" method="get" action={ gameListURL(page.List.ID) }>
+				<label class="sort-form__field">
+					Sort by
+					<select class="sort-form__select" name="sort" data-auto-submit>
+						for _, sortOption := range page.SortOptions {
+							<option value={ string(sortOption.Value) } selected?={ sortOption.Value == page.Sort }>{ sortOption.Label }</option>
+						}
+					</select>
+				</label>
+				@sortOrderToggle(page.Order, page.OrderToggleURL)
+				<noscript>
+					<button class="sort-form__apply" type="submit">Apply</button>
+				</noscript>
+			</form>
+		</div>
+		if len(page.Games) == 0 {
+			<p>This list is empty. Add a game on its game page.</p>
+		} else {
+			<ul class="game-grid">
+				for _, entry := range page.Games {
+					<li>
+						@gameCard(entry.Game, database.GameStatus(derefOrZero(entry.Status)), derefOrZero(entry.Rating))
+					</li>
+				}
+			</ul>
+		}
+	}
+}
+
+// gameListActions is the row of actions of a list page: "Edit list" opens a form for the name and the description,
+// and "Delete list" opens the confirm that deletes the list. One action is open at a time. The edit form is open when
+// it shows an error.
+templ gameListActions(page gameListPage) {
+	<div class="game-list__actions">
+		<details class="game-list__edit" name="game-list-actions" open?={ page.EditError != "" }>
+			<summary>Edit list</summary>
+			<form class="account-form" method="post" action={ gameListURL(page.List.ID) }>
+				if page.EditError != "" {
+					@accountFormError(page.EditError)
+				}
+				<label class="account-form__field">
+					Name
+					<input
+						class="account-form__input"
+						type="text"
+						name="name"
+						required
+						maxlength="100"
+						autocomplete="off"
+						value={ page.Name }
+					/>
+				</label>
+				<label class="account-form__field">
+					Description
+					<textarea
+						class="account-form__input"
+						name="description"
+						maxlength="1000"
+						rows="3"
+					>{ page.Description }</textarea>
+					<span class="account-form__hint">Optional.</span>
+				</label>
+				<button class="account-form__submit" type="submit">Save list</button>
+			</form>
+		</details>
+		<details class="game-list__delete" name="game-list-actions">
+			<summary>Delete list</summary>
+			<form method="post" action={ gameListURL(page.List.ID) + "/delete" }>
+				<p>Deletes the list. The games stay in your library and on your wishlist.</p>
+				<button type="submit">Really delete</button>
+			</form>
+		</details>
+	</div>
+}
