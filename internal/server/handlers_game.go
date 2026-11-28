@@ -37,6 +37,19 @@ func outcomeOptions() []outcomeOption {
 	return options
 }
 
+// splitGameLists splits the lists of the user into the lists that hold the game and the other lists. Both keep the
+// order of rows.
+func splitGameLists(rows []dbgen.ListGameListsForGameRow) (withGame, withoutGame []dbgen.GameList) {
+	for _, row := range rows {
+		if row.HasGame {
+			withGame = append(withGame, row.GameList)
+		} else {
+			withoutGame = append(withoutGame, row.GameList)
+		}
+	}
+	return withGame, withoutGame
+}
+
 // gamePage represents the data needed to render the game detail page.
 type gamePage struct {
 	Details             database.GameOverview
@@ -49,6 +62,9 @@ type gamePage struct {
 	CanAddToLibrary     bool // the game is a standalone game outside the library: not added yet, or on the wishlist
 	CanAddToWishlist    bool // the game is a standalone game outside the library and wishlist
 	CanAddDLC           bool // the game is a DLC outside the library, and its base game is in the library
+
+	GameLists       []dbgen.GameList // the lists of the user that hold the game, by name
+	GameListOptions []dbgen.GameList // the other lists of the user, for the add form, by name
 }
 
 // fetchGame fetches a game from IGDB and caches it in the catalog with its platforms. Only the IGDB call is limited to 3
@@ -78,7 +94,7 @@ func (server *Server) fetchGame(ctx context.Context, igdbID int64) error {
 // handleGame renders the game page of any game: from the library, the wishlist, or only the catalog. Every view fetches
 // the game from IGDB and caches it with its platforms; if that fails, the cached data is shown, or 404 (unknown to
 // IGDB) or 500 when there is none. On the first view of a base game it fetches and caches its DLC; if that fails, the
-// error is logged and the page renders without DLC.
+// error is logged and the page renders without DLC. It also lists the lists of the user for the section "Your lists".
 func (server *Server) handleGame(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID := currentUser(r).ID
@@ -131,6 +147,14 @@ func (server *Server) handleGame(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	gameListRows, err := server.store.ListGameListsForGame(ctx, userID, details.Game.ID)
+	if err != nil {
+		server.logger.Error("failed to list lists of game", "error", err)
+		server.renderServerError(w, r)
+		return
+	}
+	gameLists, gameListOptions := splitGameLists(gameListRows)
+
 	var copyPlatformOptions []dbgen.Platform
 	for _, platform := range details.Platforms {
 		if !slices.ContainsFunc(details.OwnedPlatforms, func(p dbgen.Platform) bool {
@@ -154,6 +178,8 @@ func (server *Server) handleGame(w http.ResponseWriter, r *http.Request) {
 			igdb.GameType(details.Game.GameType).DLC() &&
 			details.Parent != nil &&
 			details.ParentInLibrary,
+		GameLists:       gameLists,
+		GameListOptions: gameListOptions,
 	}
 	if details.UserGame != nil {
 		pageData.CurrentStatus = database.GameStatus(derefOrZero(details.UserGame.Status))

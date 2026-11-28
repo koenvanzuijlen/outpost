@@ -8,6 +8,7 @@ eye-off
 gamepad-2
 git-branch
 image-off
+list
 list-todo
 pause
 pencil

@@ -349,6 +349,28 @@ func startTestPlaythrough(t *testing.T, server *Server, name, platformIGDBID str
 	return onlyPlaythrough(t, details).Playthrough.ID
 }
 
+// createTestGameList creates a list with name for the test user and returns its ID. It fails the test if the list
+// cannot be created.
+func createTestGameList(t *testing.T, server *Server, name string) int64 {
+	t.Helper()
+	list, err := server.store.CreateGameList(t.Context(), testUserID, database.GameListDetails{Name: name})
+	if err != nil {
+		t.Fatalf("CreateGameList(%q) failed: %v", name, err)
+	}
+	return list.ID
+}
+
+// addToTestGameList adds The Witcher 3 (1942) to the list with listID through the store. It fails the test if the
+// game cannot be added.
+func addToTestGameList(t *testing.T, server *Server, listID int64) {
+	t.Helper()
+	now := time.Now().UTC()
+	game := upsertGameParamsFromIGDB(loadIGDBGame(t, "game_by_id.json"), now)
+	if err := server.store.AddToGameList(t.Context(), testUserID, listID, game, now); err != nil {
+		t.Fatalf("AddToGameList(%d) failed: %v", listID, err)
+	}
+}
+
 // formByAction returns the form of the response body whose action attribute equals action, with whitespace collapsed.
 func formByAction(t *testing.T, w *httptest.ResponseRecorder, action string) string {
 	t.Helper()
