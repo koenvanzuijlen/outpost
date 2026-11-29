@@ -146,6 +146,19 @@ WHERE
         WHERE
             igdb_id IN (sqlc.slice(igdb_ids)));
 
+-- name: ListLibraryUserGamesGameIDs :many
+SELECT
+    ug.game_id
+FROM
+    user_games ug
+    JOIN games g ON ug.game_id = g.id
+WHERE
+    ug.user_id = sqlc.arg(user_id)
+    AND NOT ug.wishlisted
+    AND g.igdb_id IN (sqlc.slice(igdb_ids))
+ORDER BY
+    ug.game_id;
+
 -- name: DeleteLibraryDLCs :exec
 DELETE FROM user_games
 WHERE user_id = sqlc.arg(user_id)

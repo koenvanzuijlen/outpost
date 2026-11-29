@@ -508,6 +508,28 @@ func TestListGameLists(t *testing.T) {
 	}
 }
 
+// TestListGameListsWithoutGames checks that only the lists of the user appear, sorted by name.
+func TestListGameListsWithoutGames(t *testing.T) {
+	store := newTwoUserStore(t)
+	createGameList(t, store, 1, "RPGs")
+	createGameList(t, store, 1, "co-op")
+	createGameList(t, store, 1, "Arcade")
+	createGameList(t, store, 2, "Mine")
+
+	lists, err := store.ListGameListsWithoutGames(t.Context(), 1)
+	if err != nil {
+		t.Fatalf("ListGameListsWithoutGames() error = %v", err)
+	}
+	got := make([]string, len(lists))
+	for i, list := range lists {
+		got[i] = list.Name
+	}
+	want := []string{"Arcade", "co-op", "RPGs"}
+	if !slices.Equal(got, want) {
+		t.Errorf("ListGameListsWithoutGames() names = %v, want %v", got, want)
+	}
+}
+
 // TestListGameListsForGame checks that every list of the user appears, marked when it holds the game, and that the
 // lists of another user do not appear.
 func TestListGameListsForGame(t *testing.T) {

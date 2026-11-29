@@ -96,7 +96,13 @@ func (server *Server) handleEditLibrary(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	err := server.store.EditLibraryGames(r.Context(), currentUser(r).ID, igdbIDs, database.LibraryEdit{Status: &status})
+	err := server.store.EditLibraryGames(
+		r.Context(),
+		currentUser(r).ID,
+		igdbIDs,
+		database.LibraryEdit{Status: &status},
+		server.now().UTC(),
+	)
 	if err != nil {
 		if errors.Is(err, database.ErrInvalidGameStatus) {
 			server.renderError(w, r, http.StatusBadRequest, "Invalid game status")
