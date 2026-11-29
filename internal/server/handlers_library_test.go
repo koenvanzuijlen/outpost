@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/koenvanzuijlen/outpost/internal/database"
 	"github.com/koenvanzuijlen/outpost/internal/database/dbgen"
 	"github.com/koenvanzuijlen/outpost/internal/igdb"
 )
@@ -553,6 +554,104 @@ func TestHandleEditLibraryOtherUser(t *testing.T) {
 		t.Errorf("status = %d, want %d", w.Code, http.StatusSeeOther)
 	}
 	assertStatus(t, server, 1942, "backlog")
+}
+
+// TestHandleLibrarySelectModeGameLists checks that the list select shows only in select mode, and only for a user with
+// lists.
+func TestHandleLibrarySelectModeGameLists(t *testing.T) {
+	tests := []struct {
+		name     string
+		lists    []string
+		path     string
+		want     []string
+		unwanted []string
+	}{
+		{
+			name:  "select mode with a list",
+			lists: []string{"RPGs"},
+			path:  "/library?select=true",
+			want:  []string{`name="list_id"`, `<option value="">No list</option>`, `<option value="1">RPGs</option>`},
+		},
+		{
+			name:     "select mode without lists",
+			path:     "/library?select=true",
+			unwanted: []string{`name="list_id"`},
+		},
+		{
+			name:     "normal mode",
+			lists:    []string{"RPGs"},
+			path:     "/library",
+			unwanted: []string{`name="list_id"`},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			server := newTestServer(t)
+			addBacklogAndCompletedGames(t, server)
+			for _, name := range tt.lists {
+				createTestGameList(t, server, name)
+			}
+
+			w := getPage(t, server, tt.path)
+
+			for _, want := range tt.want {
+				assertBodyContains(t, w, want)
+			}
+			for _, unwanted := range tt.unwanted {
+				assertBodyNotContains(t, w, unwanted)
+			}
+		})
+	}
+}
+
+// TestHandleEditLibraryGameList checks the status codes, the redirects, the entries of list 1 and the status of 1942
+// for a mass edit with a list, a status or both.
+func TestHandleEditLibraryGameList(t *testing.T) {
+	tests := []struct {
+		name         string
+		body         string
+		wantCode     int
+		wantLocation string
+		wantEntries  int
+		want1942     string
+	}{
+		{"list only", "igdb_id=1942&igdb_id=194662&list_id=1", http.StatusSeeOther, "/library?order=asc&sort=title", 2, "completed"},
+		{"status and list", "igdb_id=1942&status=shelved&list_id=1", http.StatusSeeOther, "/library?order=asc&sort=title", 1, "shelved"},
+		{"status, no list", "igdb_id=1942&status=shelved&list_id=", http.StatusSeeOther, "/library?order=asc&sort=title", 0, "shelved"},
+		{"unknown list", "igdb_id=1942&status=shelved&list_id=99", http.StatusNotFound, "", 0, "completed"},
+		{"list of another user", "igdb_id=1942&status=shelved&list_id=2", http.StatusNotFound, "", 0, "completed"},
+		{"invalid list", "igdb_id=1942&list_id=abc", http.StatusBadRequest, "", 0, "completed"},
+		{"no status, no list", "igdb_id=1942&list_id=", http.StatusBadRequest, "", 0, "completed"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			server := newTestServer(t)
+			addBacklogAndCompletedGames(t, server)
+			createTestGameList(t, server, "RPGs")
+			anna, _ := addSignedInUser(t, server, "anna")
+			_, err := server.store.CreateGameList(t.Context(), anna.ID, database.GameListDetails{Name: "Mine"})
+			if err != nil {
+				t.Fatalf("CreateGameList(Mine) failed: %v", err)
+			}
+
+			w := postForm(t, server, "/library/edit", tt.body)
+
+			if w.Code != tt.wantCode {
+				t.Errorf("status = %d, want %d", w.Code, tt.wantCode)
+			}
+			assertLocation(t, w, tt.wantLocation)
+			entries, err := server.store.ListGameListEntries(t.Context(), testUserID, 1)
+			if err != nil {
+				t.Fatalf("ListGameListEntries() failed: %v", err)
+			}
+			if len(entries) != tt.wantEntries {
+				t.Errorf("len(ListGameListEntries()) = %d, want %d", len(entries), tt.wantEntries)
+			}
+			assertStatus(t, server, 1942, tt.want1942)
+		})
+	}
 }
 
 func TestHandleEditLibraryDatabaseFailure(t *testing.T) {
