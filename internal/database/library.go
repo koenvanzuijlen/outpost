@@ -329,19 +329,29 @@ func (s *Store) UpdateGameDetails(ctx context.Context, userID, igdbID int64, det
 	return nil
 }
 
-// LibraryEdit holds the changes of a mass edit, see EditLibraryGames. A nil field stays unchanged.
+// LibraryEdit holds the changes of a mass edit, see EditLibraryGames. A nil field stays unchanged. Status is the new
+// status of the games, and GameListID is the ID of the list that the games are added to.
 type LibraryEdit struct {
-	Status *GameStatus
+	Status     *GameStatus
+	GameListID *int64
 }
 
 // EditLibraryGames applies edit to the user's library games with the given IGDB IDs, in one transaction. Games that are
-// not in the library, including wishlisted games, are skipped. An edit without changes or an empty ID list does
-// nothing. Returns ErrInvalidGameStatus if the status is unknown.
-func (s *Store) EditLibraryGames(ctx context.Context, userID int64, igdbIDs []int64, edit LibraryEdit) error {
+// not in the library, including wishlisted games, are skipped. A game that is already in the list keeps its first
+// date; the other games get addedAt. An edit without changes or an empty ID list does nothing. Returns
+// ErrInvalidGameStatus if the status is unknown, or ErrGameListNotFound if the user has no list with the ID
+// GameListID; nothing changes then.
+func (s *Store) EditLibraryGames(
+	ctx context.Context,
+	userID int64,
+	igdbIDs []int64,
+	edit LibraryEdit,
+	addedAt time.Time,
+) error {
 	if edit.Status != nil && !edit.Status.Valid() {
 		return ErrInvalidGameStatus
 	}
-	if len(igdbIDs) == 0 || edit.Status == nil {
+	if len(igdbIDs) == 0 || (edit.Status == nil && edit.GameListID == nil) {
 		return nil
 	}
 
@@ -352,13 +362,46 @@ func (s *Store) EditLibraryGames(ctx context.Context, userID int64, igdbIDs []in
 	defer func() { _ = tx.Rollback() }()
 	q := dbgen.New(tx)
 
-	err = q.UpdateLibraryUserGamesStatus(ctx, dbgen.UpdateLibraryUserGamesStatusParams{
-		UserID:  userID,
-		Status:  edit.Status.StringPtr(),
-		IgdbIds: igdbIDs,
-	})
-	if err != nil {
-		return fmt.Errorf("update library user games status: %w", err)
+	if edit.GameListID != nil {
+		_, err = q.GetGameList(ctx, dbgen.GetGameListParams{ID: *edit.GameListID, UserID: userID})
+		if err != nil {
+			if errors.Is(err, sql.ErrNoRows) {
+				return ErrGameListNotFound
+			}
+			return fmt.Errorf("get game list: %w", err)
+		}
+	}
+
+	if edit.Status != nil {
+		err = q.UpdateLibraryUserGamesStatus(ctx, dbgen.UpdateLibraryUserGamesStatusParams{
+			UserID:  userID,
+			Status:  edit.Status.StringPtr(),
+			IgdbIds: igdbIDs,
+		})
+		if err != nil {
+			return fmt.Errorf("update library user games status: %w", err)
+		}
+	}
+
+	if edit.GameListID != nil {
+		gameIDs, err := q.ListLibraryUserGamesGameIDs(ctx, dbgen.ListLibraryUserGamesGameIDsParams{
+			UserID:  userID,
+			IgdbIds: igdbIDs,
+		})
+		if err != nil {
+			return fmt.Errorf("list library user games game ids: %w", err)
+		}
+
+		for _, gameID := range gameIDs {
+			err = q.CreateGameListItem(ctx, dbgen.CreateGameListItemParams{
+				GameID:     gameID,
+				GameListID: *edit.GameListID,
+				AddedAt:    addedAt,
+			})
+			if err != nil {
+				return fmt.Errorf("create game list item: %w", err)
+			}
+		}
 	}
 
 	if err := tx.Commit(); err != nil {

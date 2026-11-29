@@ -360,7 +360,8 @@ func TestEditLibraryGames(t *testing.T) {
 		t.Fatalf("AddToLibrary(100) for anna failed: %v", err)
 	}
 
-	err = store.EditLibraryGames(ctx, 1, []int64{100, 101, 103, 999}, LibraryEdit{Status: new(GameStatus("completed"))})
+	edit := LibraryEdit{Status: new(GameStatus("completed"))}
+	err = store.EditLibraryGames(ctx, 1, []int64{100, 101, 103, 999}, edit, time.Now().UTC())
 	if err != nil {
 		t.Fatalf("EditLibraryGames() failed: %v", err)
 	}
@@ -408,6 +409,7 @@ func TestEditLibraryGamesNoChange(t *testing.T) {
 		{"invalid status", []int64{100}, LibraryEdit{Status: new(GameStatus("bogus"))}, ErrInvalidGameStatus},
 		{"no change", []int64{100}, LibraryEdit{}, nil},
 		{"no games", []int64{}, LibraryEdit{Status: new(GameStatus("completed"))}, nil},
+		{"list without games", []int64{}, LibraryEdit{GameListID: new(int64(99))}, nil},
 	}
 
 	for _, tt := range tests {
@@ -415,7 +417,7 @@ func TestEditLibraryGamesNoChange(t *testing.T) {
 			store := newTestStore(t)
 			addOwnedGame(t, store, 100)
 
-			err := store.EditLibraryGames(t.Context(), 1, tt.igdbIDs, tt.edit)
+			err := store.EditLibraryGames(t.Context(), 1, tt.igdbIDs, tt.edit, time.Now().UTC())
 			if !errors.Is(err, tt.wantErr) {
 				t.Errorf("EditLibraryGames() error = %v, want %v", err, tt.wantErr)
 			}
@@ -423,6 +425,132 @@ func TestEditLibraryGamesNoChange(t *testing.T) {
 			userGame := getUserGame(t, store, 100)
 			if got := derefOrNil(userGame.Status); got != "backlog" {
 				t.Errorf("UserGame.Status = %v, want %v", got, "backlog")
+			}
+		})
+	}
+}
+
+// TestEditLibraryGamesGameList checks that a mass edit with a list adds only the library games of the user, that a
+// game already in the list keeps its first date, and that the status does not change.
+func TestEditLibraryGamesGameList(t *testing.T) {
+	ctx := t.Context()
+	store := newTestStore(t)
+	t1 := gameListT1
+	t2 := t1.Add(time.Hour)
+
+	for _, igdbID := range []int64{100, 101, 102} {
+		addOwnedGame(t, store, igdbID)
+	}
+	if err := store.AddToWishlist(ctx, newGameParams(103, "Wishlisted Game"), 1, t1); err != nil {
+		t.Fatalf("AddToWishlist(103) failed: %v", err)
+	}
+	anna, err := store.CreateUser(ctx, "anna", "hash", UserRoleUser)
+	if err != nil {
+		t.Fatalf("CreateUser(anna) failed: %v", err)
+	}
+	if err := store.AddToLibrary(ctx, newGameParams(104, "Anna Game"), nil, anna.ID, t1); err != nil {
+		t.Fatalf("AddToLibrary(104) for anna failed: %v", err)
+	}
+	list := createGameList(t, store, 1, "RPGs")
+	addToGameList(t, store, 1, list.ID, newGameParams(101, "Test Game"), t1)
+
+	err = store.EditLibraryGames(ctx, 1, []int64{100, 101, 103, 104, 999}, LibraryEdit{GameListID: &list.ID}, t2)
+	if err != nil {
+		t.Fatalf("EditLibraryGames() failed: %v", err)
+	}
+
+	entries, err := store.ListGameListEntries(ctx, 1, list.ID)
+	if err != nil {
+		t.Fatalf("ListGameListEntries() failed: %v", err)
+	}
+	if len(entries) != 2 {
+		t.Fatalf("len(ListGameListEntries()) = %d, want 2", len(entries))
+	}
+
+	// Both games have the title "Test Game", so the IGDB ID decides the order.
+	tests := []struct {
+		wantIGDBID  int64
+		wantAddedAt time.Time
+	}{
+		{100, t2},
+		{101, t1},
+	}
+	for i, tt := range tests {
+		if got := entries[i].Game.IgdbID; got != tt.wantIGDBID {
+			t.Errorf("entries[%d].Game.IgdbID = %d, want %d", i, got, tt.wantIGDBID)
+		}
+		if got := entries[i].AddedAt; !got.Equal(tt.wantAddedAt) {
+			t.Errorf("entries[%d].AddedAt = %v, want %v", i, got, tt.wantAddedAt)
+		}
+	}
+
+	if got := derefOrNil(getUserGame(t, store, 100).Status); got != "backlog" {
+		t.Errorf("UserGame.Status = %v, want %v", got, "backlog")
+	}
+}
+
+// TestEditLibraryGamesStatusAndGameList checks that one mass edit changes the status and adds the game to the list.
+func TestEditLibraryGamesStatusAndGameList(t *testing.T) {
+	ctx := t.Context()
+	store := newTestStore(t)
+	addOwnedGame(t, store, 100)
+	list := createGameList(t, store, 1, "RPGs")
+
+	edit := LibraryEdit{Status: new(GameStatus("completed")), GameListID: &list.ID}
+	if err := store.EditLibraryGames(ctx, 1, []int64{100}, edit, gameListT1); err != nil {
+		t.Fatalf("EditLibraryGames() failed: %v", err)
+	}
+
+	if got := derefOrNil(getUserGame(t, store, 100).Status); got != "completed" {
+		t.Errorf("UserGame.Status = %v, want %v", got, "completed")
+	}
+	entries, err := store.ListGameListEntries(ctx, 1, list.ID)
+	if err != nil {
+		t.Fatalf("ListGameListEntries() failed: %v", err)
+	}
+	if len(entries) != 1 || entries[0].Game.IgdbID != 100 {
+		t.Errorf("ListGameListEntries() = %v, want game 100", entries)
+	}
+}
+
+// TestEditLibraryGamesGameListNotFound checks that a list of another user or an unknown list changes nothing, also not
+// the status.
+func TestEditLibraryGamesGameListNotFound(t *testing.T) {
+	tests := []struct {
+		name    string
+		listID  int64
+		wantErr error
+	}{
+		{"other user", 1, ErrGameListNotFound},
+		{"unknown list", 99, ErrGameListNotFound},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			ctx := t.Context()
+			store := newTestStore(t)
+			addOwnedGame(t, store, 100)
+			anna, err := store.CreateUser(ctx, "anna", "hash", UserRoleUser)
+			if err != nil {
+				t.Fatalf("CreateUser(anna) failed: %v", err)
+			}
+			createGameList(t, store, anna.ID, "Mine")
+
+			edit := LibraryEdit{Status: new(GameStatus("completed")), GameListID: new(tt.listID)}
+			err = store.EditLibraryGames(ctx, 1, []int64{100}, edit, gameListT1)
+			if !errors.Is(err, tt.wantErr) {
+				t.Errorf("EditLibraryGames() error = %v, want %v", err, tt.wantErr)
+			}
+
+			if got := derefOrNil(getUserGame(t, store, 100).Status); got != "backlog" {
+				t.Errorf("UserGame.Status = %v, want %v", got, "backlog")
+			}
+			entries, err := store.ListGameListEntries(ctx, anna.ID, 1)
+			if err != nil {
+				t.Fatalf("ListGameListEntries() failed: %v", err)
+			}
+			if len(entries) != 0 {
+				t.Errorf("len(ListGameListEntries()) = %d, want 0", len(entries))
 			}
 		})
 	}

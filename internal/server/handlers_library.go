@@ -14,7 +14,8 @@ import (
 
 // libraryPage represents the data needed to render the library page: the filtered and sorted entries, the active
 // statuses with a toggle link for each status, the current and available sorts, the order with the link that reverses
-// it, select mode with the link that switches it, the mass edit URL and the statuses that a mass edit offers.
+// it, select mode with the link that switches it, the mass edit URL, the statuses that a mass edit offers and the lists
+// that a mass edit can add the games to.
 type libraryPage struct {
 	Games           []database.LibraryEntry
 	Statuses        []database.GameStatus
@@ -27,10 +28,11 @@ type libraryPage struct {
 	SelectToggleURL string
 	EditURL         string
 	EditStatuses    []database.GameStatus
+	GameLists       []dbgen.GameList
 }
 
 // handleLibrary renders the library page. It reads query values status, sort and order (see parseLibraryQuery), and
-// returns 400 for an unknown value.
+// returns 400 for an unknown value. In select mode, it also loads the lists of the user for the mass edit.
 func (server *Server) handleLibrary(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 
@@ -50,6 +52,16 @@ func (server *Server) handleLibrary(w http.ResponseWriter, r *http.Request) {
 	games = filterLibrary(games, query.Statuses)
 	games = sortLibrary(games, query.Sort, query.Order)
 
+	var gameLists []dbgen.GameList
+	if query.Selecting {
+		gameLists, err = server.store.ListGameListsWithoutGames(ctx, currentUser(r).ID)
+		if err != nil {
+			server.logger.Error("failed to list lists", "error", err)
+			server.renderServerError(w, r)
+			return
+		}
+	}
+
 	server.renderComponent(w, r, http.StatusOK, libraryView(libraryPage{
 		Games:           games,
 		Statuses:        query.Statuses,
@@ -62,13 +74,16 @@ func (server *Server) handleLibrary(w http.ResponseWriter, r *http.Request) {
 		SelectToggleURL: query.SelectToggleURL(),
 		EditURL:         query.EditURL(),
 		EditStatuses:    database.GameStatuses,
+		GameLists:       gameLists,
 	}))
 }
 
-// handleEditLibrary sets the status of several library games at once, see database.Store.EditLibraryGames. It reads
-// query values status, sort and order (the library page to return to, see parseLibraryQuery), and form values igdb_id
-// (repeatable, at least one) and status. It redirects to the library page with the same filter and sort, outside
-// select mode. Games that are not in the library are skipped, so a repeat gives the same result.
+// handleEditLibrary changes several library games at once, see database.Store.EditLibraryGames. It reads query values
+// status, sort and order (the library page to return to, see parseLibraryQuery), and form values igdb_id
+// (repeatable, at least one), status (optional) and list_id (optional). At least one of status and list_id is
+// needed. It redirects to the library page with the same filter and sort, outside select mode. Games that are not in
+// the library are skipped, and a game that is already in the list keeps its first date, so a repeat gives the same
+// result.
 func (server *Server) handleEditLibrary(w http.ResponseWriter, r *http.Request) {
 	query, ok := parseLibraryQuery(r.URL.Query())
 	if !ok {
@@ -86,20 +101,43 @@ func (server *Server) handleEditLibrary(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
+	var edit database.LibraryEdit
+
 	status := database.GameStatus(r.PostFormValue("status"))
-	if status == "" {
-		server.renderError(w, r, http.StatusBadRequest, "Choose a new status")
+	if status != "" {
+		if !status.Valid() {
+			server.renderError(w, r, http.StatusBadRequest, "Invalid game status")
+			return
+		}
+		edit.Status = &status
+	}
+
+	listID, ok := formOptionalPositiveInt(r, "list_id")
+	if !ok {
+		server.renderError(w, r, http.StatusBadRequest, "Invalid list")
 		return
 	}
-	if !status.Valid() {
-		server.renderError(w, r, http.StatusBadRequest, "Invalid game status")
+	edit.GameListID = listID
+
+	if edit.Status == nil && edit.GameListID == nil {
+		server.renderError(w, r, http.StatusBadRequest, "Choose a new status or a list")
 		return
 	}
 
-	err := server.store.EditLibraryGames(r.Context(), currentUser(r).ID, igdbIDs, database.LibraryEdit{Status: &status})
+	err := server.store.EditLibraryGames(
+		r.Context(),
+		currentUser(r).ID,
+		igdbIDs,
+		edit,
+		server.now().UTC(),
+	)
 	if err != nil {
 		if errors.Is(err, database.ErrInvalidGameStatus) {
 			server.renderError(w, r, http.StatusBadRequest, "Invalid game status")
+			return
+		}
+		if errors.Is(err, database.ErrGameListNotFound) {
+			server.renderError(w, r, http.StatusNotFound, "List not found")
 			return
 		}
 		server.logger.Error("failed to edit library games", "error", err)

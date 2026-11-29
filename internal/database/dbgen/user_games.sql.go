@@ -361,6 +361,59 @@ func (q *Queries) ListLibraryGames(ctx context.Context, arg ListLibraryGamesPara
 	return items, nil
 }
 
+const listLibraryUserGamesGameIDs = `-- name: ListLibraryUserGamesGameIDs :many
+SELECT
+    ug.game_id
+FROM
+    user_games ug
+    JOIN games g ON ug.game_id = g.id
+WHERE
+    ug.user_id = ?1
+    AND NOT ug.wishlisted
+    AND g.igdb_id IN (/*SLICE:igdb_ids*/?)
+ORDER BY
+    ug.game_id
+`
+
+type ListLibraryUserGamesGameIDsParams struct {
+	UserID  int64
+	IgdbIds []int64
+}
+
+func (q *Queries) ListLibraryUserGamesGameIDs(ctx context.Context, arg ListLibraryUserGamesGameIDsParams) ([]int64, error) {
+	query := listLibraryUserGamesGameIDs
+	var queryParams []interface{}
+	queryParams = append(queryParams, arg.UserID)
+	if len(arg.IgdbIds) > 0 {
+		for _, v := range arg.IgdbIds {
+			queryParams = append(queryParams, v)
+		}
+		query = strings.Replace(query, "/*SLICE:igdb_ids*/?", strings.Repeat(",?", len(arg.IgdbIds))[1:], 1)
+	} else {
+		query = strings.Replace(query, "/*SLICE:igdb_ids*/?", "NULL", 1)
+	}
+	rows, err := q.db.QueryContext(ctx, query, queryParams...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []int64
+	for rows.Next() {
+		var game_id int64
+		if err := rows.Scan(&game_id); err != nil {
+			return nil, err
+		}
+		items = append(items, game_id)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listUserGamesForUserID = `-- name: ListUserGamesForUserID :many
 SELECT
     ug.id, ug.user_id, ug.game_id, ug.status, ug.rating, ug.wishlisted, ug.notes, ug.added_at,

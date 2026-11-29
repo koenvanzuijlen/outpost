@@ -1,8 +1,10 @@
 package server
 
+import "strconv"
+
 // libraryView renders the library page: a toggle link for each status, the sort form, and the matching games. In
-// select mode, the games are checkboxes in the mass edit form, with a status picker, Apply and Cancel in a bar at the
-// bottom of the window.
+// select mode, the games are checkboxes in the mass edit form, with a status picker, a list select (when the user has
+// lists), Apply and Cancel in a bar at the bottom of the window.
 templ libraryView(page libraryPage) {
 	@layout("") {
 		<h1>Library</h1>
@@ -64,6 +66,17 @@ templ libraryView(page libraryPage) {
 							<button class="library-edit__select" type="button" data-select="none">Select none</button>
 						</div>
 						@gameStatusPicker(page.EditStatuses, "")
+						if len(page.GameLists) > 0 {
+							<label class="library-edit__list">
+								Add to list
+								<select class="library-edit__list-select" name="list_id">
+									<option value="">No list</option>
+									for _, list := range page.GameLists {
+										<option value={ strconv.FormatInt(list.ID, 10) }>{ list.Name }</option>
+									}
+								</select>
+							</label>
+						}
 						<div class="library-edit__actions">
 							<button class="library-edit__apply" type="submit">Apply</button>
 							<a class="library-edit__cancel" href={ page.SelectToggleURL }>Cancel</a>

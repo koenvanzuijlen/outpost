@@ -139,6 +139,16 @@ func (s *Store) ListGameLists(ctx context.Context, userID int64) ([]GameListSumm
 	return summaries, nil
 }
 
+// ListGameListsWithoutGames returns the lists of the user, sorted by name, without their games. The forms that add
+// games to a list use it.
+func (s *Store) ListGameListsWithoutGames(ctx context.Context, userID int64) ([]dbgen.GameList, error) {
+	rows, err := s.queries.ListGameListsForUser(ctx, userID)
+	if err != nil {
+		return nil, fmt.Errorf("list game lists: %w", err)
+	}
+	return rows, nil
+}
+
 // ListGameListEntries returns the games in the list of the user with the ID listID, sorted by title, with the date
 // each game was added. Status and Rating come from the library entry of the user, and are nil for a game outside
 // the library or on the wishlist. A list that does not exist, or that belongs to another user, gives an empty
