@@ -50,43 +50,14 @@ func TestGameReleaseYear(t *testing.T) {
 	}
 }
 
-// popularSortClause is the part of a request body that tells the popular query apart from the text search query.
-const popularSortClause = "sort total_rating_count"
-
-// searchTestServer serves the popular fixture for queries that contain popularSortClause and the search fixture for
-// other queries. It records the bodies of both requests.
-type searchTestServer struct {
-	popularBody, searchBody string
-}
-
-// handler returns a handler that answers the popular query with popular and the text search query with search.
-func (s *searchTestServer) handler(t *testing.T, popular, search []byte) http.HandlerFunc {
+// readSearchFixture returns the IGDB text search response for "witcher".
+func readSearchFixture(t *testing.T) []byte {
 	t.Helper()
-	return func(w http.ResponseWriter, r *http.Request) {
-		b, _ := io.ReadAll(r.Body)
-		body := string(b)
-		if strings.Contains(body, popularSortClause) {
-			s.popularBody = body
-			_, _ = w.Write(popular)
-			return
-		}
-		s.searchBody = body
-		_, _ = w.Write(search)
-	}
-}
-
-// readSearchFixtures returns the popular and the text search fixtures for "witcher".
-func readSearchFixtures(t *testing.T) (popular, search []byte) {
-	t.Helper()
-	popular, err := os.ReadFile("testdata/games_query_popular.json")
+	search, err := os.ReadFile("testdata/games_search.json")
 	if err != nil {
 		t.Fatalf("os.ReadFile() failed: %v", err)
 	}
-	search, err = os.ReadFile("testdata/games_search.json")
-	if err != nil {
-		t.Fatalf("os.ReadFile() failed: %v", err)
-	}
-	return popular, search
+	return search
 }
 
 // gameIDs returns the IGDB IDs of games, in order.
@@ -99,28 +70,38 @@ func gameIDs(games []Game) []int {
 }
 
 func TestSearchGames(t *testing.T) {
-	popular, search := readSearchFixtures(t)
-	srv := &searchTestServer{}
-	client := newTestClient(t, srv.handler(t, popular, search))
+	search := readSearchFixture(t)
+	var requests int
+	var body string
+	client := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		b, _ := io.ReadAll(r.Body)
+		requests++
+		body = string(b)
+		_, _ = w.Write(search)
+	})
 
 	games, err := client.SearchGames(t.Context(), "witcher")
 	if err != nil {
 		t.Fatalf("SearchGames() failed: %v", err)
 	}
 
-	for name, body := range map[string]string{"popular": srv.popularBody, "search": srv.searchBody} {
-		if body == "" {
-			t.Fatalf("SearchGames() sent no %s request", name)
-		}
-		for _, want := range []string{"witcher", "platforms != null", "game_type = (0,4,8,9,10,11,12)"} {
-			if !strings.Contains(body, want) {
-				t.Errorf("SearchGames() %s request body = %v, want it to contain %q", name, body, want)
-			}
+	if requests != 1 {
+		t.Errorf("SearchGames() requests = %v, want %v", requests, 1)
+	}
+	for _, want := range []string{
+		`search "witcher"`, "platforms != null", "game_type = (0,4,8,9,10,11,12)", "limit 500", "total_rating_count",
+	} {
+		if !strings.Contains(body, want) {
+			t.Errorf("SearchGames() request body = %v, want it to contain %q", body, want)
 		}
 	}
+	// IGDB answers 406 for a request with both search and sort.
+	if strings.Contains(body, "sort") {
+		t.Errorf("SearchGames() request body = %v, want it not to contain %q", body, "sort")
+	}
 
-	// Popular games come first. Search games follow, without the games already in the popular list.
-	wantIDs := []int{1942, 478, 80, 20275, 20740, 194662, 198179, 220277, 187249, 128295}
+	// Rated games come first, most rated first. Unrated games follow in the order of the text search.
+	wantIDs := []int{1942, 80, 9689, 137125, 387351, 194662, 198179, 220277, 187249, 128295}
 	if got := gameIDs(games); !slices.Equal(got, wantIDs) {
 		t.Errorf("SearchGames() IDs = %v, want %v", got, wantIDs)
 	}
@@ -136,50 +117,30 @@ func TestSearchGames(t *testing.T) {
 }
 
 func TestSearchGamesEscapesQuotes(t *testing.T) {
-	popular, search := readSearchFixtures(t)
-	srv := &searchTestServer{}
-	client := newTestClient(t, srv.handler(t, popular, search))
+	search := readSearchFixture(t)
+	var body string
+	client := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		b, _ := io.ReadAll(r.Body)
+		body = string(b)
+		_, _ = w.Write(search)
+	})
 
 	if _, err := client.SearchGames(t.Context(), `say "hi"`); err != nil {
 		t.Fatalf("SearchGames() failed: %v", err)
 	}
 
 	const want = `say \"hi\"`
-	for name, body := range map[string]string{"popular": srv.popularBody, "search": srv.searchBody} {
-		if !strings.Contains(body, want) {
-			t.Errorf("SearchGames() %s request body = %v, want it to contain %q", name, body, want)
-		}
+	if !strings.Contains(body, want) {
+		t.Errorf("SearchGames() request body = %v, want it to contain %q", body, want)
 	}
 }
 
 func TestSearchGamesQueryError(t *testing.T) {
-	popular, search := readSearchFixtures(t)
-	tests := []struct {
-		name        string
-		failPopular bool
-	}{
-		{"popular query fails", true},
-		{"search query fails", false},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			client := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
-				b, _ := io.ReadAll(r.Body)
-				isPopular := strings.Contains(string(b), popularSortClause)
-				if isPopular == tt.failPopular {
-					http.Error(w, "boom", http.StatusInternalServerError)
-					return
-				}
-				if isPopular {
-					_, _ = w.Write(popular)
-					return
-				}
-				_, _ = w.Write(search)
-			})
-			if _, err := client.SearchGames(t.Context(), "witcher"); err == nil {
-				t.Error("SearchGames() error = nil, want an error")
-			}
-		})
+	client := newTestClient(t, func(w http.ResponseWriter, _ *http.Request) {
+		http.Error(w, "boom", http.StatusInternalServerError)
+	})
+	if _, err := client.SearchGames(t.Context(), "witcher"); err == nil {
+		t.Error("SearchGames() error = nil, want an error")
 	}
 }
 
