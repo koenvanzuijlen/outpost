@@ -222,16 +222,19 @@ func (s *Store) AddToGameList(
 	return nil
 }
 
-// RemoveFromGameList removes the game with igdbID from the list of the user with the ID listID. A game that is not
-// in the list, a list that does not exist, and a list of another user count as success.
-func (s *Store) RemoveFromGameList(ctx context.Context, userID, listID, igdbID int64) error {
-	err := s.queries.DeleteGameListItem(ctx, dbgen.DeleteGameListItemParams{
+// RemoveFromGameList removes the games with igdbIDs from the list of the user with the ID listID. Games that are not
+// in the list, a list that does not exist, a list of another user and an empty igdbIDs count as success.
+func (s *Store) RemoveFromGameList(ctx context.Context, userID, listID int64, igdbIDs []int64) error {
+	if len(igdbIDs) == 0 {
+		return nil
+	}
+	err := s.queries.DeleteGameListItems(ctx, dbgen.DeleteGameListItemsParams{
 		UserID:     userID,
 		GameListID: listID,
-		IgdbID:     igdbID,
+		IgdbIds:    igdbIDs,
 	})
 	if err != nil {
-		return fmt.Errorf("delete game list item: %w", err)
+		return fmt.Errorf("delete game list items: %w", err)
 	}
 	return nil
 }

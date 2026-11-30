@@ -3,9 +3,11 @@ package server
 import (
 	"errors"
 	"net/http"
+	"net/http/httptest"
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/koenvanzuijlen/outpost/internal/database"
 	"github.com/koenvanzuijlen/outpost/internal/igdb"
@@ -472,6 +474,199 @@ func TestHandleRemoveFromGameList(t *testing.T) {
 			}
 		})
 	}
+}
+
+// TestHandleRemoveGamesFromGameList checks the remove of the selected games: the status, the redirect to the list
+// page with the same sort outside select mode, and the games that stay in the list.
+func TestHandleRemoveGamesFromGameList(t *testing.T) {
+	tests := []struct {
+		name         string
+		otherUser    bool
+		path         string
+		body         string
+		wantStatus   int
+		wantLocation string
+		wantIGDBIDs  []int64
+	}{
+		{
+			name:         "two games",
+			path:         "/lists/1/remove?sort=title&order=asc",
+			body:         "igdb_id=1942&igdb_id=194662",
+			wantStatus:   http.StatusSeeOther,
+			wantLocation: "/lists/1?order=asc&sort=title",
+			wantIGDBIDs:  []int64{},
+		},
+		{
+			name:         "one game",
+			path:         "/lists/1/remove",
+			body:         "igdb_id=1942",
+			wantStatus:   http.StatusSeeOther,
+			wantLocation: "/lists/1?order=desc&sort=added",
+			wantIGDBIDs:  []int64{194662},
+		},
+		{
+			name:         "select mode dropped",
+			path:         "/lists/1/remove?select=true",
+			body:         "igdb_id=1942",
+			wantStatus:   http.StatusSeeOther,
+			wantLocation: "/lists/1?order=desc&sort=added",
+			wantIGDBIDs:  []int64{194662},
+		},
+		{
+			name:         "unknown game",
+			path:         "/lists/1/remove",
+			body:         "igdb_id=999",
+			wantStatus:   http.StatusSeeOther,
+			wantLocation: "/lists/1?order=desc&sort=added",
+			wantIGDBIDs:  []int64{1942, 194662},
+		},
+		{
+			name:         "other user",
+			otherUser:    true,
+			path:         "/lists/1/remove",
+			body:         "igdb_id=1942",
+			wantStatus:   http.StatusSeeOther,
+			wantLocation: "/lists/1?order=desc&sort=added",
+			wantIGDBIDs:  []int64{1942, 194662},
+		},
+		{
+			name:        "no games",
+			path:        "/lists/1/remove",
+			body:        "",
+			wantStatus:  http.StatusBadRequest,
+			wantIGDBIDs: []int64{1942, 194662},
+		},
+		{
+			name:        "invalid IGDB ID",
+			path:        "/lists/1/remove",
+			body:        "igdb_id=abc",
+			wantStatus:  http.StatusBadRequest,
+			wantIGDBIDs: []int64{1942, 194662},
+		},
+		{
+			name:        "invalid sort",
+			path:        "/lists/1/remove?sort=bogus",
+			body:        "igdb_id=1942",
+			wantStatus:  http.StatusBadRequest,
+			wantIGDBIDs: []int64{1942, 194662},
+		},
+		{
+			name:        "invalid list ID",
+			path:        "/lists/abc/remove",
+			body:        "igdb_id=1942",
+			wantStatus:  http.StatusBadRequest,
+			wantIGDBIDs: []int64{1942, 194662},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			server := newTestServer(t)
+			listID := createTestGameList(t, server, "RPGs")
+			addToTestGameList(t, server, listID)
+			now := time.Now().UTC()
+			witcherIV := upsertGameParamsFromIGDB(loadIGDBGames(t, "games_search.json")[0], now)
+			if err := server.store.AddToGameList(t.Context(), testUserID, listID, witcherIV, now); err != nil {
+				t.Fatalf("AddToGameList(%d) failed: %v", listID, err)
+			}
+
+			var w *httptest.ResponseRecorder
+			if tt.otherUser {
+				_, cookie := addSignedInUser(t, server, "anna")
+				w = serveWithCookie(t, server, http.MethodPost, tt.path, tt.body, cookie)
+			} else {
+				w = postForm(t, server, tt.path, tt.body)
+			}
+			if w.Code != tt.wantStatus {
+				t.Errorf("POST %s status = %d, want %d", tt.path, w.Code, tt.wantStatus)
+			}
+			assertLocation(t, w, tt.wantLocation)
+
+			entries, err := server.store.ListGameListEntries(t.Context(), testUserID, listID)
+			if err != nil {
+				t.Fatalf("ListGameListEntries() failed: %v", err)
+			}
+			got := []int64{}
+			for _, entry := range entries {
+				got = append(got, entry.Game.IgdbID)
+			}
+			if !slices.Equal(got, tt.wantIGDBIDs) {
+				t.Errorf("games in list = %v, want %v", got, tt.wantIGDBIDs)
+			}
+		})
+	}
+}
+
+// TestHandleGameListSelectMode checks that the list page links to select mode, and that select mode shows the
+// checkboxes in the remove form, keeps select mode in the sort form, and returns to the same sort on Cancel.
+func TestHandleGameListSelectMode(t *testing.T) {
+	tests := []struct {
+		name     string
+		path     string
+		want     []string
+		unwanted []string
+	}{
+		{
+			name: "normal mode",
+			path: "/lists/1",
+			want: []string{
+				`<a class="list-controls__select" href="/lists/1?order=desc&amp;select=true&amp;sort=added">Select</a>`,
+				`href="/games/1942"`,
+			},
+			unwanted: []string{`class="game-list-edit"`, `name="igdb_id"`},
+		},
+		{
+			name: "select mode",
+			path: "/lists/1?select=true&sort=title",
+			want: []string{
+				`action="/lists/1/remove?order=asc&amp;sort=title"`,
+				`name="igdb_id" value="1942"`,
+				`<input type="hidden" name="select" value="true">`,
+				`<a class="game-list-edit__cancel" href="/lists/1?order=asc&amp;sort=title">Cancel</a>`,
+				`data-selection-tools hidden`,
+			},
+			unwanted: []string{`href="/games/1942"`, `class="list-controls__select"`},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			server := newTestServer(t)
+			listID := createTestGameList(t, server, "RPGs")
+			addToTestGameList(t, server, listID)
+
+			w := getPage(t, server, tt.path)
+			if w.Code != http.StatusOK {
+				t.Fatalf("GET %s status = %d, want %d", tt.path, w.Code, http.StatusOK)
+			}
+			for _, want := range tt.want {
+				assertBodyContains(t, w, want)
+			}
+			for _, unwanted := range tt.unwanted {
+				assertBodyNotContains(t, w, unwanted)
+			}
+		})
+	}
+}
+
+// TestHandleGameListSelectModeEmpty checks that an empty list has no "Select" link, and that select mode of an empty
+// list shows the empty message without the remove form.
+func TestHandleGameListSelectModeEmpty(t *testing.T) {
+	server := newTestServer(t)
+	createTestGameList(t, server, "RPGs")
+
+	w := getPage(t, server, "/lists/1")
+	if w.Code != http.StatusOK {
+		t.Fatalf("GET /lists/1 status = %d, want %d", w.Code, http.StatusOK)
+	}
+	assertBodyNotContains(t, w, `class="list-controls__select"`)
+
+	w = getPage(t, server, "/lists/1?select=true")
+	if w.Code != http.StatusOK {
+		t.Fatalf("GET /lists/1?select=true status = %d, want %d", w.Code, http.StatusOK)
+	}
+	assertBodyContains(t, w, `This list is empty.`)
+	assertBodyNotContains(t, w, `class="game-list-edit"`)
 }
 
 // TestHandleGameListRemoveForm checks that the remove form of a card sends the URL of the page with its sort as next.

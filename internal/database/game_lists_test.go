@@ -392,28 +392,31 @@ func TestListGameListEntriesOtherUser(t *testing.T) {
 	}
 }
 
-// TestRemoveFromGameList checks that a remove takes one game out of the list, that a repeated remove and an unknown
-// game count as success, and that another user cannot remove a game.
+// TestRemoveFromGameList checks that a remove takes one or several games out of the list, that a repeated remove, an
+// unknown game and no games count as success, and that another user cannot remove a game.
 func TestRemoveFromGameList(t *testing.T) {
 	store := newTwoUserStore(t)
 	ctx := t.Context()
 	list := createGameList(t, store, 1, "RPGs")
 	addToGameList(t, store, 1, list.ID, newGameParams(100, "A"), gameListT1)
 	addToGameList(t, store, 1, list.ID, newGameParams(200, "B"), gameListT1)
+	addToGameList(t, store, 1, list.ID, newGameParams(300, "C"), gameListT1)
 
 	steps := []struct {
-		name   string
-		userID int64
-		igdbID int64
-		want   []int64
+		name    string
+		userID  int64
+		igdbIDs []int64
+		want    []int64
 	}{
-		{name: "other user", userID: 2, igdbID: 100, want: []int64{100, 200}},
-		{name: "remove", userID: 1, igdbID: 100, want: []int64{200}},
-		{name: "again", userID: 1, igdbID: 100, want: []int64{200}},
-		{name: "unknown game", userID: 1, igdbID: 999, want: []int64{200}},
+		{name: "other user", userID: 2, igdbIDs: []int64{100}, want: []int64{100, 200, 300}},
+		{name: "remove one", userID: 1, igdbIDs: []int64{100}, want: []int64{200, 300}},
+		{name: "again", userID: 1, igdbIDs: []int64{100}, want: []int64{200, 300}},
+		{name: "remove two", userID: 1, igdbIDs: []int64{200, 300}, want: []int64{}},
+		{name: "unknown game", userID: 1, igdbIDs: []int64{999}, want: []int64{}},
+		{name: "no games", userID: 1, igdbIDs: []int64{}, want: []int64{}},
 	}
 	for _, step := range steps {
-		if err := store.RemoveFromGameList(ctx, step.userID, list.ID, step.igdbID); err != nil {
+		if err := store.RemoveFromGameList(ctx, step.userID, list.ID, step.igdbIDs); err != nil {
 			t.Errorf("%s: RemoveFromGameList() error = %v, want nil", step.name, err)
 		}
 		if got := gameListIGDBIDs(t, store, 1, list.ID); !slices.Equal(got, step.want) {

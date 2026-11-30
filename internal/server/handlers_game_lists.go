@@ -44,23 +44,27 @@ func gameListDetailsFromForm(r *http.Request) (details database.GameListDetails,
 
 // gameListPage is the data for gameListView: the list, its sorted games, the current and available sorts, and the
 // order with the link that reverses it. ReturnURL is the URL of the page with its sort, which the remove forms
-// send as next. Name and Description are the values of the edit form, and EditError is the message of a failed
+// send as next. Selecting is select mode, with the link that switches it and the URL of the form that removes the
+// selected games. Name and Description are the values of the edit form, and EditError is the message of a failed
 // edit.
 type gameListPage struct {
-	List           dbgen.GameList
-	Games          []dbgen.ListGameListEntriesRow
-	Sort           gameListSort
-	SortOptions    []gameListSortOption
-	Order          sortOrder
-	OrderToggleURL string
-	ReturnURL      string
-	Name           string
-	Description    string
-	EditError      string
+	List            dbgen.GameList
+	Games           []dbgen.ListGameListEntriesRow
+	Sort            gameListSort
+	SortOptions     []gameListSortOption
+	Order           sortOrder
+	OrderToggleURL  string
+	ReturnURL       string
+	Selecting       bool
+	SelectToggleURL string
+	RemoveURL       string
+	Name            string
+	Description     string
+	EditError       string
 }
 
 // renderGameList renders the page of the list in query with status. It fills the list, the games sorted by query,
-// the sort fields and ReturnURL. Without an edit error, it fills Name and Description with the values of the list.
+// the sort fields, ReturnURL and the select mode fields. Without an edit error, it fills Name and Description with the values of the list.
 // It answers 404 if the signed-in user has no list with the ID of query.
 func (server *Server) renderGameList(w http.ResponseWriter, r *http.Request, status int, query gameListQuery, page gameListPage) {
 	ctx := r.Context()
@@ -91,6 +95,9 @@ func (server *Server) renderGameList(w http.ResponseWriter, r *http.Request, sta
 	page.SortOptions = gameListSortOptions()
 	page.OrderToggleURL = query.OrderToggleURL()
 	page.ReturnURL = query.URL()
+	page.Selecting = query.Selecting
+	page.SelectToggleURL = query.SelectToggleURL()
+	page.RemoveURL = query.RemoveURL()
 
 	if page.EditError == "" {
 		page.Name = list.Name
@@ -101,8 +108,8 @@ func (server *Server) renderGameList(w http.ResponseWriter, r *http.Request, sta
 }
 
 // handleGameList renders the page of a list of the signed-in user. It reads path value listID and query values sort
-// (default added) and order (asc or desc; default from gameListSort.DefaultOrder). It returns 400 for an invalid
-// value, and 404 for a list that the user does not have.
+// (default added), order (asc or desc; default from gameListSort.DefaultOrder) and select (true for select mode, or
+// empty). It returns 400 for an invalid value, and 404 for a list that the user does not have.
 func (server *Server) handleGameList(w http.ResponseWriter, r *http.Request) {
 	listID, ok := pathID(r, "listID")
 	if !ok {
@@ -302,7 +309,7 @@ func (server *Server) handleRemoveFromGameList(w http.ResponseWriter, r *http.Re
 		return
 	}
 
-	err := server.store.RemoveFromGameList(r.Context(), currentUser(r).ID, listID, igdbID)
+	err := server.store.RemoveFromGameList(r.Context(), currentUser(r).ID, listID, []int64{igdbID})
 	if err != nil {
 		server.logger.Error("failed to remove from list", "error", err)
 		server.renderServerError(w, r)
@@ -316,4 +323,42 @@ func (server *Server) handleRemoveFromGameList(w http.ResponseWriter, r *http.Re
 		next = nextPath(next)
 	}
 	http.Redirect(w, r, next, http.StatusSeeOther)
+}
+
+// handleRemoveGamesFromGameList removes several games from a list of the signed-in user, see
+// database.Store.RemoveFromGameList. It reads path value listID, query values sort, order and select (the list page
+// to return to, see parseGameListQuery), and form value igdb_id (repeatable, at least one). It redirects to the list
+// page with the same sort, outside select mode. Games that are not in the list count as success.
+func (server *Server) handleRemoveGamesFromGameList(w http.ResponseWriter, r *http.Request) {
+	listID, ok := pathID(r, "listID")
+	if !ok {
+		server.renderError(w, r, http.StatusBadRequest, "Invalid list ID")
+		return
+	}
+
+	query, ok := parseGameListQuery(listID, r.URL.Query())
+	if !ok {
+		server.renderError(w, r, http.StatusBadRequest, "Invalid sort or order")
+		return
+	}
+
+	igdbIDs, ok := formPositiveInts(r, "igdb_id")
+	if !ok {
+		server.renderError(w, r, http.StatusBadRequest, "Invalid IGDB ID")
+		return
+	}
+	if len(igdbIDs) == 0 {
+		server.renderError(w, r, http.StatusBadRequest, "Select at least one game")
+		return
+	}
+
+	err := server.store.RemoveFromGameList(r.Context(), currentUser(r).ID, listID, igdbIDs)
+	if err != nil {
+		server.logger.Error("failed to remove games from list", "error", err)
+		server.renderServerError(w, r)
+		return
+	}
+
+	query.Selecting = false
+	http.Redirect(w, r, query.URL(), http.StatusSeeOther)
 }

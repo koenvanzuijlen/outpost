@@ -7,6 +7,7 @@ package dbgen
 
 import (
 	"context"
+	"strings"
 	"time"
 )
 
@@ -28,7 +29,7 @@ func (q *Queries) CreateGameListItem(ctx context.Context, arg CreateGameListItem
 	return err
 }
 
-const deleteGameListItem = `-- name: DeleteGameListItem :exec
+const deleteGameListItems = `-- name: DeleteGameListItems :exec
 DELETE FROM game_list_items
 WHERE game_list_id IN (
         SELECT
@@ -44,17 +45,29 @@ WHERE game_list_id IN (
         FROM
             games g
         WHERE
-            g.igdb_id = ?3)
+            g.igdb_id IN (/*SLICE:igdb_ids*/?))
 `
 
-type DeleteGameListItemParams struct {
+type DeleteGameListItemsParams struct {
 	GameListID int64
 	UserID     int64
-	IgdbID     int64
+	IgdbIds    []int64
 }
 
-func (q *Queries) DeleteGameListItem(ctx context.Context, arg DeleteGameListItemParams) error {
-	_, err := q.db.ExecContext(ctx, deleteGameListItem, arg.GameListID, arg.UserID, arg.IgdbID)
+func (q *Queries) DeleteGameListItems(ctx context.Context, arg DeleteGameListItemsParams) error {
+	query := deleteGameListItems
+	var queryParams []interface{}
+	queryParams = append(queryParams, arg.GameListID)
+	queryParams = append(queryParams, arg.UserID)
+	if len(arg.IgdbIds) > 0 {
+		for _, v := range arg.IgdbIds {
+			queryParams = append(queryParams, v)
+		}
+		query = strings.Replace(query, "/*SLICE:igdb_ids*/?", strings.Repeat(",?", len(arg.IgdbIds))[1:], 1)
+	} else {
+		query = strings.Replace(query, "/*SLICE:igdb_ids*/?", "NULL", 1)
+	}
+	_, err := q.db.ExecContext(ctx, query, queryParams...)
 	return err
 }
 
