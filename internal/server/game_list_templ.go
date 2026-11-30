@@ -233,7 +233,7 @@ func gameListView(page gameListPage) templ.Component {
 						return templ_7745c5c3_Err
 					}
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, "</ul><div class=\"game-list-edit__bar\"><div class=\"game-list-edit__selection\" data-selection-tools hidden><p class=\"game-list-edit__count\" role=\"status\" data-selection-count></p><button class=\"button\" type=\"button\" data-select=\"all\">Select all</button> <button class=\"button\" type=\"button\" data-select=\"none\">Select none</button></div><div class=\"game-list-edit__actions\"><details class=\"game-list-edit__remove\"><summary>Remove from list</summary> <button class=\"button button--danger\" type=\"submit\">Really remove</button></details> <a class=\"game-list-edit__cancel\" href=\"")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, "</ul><div class=\"game-list-edit__bar\"><div class=\"game-list-edit__selection\" data-selection-tools hidden><p class=\"game-list-edit__count\" role=\"status\" data-selection-count></p><button class=\"button\" type=\"button\" data-select=\"all\">Select all</button> <button class=\"button\" type=\"button\" data-select=\"none\">Select none</button></div><div class=\"game-list-edit__actions\"><details class=\"confirm confirm--inline\"><summary class=\"action-link confirm__toggle\">Remove from list</summary> <button class=\"button button--danger\" type=\"submit\">Really remove</button></details> <a class=\"game-list-edit__cancel\" href=\"")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -304,7 +304,7 @@ func gameListActions(page gameListPage) templ.Component {
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 31, "<div class=\"game-list__actions\"><details class=\"game-list__edit\" name=\"game-list-actions\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 31, "<div class=\"action-row\"><details class=\"action-row__panel\" name=\"game-list-actions\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -314,7 +314,7 @@ func gameListActions(page gameListPage) templ.Component {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 33, "><summary>Edit list</summary><form class=\"stacked-form\" method=\"post\" action=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 33, "><summary class=\"action-link\">Edit list</summary><form class=\"stacked-form\" method=\"post\" action=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -363,14 +363,14 @@ func gameListActions(page gameListPage) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 37, "</textarea> <span class=\"field__hint\">Optional.</span></label> <button class=\"button\" type=\"submit\">Save list</button></form></details> <details class=\"game-list__delete\" name=\"game-list-actions\"><summary>Delete list</summary><form method=\"post\" action=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 37, "</textarea> <span class=\"field__hint\">Optional.</span></label> <button class=\"button\" type=\"submit\">Save list</button></form></details> <details class=\"action-row__panel action-row__panel--end\" name=\"game-list-actions\"><summary class=\"action-link\">Delete list</summary><form class=\"action-row__confirm\" method=\"post\" action=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var15 string
 		templ_7745c5c3_Var15, templ_7745c5c3_Err = templruntime.NewAttributeExpression(gameListURL(page.List.ID) + "/delete").ResolveURL(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/server/game_list.templ`, Line: 121, Col: 69}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/server/game_list.templ`, Line: 121, Col: 97}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var15)
 		if templ_7745c5c3_Err != nil {

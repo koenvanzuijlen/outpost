@@ -60,8 +60,8 @@ templ gameListView(page gameListPage) {
 						<button class="button" type="button" data-select="none">Select none</button>
 					</div>
 					<div class="game-list-edit__actions">
-						<details class="game-list-edit__remove">
-							<summary>Remove from list</summary>
+						<details class="confirm confirm--inline">
+							<summary class="action-link confirm__toggle">Remove from list</summary>
 							<button class="button button--danger" type="submit">Really remove</button>
 						</details>
 						<a class="game-list-edit__cancel" href={ page.SelectToggleURL }>Cancel</a>
@@ -84,9 +84,9 @@ templ gameListView(page gameListPage) {
 // and "Delete list" opens the confirm that deletes the list. One action is open at a time. The edit form is open when
 // it shows an error.
 templ gameListActions(page gameListPage) {
-	<div class="game-list__actions">
-		<details class="game-list__edit" name="game-list-actions" open?={ page.EditError != "" }>
-			<summary>Edit list</summary>
+	<div class="action-row">
+		<details class="action-row__panel" name="game-list-actions" open?={ page.EditError != "" }>
+			<summary class="action-link">Edit list</summary>
 			<form class="stacked-form" method="post" action={ gameListURL(page.List.ID) }>
 				if page.EditError != "" {
 					@formError(page.EditError)
@@ -116,9 +116,9 @@ templ gameListActions(page gameListPage) {
 				<button class="button" type="submit">Save list</button>
 			</form>
 		</details>
-		<details class="game-list__delete" name="game-list-actions">
-			<summary>Delete list</summary>
-			<form method="post" action={ gameListURL(page.List.ID) + "/delete" }>
+		<details class="action-row__panel action-row__panel--end" name="game-list-actions">
+			<summary class="action-link">Delete list</summary>
+			<form class="action-row__confirm" method="post" action={ gameListURL(page.List.ID) + "/delete" }>
 				<p>Deletes the list. The games stay in your library and on your wishlist.</p>
 				<button class="button button--danger" type="submit">Really delete</button>
 			</form>

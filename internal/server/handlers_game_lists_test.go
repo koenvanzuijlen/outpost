@@ -147,7 +147,7 @@ func TestHandleUpdateGameListNameTaken(t *testing.T) {
 		t.Fatalf("POST /lists/1 status = %d, want %d", w.Code, http.StatusBadRequest)
 	}
 	assertBodyContains(t, w, `You already have a list with this name`)
-	assertBodyContains(t, w, `<details class="game-list__edit" name="game-list-actions" open>`)
+	assertBodyContains(t, w, `<details class="action-row__panel" name="game-list-actions" open>`)
 	assertBodyContains(t, w, `value="co-op"`)
 }
 

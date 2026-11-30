@@ -147,9 +147,9 @@ templ gameCopies(page gamePage) {
 											}
 										</ul>
 									}
-									<details class="game-copy__remove">
-										<summary>Remove copy</summary>
-										<form method="post" action={ url + "/copies/" + strconv.Itoa(int(platform.IgdbID)) + "/remove" }>
+									<details class="confirm game-copy__remove">
+										<summary class="action-link confirm__toggle">Remove copy</summary>
+										<form class="confirm__form" method="post" action={ url + "/copies/" + strconv.Itoa(int(platform.IgdbID)) + "/remove" }>
 											<p>This also removes the DLC you marked as owned on this copy.</p>
 											<button class="button button--danger" type="submit">Really remove</button>
 										</form>
@@ -370,9 +370,9 @@ templ gamePlaythrough(page gamePage, entry dbgen.ListPlaythroughsForUserGameIDRo
 			}
 			<button class="button" type="submit">Save</button>
 		</form>
-		<details class="game-playthrough__delete">
-			<summary>Delete playthrough</summary>
-			<form method="post" action={ url + "/delete" }>
+		<details class="confirm game-playthrough__delete">
+			<summary class="action-link confirm__toggle">Delete playthrough</summary>
+			<form class="confirm__form" method="post" action={ url + "/delete" }>
 				<button class="button button--danger" type="submit">Really delete</button>
 			</form>
 		</details>
@@ -388,11 +388,12 @@ templ gameRemove(page gamePage) {
 			removeFrom = "wishlist"
 		}
 	}}
-	<details class="game-remove">
-		<summary>
+	<details class="confirm game-remove">
+		<summary class="action-link confirm__toggle">
 			Remove from { removeFrom }
 		</summary>
 		<form
+			class="confirm__form"
 			method="post"
 			action={ gameURL(page.Details.Game.IgdbID) + "/" + removeFrom + "/remove" }
 		>
@@ -423,9 +424,9 @@ templ gameListsSection(page gamePage) {
 				for _, list := range page.GameLists {
 					<li class="card game-list-links__item">
 						<a href={ gameListURL(list.ID) }>{ list.Name }</a>
-						<details class="game-list-links__remove">
-							<summary>Remove <span class="visually-hidden">from { list.Name }</span></summary>
-							<form method="post" action={ gameURL(page.Details.Game.IgdbID) + "/lists/" + strconv.FormatInt(list.ID, 10) + "/remove" }>
+						<details class="confirm game-list-links__remove">
+							<summary class="action-link confirm__toggle">Remove <span class="visually-hidden">from { list.Name }</span></summary>
+							<form class="confirm__form" method="post" action={ gameURL(page.Details.Game.IgdbID) + "/lists/" + strconv.FormatInt(list.ID, 10) + "/remove" }>
 								<button class="button button--danger" type="submit">Really remove</button>
 							</form>
 						</details>

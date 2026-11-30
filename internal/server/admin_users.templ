@@ -50,9 +50,9 @@ templ adminUser(user database.User, self bool) {
 			</span>
 			<span class="admin-user__role">{ userRoleLabel(user.Role) }</span>
 		</div>
-		<div class="admin-user__actions">
-			<details class="admin-user__action" name={ group }>
-				<summary>Rename</summary>
+		<div class="action-row">
+			<details class="action-row__panel" name={ group }>
+				<summary class="action-link">Rename</summary>
 				<form class="stacked-form" method="post" action={ base + "/username" }>
 					<label class="field">
 						Username
@@ -62,17 +62,17 @@ templ adminUser(user database.User, self bool) {
 				</form>
 			</details>
 			if !self {
-				<form class="admin-user__role-form" method="post" action={ base + "/role" }>
+				<form class="action-row__form" method="post" action={ base + "/role" }>
 					if user.IsAdmin() {
 						<input type="hidden" name="role" value={ string(database.UserRoleUser) }/>
-						<button class="admin-user__button" type="submit">Make user</button>
+						<button class="action-link" type="submit">Make user</button>
 					} else {
 						<input type="hidden" name="role" value={ string(database.UserRoleAdmin) }/>
-						<button class="admin-user__button" type="submit">Make admin</button>
+						<button class="action-link" type="submit">Make admin</button>
 					}
 				</form>
-				<details class="admin-user__action" name={ group }>
-					<summary>Reset password</summary>
+				<details class="action-row__panel" name={ group }>
+					<summary class="action-link">Reset password</summary>
 					<form class="stacked-form" method="post" action={ base + "/password" }>
 						<label class="field">
 							New password
@@ -81,9 +81,9 @@ templ adminUser(user database.User, self bool) {
 						<button class="button" type="submit">Save password</button>
 					</form>
 				</details>
-				<details class="admin-user__delete" name={ group }>
-					<summary>Delete user</summary>
-					<form method="post" action={ base + "/delete" }>
+				<details class="action-row__panel action-row__panel--end" name={ group }>
+					<summary class="action-link">Delete user</summary>
+					<form class="action-row__confirm" method="post" action={ base + "/delete" }>
 						<p>Deletes the account with its library, wishlist, lists and playthroughs.</p>
 						<button class="button button--danger" type="submit">Really delete</button>
 					</form>

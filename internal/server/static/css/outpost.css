@@ -492,6 +492,101 @@
     cursor: pointer;
   }
 
+  /* An action link is a button or a summary that looks like a small muted link, such as "Rename" or "Remove copy". */
+  .action-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+    cursor: pointer;
+  }
+
+  .action-link:hover {
+    color: var(--color-text);
+    text-decoration: underline;
+  }
+
+  /* A confirm opens the form of an action that destroys data, such as "Remove copy". The toggle and the form sit at the
+     end of the line. The block around the confirm sets its position. */
+  .confirm {
+    text-align: end;
+  }
+
+  /* The toggle is inline, so only its text is the click target. */
+  .confirm__toggle {
+    display: inline;
+  }
+
+  .confirm__form {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.5rem;
+    margin-block-start: 0.5rem;
+  }
+
+  /* An inline confirm shows its button on the line of its toggle, such as "Remove from list" in the select bar. The
+     browser puts the content of a details element in a block box below the summary. A flex row puts that box next to
+     the summary, so the bar keeps its height. */
+  .confirm--inline {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  /* An action row is a row of action links that wraps, such as the actions of a user on the admin page and of a list on
+     its page. The row has the font size of the links, so every item has a line box of the same height and the links
+     share one baseline. */
+  .action-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.5rem 1rem;
+    font-size: var(--font-size-small);
+  }
+
+  /* A form in the row is a flex box, so its button has no line box of its own and lines up with the summaries. */
+  .action-row__form {
+    display: flex;
+  }
+
+  /* The last panel goes to the right end of the row, away from the other actions. */
+  .action-row__panel--end {
+    margin-inline-start: auto;
+  }
+
+  /* An open panel moves below the row of links and takes the full width, so the other links keep their place. Its
+     summary is the heading of the panel. */
+  .action-row__panel[open] {
+    display: grid;
+    flex-basis: 100%;
+    order: 1;
+    gap: 0.75rem;
+    padding: 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-bg);
+    font-size: 1rem;
+  }
+
+  .action-row__panel[open] > .action-link {
+    color: var(--color-text);
+    font-weight: 500;
+  }
+
+  .action-row__panel > .stacked-form {
+    max-inline-size: var(--width-form);
+  }
+
+  /* The confirm in a panel reads from the left like the other forms. */
+  .action-row__confirm {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
   /* The border is on the form, so the input and the button look like one control. */
   .search-form {
     display: flex;
@@ -1158,15 +1253,6 @@
     color: var(--color-text-muted);
   }
 
-  /* The browser puts the content of a details element in a block box below the summary. A flex row puts that box next
-     to the summary, so the open confirm shows "Really remove" on the same line as its toggle, and the bar keeps its
-     height. */
-  .game-list-edit__remove {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-  }
-
   /* The section is a flex column, so align-self moves the link to the right edge. */
   .page-section__more {
     align-self: flex-end;
@@ -1317,23 +1403,18 @@
     font-size: 0.875rem;
   }
 
-  /* "Remove copy" is at the bottom right of an open copy. "Delete playthrough" has the same look at the bottom right of
-     the edit form. "Remove from library" and "Remove from wishlist" have the same look at the right edge of the 40rem
-     column of the copies and the notes. "Remove" of a list on the game page has the same look at the right edge of its
-     row. */
+  /* The confirms of the game page sit at the right edge of their box: an open copy, the playthrough edit form, the 40rem
+     column, and a row of the lists. */
   .game-copy__remove {
     padding: 0.75rem;
-    text-align: end;
   }
 
   .game-playthrough__delete {
     margin-block-start: 0.75rem;
-    text-align: end;
   }
 
   .game-remove {
-    max-inline-size: 40rem;
-    text-align: end;
+    max-inline-size: var(--width-game-column);
   }
 
   /* One row per list that holds the game: the link on the left and "Remove" on the right. The rows have the width of the
@@ -1355,43 +1436,6 @@
 
   .game-list-links__remove {
     margin-inline-start: auto;
-    text-align: end;
-  }
-
-  .game-copy__remove > summary,
-  .game-playthrough__delete > summary,
-  .game-remove > summary,
-  .admin-user__delete > summary,
-  .game-list__delete > summary,
-  .game-list-links__remove > summary,
-  .game-list-edit__remove > summary {
-    display: inline;
-    color: var(--color-text-muted);
-    font-size: 0.875rem;
-  }
-
-  .game-copy__remove > summary:hover,
-  .game-playthrough__delete > summary:hover,
-  .game-remove > summary:hover,
-  .admin-user__delete > summary:hover,
-  .game-list__delete > summary:hover,
-  .game-list-links__remove > summary:hover,
-  .game-list-edit__remove > summary:hover {
-    color: var(--color-text);
-    text-decoration: underline;
-  }
-
-  .game-copy__remove > form,
-  .game-playthrough__delete > form,
-  .game-remove > form,
-  .admin-user__delete > form,
-  .game-list__delete > form,
-  .game-list-links__remove > form {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 0.5rem;
-    margin-top: 0.5rem;
   }
 
   /* All children are in the first column. The edit toggle is in the second column of the first row, so the pencil is at
@@ -1574,94 +1618,6 @@
   .admin-user__role {
     color: var(--color-text-muted);
     font-size: 0.875rem;
-  }
-
-  /* The actions of a user on the admin page and of a list on its page are a row of small links that wraps. The row has
-     the font size of the links, so every item has a line box of the same height and the links share one baseline. */
-  .admin-user__actions,
-  .game-list__actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: 0.5rem 1rem;
-    font-size: 0.875rem;
-  }
-
-  /* The summaries are text links, so they look the same as the role button. */
-  .admin-user__action > summary,
-  .game-list__edit > summary {
-    color: var(--color-text-muted);
-    font-size: 0.875rem;
-  }
-
-  .admin-user__action > summary:hover,
-  .game-list__edit > summary:hover {
-    color: var(--color-text);
-    text-decoration: underline;
-  }
-
-  /* The form is a flex box, so the button has no line box of its own and lines up with the summaries. */
-  .admin-user__role-form {
-    display: flex;
-  }
-
-  /* The role button looks like the summaries next to it. */
-  .admin-user__button {
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--color-text-muted);
-    font-size: 0.875rem;
-    cursor: pointer;
-  }
-
-  .admin-user__button:hover {
-    color: var(--color-text);
-    text-decoration: underline;
-  }
-
-  /* The delete action is the last item and goes to the right end of the row, away from the other actions. */
-  .admin-user__delete,
-  .game-list__delete {
-    margin-inline-start: auto;
-  }
-
-  /* An open action moves below the row of links and takes the full width, so the other links keep their place. The
-     open action is a panel, and its summary is the heading of the panel. */
-  .admin-user__action[open],
-  .admin-user__delete[open],
-  .game-list__edit[open],
-  .game-list__delete[open] {
-    display: grid;
-    flex-basis: 100%;
-    order: 1;
-    gap: 0.75rem;
-    padding: 1rem;
-    border: 1px solid var(--color-border);
-    border-radius: 0.5rem;
-    background: var(--color-bg);
-    font-size: 1rem;
-  }
-
-  .admin-user__action[open] > summary,
-  .admin-user__delete[open] > summary,
-  .game-list__edit[open] > summary,
-  .game-list__delete[open] > summary {
-    color: var(--color-text);
-    font-weight: 500;
-  }
-
-  .admin-user__action > form,
-  .game-list__edit > form {
-    max-inline-size: 24rem;
-  }
-
-  /* In the panel, the confirmation reads from the left like the other forms. The button keeps the red destructive
-     style. */
-  .admin-user__delete > form,
-  .game-list__delete > form {
-    align-items: flex-start;
-    margin-top: 0;
   }
 
   /* The form column is as narrow as the sign-in form, so the fields do not stretch over the full page width. The create
