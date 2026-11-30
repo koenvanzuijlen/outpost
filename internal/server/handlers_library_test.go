@@ -315,7 +315,7 @@ func TestHandleLibrarySelectedOptions(t *testing.T) {
 			"/library",
 			[]string{
 				`<option value="title" selected>`,
-				`href="/library?order=asc&amp;sort=title&amp;status=backlog" class="status-filter__toggle"`,
+				`href="/library?order=asc&amp;sort=title&amp;status=backlog" class="badge-toggle"`,
 				`href="/library?order=desc&amp;sort=title"`,
 			},
 			[]string{`aria-current="true"`, `name="status"`, `name="order"`},
@@ -325,8 +325,8 @@ func TestHandleLibrarySelectedOptions(t *testing.T) {
 			"/library?status=backlog&sort=added",
 			[]string{
 				`<option value="added" selected>`,
-				`href="/library?order=desc&amp;sort=added" class="status-filter__toggle" aria-current="true"`,
-				`href="/library?order=desc&amp;sort=added&amp;status=backlog&amp;status=completed" class="status-filter__toggle status-filter__toggle--inactive"`,
+				`href="/library?order=desc&amp;sort=added" class="badge-toggle" aria-current="true"`,
+				`href="/library?order=desc&amp;sort=added&amp;status=backlog&amp;status=completed" class="badge-toggle badge-toggle--inactive"`,
 				`href="/library?order=asc&amp;sort=added&amp;status=backlog"`,
 				`<input type="hidden" name="status" value="backlog">`,
 			},

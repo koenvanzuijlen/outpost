@@ -706,60 +706,51 @@
     --badge-chroma: 0.06;
   }
 
-  .status-filter {
+  /* A badge group is a row of badge toggles that wraps, such as the status filter and the outcomes of a playthrough. */
+  .badge-group {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
   }
 
-  /* The link is the click target and the badge inside it sets the look. Flex removes the gap under the inline badge. */
-  .status-filter__toggle {
+  /* A badge toggle is a link, a label or a button around a badge: the toggle is the click target, and the badge sets
+     the look. Flex removes the gap under the inline badge. The radius gives the focus ring the shape of the badge. The
+     relative position keeps a hidden radio inside its label, so the page does not scroll when the radio gets focus. */
+  .badge-toggle {
+    position: relative;
     display: flex;
-    border-radius: 999px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: none;
     text-decoration: none;
+    cursor: pointer;
   }
 
-  .status-filter__toggle:hover .badge,
-  .status-picker__option:hover .badge,
-  .game-playthrough__outcome:hover .badge {
+  /* A label around a hidden radio shows the keyboard focus of the radio. */
+  .badge-toggle:has(:focus-visible) {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-offset);
+  }
+
+  .badge-toggle:hover .badge {
     border-color: light-dark(
       oklch(0.6 var(--badge-chroma) var(--badge-hue)),
       oklch(0.7 var(--badge-chroma) var(--badge-hue))
     );
   }
 
-  /* All badge colors derive from the chroma, so a chroma of 0 makes the badge grey. The dashed border and the open
+  /* An inactive toggle is grey: a filter that is off, an outcome that is not pressed, or a status that is not checked.
+     All badge colors derive from the chroma, so a chroma of 0 makes the badge grey. The dashed border and the open
      background also show the state without color. */
-  .status-filter__toggle--inactive .badge,
-  .status-picker__option:not(:has(:checked)) .badge,
-  .game-playthrough__outcome[aria-pressed="false"] .badge {
+  .badge-toggle--inactive .badge,
+  .badge-toggle[aria-pressed="false"] .badge,
+  .badge-toggle:has(> input:not(:checked)) .badge {
     --badge-chroma: 0;
 
     border-style: dashed;
     background: transparent;
     color: var(--color-text-muted);
-  }
-
-  .status-picker,
-  .game-playthrough__outcomes {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-
-  /* The label is the click target and the badge inside it sets the look. The relative position keeps the hidden
-     radio inside the label, so the page does not scroll when the radio gets focus. */
-  .status-picker__option {
-    position: relative;
-    display: flex;
-    border-radius: 999px;
-    cursor: pointer;
-  }
-
-  /* The radio is hidden, so the label shows the keyboard focus. */
-  .status-picker__option:has(:focus-visible) {
-    outline: var(--focus-ring);
-    outline-offset: var(--focus-offset);
   }
 
   /* The filters and the sort form of a game list share a row. The form moves to a new row when the row is too narrow. */
@@ -1506,17 +1497,6 @@
     color: var(--color-text);
     font-size: 1rem;
     font-weight: 500;
-  }
-
-  /* The button is the click target and the badge inside it sets the look. aria-pressed holds the active outcome. The
-     radius gives the focus ring the shape of the badge. */
-  .game-playthrough__outcome {
-    display: flex;
-    padding: 0;
-    border: 0;
-    border-radius: 999px;
-    background: none;
-    cursor: pointer;
   }
 
   /* A narrow column in the center of the page for the setup and sign-in forms. */

@@ -313,11 +313,11 @@ templ gamePlaythrough(page gamePage, entry dbgen.ListPlaythroughsForUserGameIDRo
 		</p>
 	}
 	<form method="post" action={ url + "/outcome" }>
-		<fieldset class="game-playthrough__outcomes">
+		<fieldset class="badge-group">
 			<legend class="visually-hidden">Outcome</legend>
 			for _, option := range page.OutcomeOptions {
 				<button
-					class="game-playthrough__outcome"
+					class="badge-toggle"
 					type="submit"
 					name="outcome"
 					value={ option.Value }

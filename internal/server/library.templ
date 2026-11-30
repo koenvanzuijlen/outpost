@@ -10,12 +10,12 @@ templ libraryView(page libraryPage) {
 		<h1>Library</h1>
 		<a href="/">Back to home</a>
 		<div class="list-controls">
-			<ul class="status-filter">
+			<ul class="badge-group">
 				for _, toggle := range page.StatusToggles {
 					<li>
 						<a
 							href={ toggle.Href }
-							class={ "status-filter__toggle",templ.KV("status-filter__toggle--inactive", !toggle.Active && len(page.Statuses) > 0) }
+							class={ "badge-toggle", templ.KV("badge-toggle--inactive", !toggle.Active && len(page.Statuses) > 0) }
 							if toggle.Active {
 								aria-current="true"
 							}

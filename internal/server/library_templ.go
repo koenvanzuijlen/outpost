@@ -43,7 +43,7 @@ func libraryView(page libraryPage) templ.Component {
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<h1>Library</h1><a href=\"/\">Back to home</a><div class=\"list-controls\"><ul class=\"status-filter\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<h1>Library</h1><a href=\"/\">Back to home</a><div class=\"list-controls\"><ul class=\"badge-group\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -73,7 +73,7 @@ func libraryView(page libraryPage) templ.Component {
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					var templ_7745c5c3_Var4 = []any{"status-filter__toggle", templ.KV("status-filter__toggle--inactive", !toggle.Active && len(page.Statuses) > 0)}
+					var templ_7745c5c3_Var4 = []any{"badge-toggle", templ.KV("badge-toggle--inactive", !toggle.Active && len(page.Statuses) > 0)}
 					templ_7745c5c3_Err = templ.RenderCSSItems(ctx, templ_7745c5c3_ElementWriter, templ_7745c5c3_Var4...)
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
