@@ -23,6 +23,12 @@ func searchResultID(igdbID int) string {
 	return "result-" + strconv.Itoa(igdbID)
 }
 
+// searchPanelID returns the id of a popover of a search result: panel, a dash and the IGDB ID, for example
+// "library-1942".
+func searchPanelID(panel string, igdbID int) string {
+	return fmt.Sprintf("%s-%d", panel, igdbID)
+}
+
 // gameListURL returns the path of the page of the list with the given ID.
 func gameListURL(listID int64) string {
 	return fmt.Sprintf("/lists/%d", listID)

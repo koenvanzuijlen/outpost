@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -145,12 +146,14 @@ func TestHandleSearchGameLists(t *testing.T) {
 				`action="/games/194662/lists"`,
 				`<option value="1">RPGs</option>`,
 				`name="next" value="/search?q=witcher#result-194662"`,
+				`popovertarget="list-194662"`,
+				`id="list-194662"`,
 			},
 		},
 		{
 			name:     "without lists",
 			want:     []string{`id="result-194662"`},
-			unwanted: []string{`action="/games/194662/lists"`},
+			unwanted: []string{`action="/games/194662/lists"`, `popovertarget="list-194662"`},
 		},
 		{
 			name:  "page 2",
@@ -209,5 +212,42 @@ func TestHandleSearchNext(t *testing.T) {
 				t.Errorf("count of %s = %d, want %d", next, got, tt.want)
 			}
 		})
+	}
+}
+
+// searchPanelTag matches the start tag of a popover of a search result, so a test can check its attributes in any
+// order.
+var searchPanelTag = regexp.MustCompile(`<div [^>]*id="(?:library|list)-\d+"[^>]*>`)
+
+// popoverAttribute matches the attribute popover in a start tag.
+var popoverAttribute = regexp.MustCompile(`\spopover[\s>=]`)
+
+// TestHandleSearchActions checks that a result has the button that opens the library popover, the popover with the
+// library form, and the wishlist form, that every popover has the attribute popover, and that the old inline forms
+// are gone.
+func TestHandleSearchActions(t *testing.T) {
+	server := newTestServer(t)
+	server.igdbClient = &fakeIGDB{searchResults: loadIGDBGames(t, "games_search.json")}
+	createTestGameList(t, server, "RPGs")
+
+	w := getPage(t, server, "/search?q=witcher")
+	for _, want := range []string{
+		`popovertarget="library-194662"`,
+		`id="library-194662"`,
+		`action="/games/194662/library"`,
+		`action="/games/194662/wishlist"`,
+	} {
+		assertBodyContains(t, w, want)
+	}
+	assertBodyNotContains(t, w, `class="inline-forms`)
+
+	tags := searchPanelTag.FindAllString(w.Body.String(), -1)
+	if len(tags) == 0 {
+		t.Fatal("no popover of a search result found")
+	}
+	for _, tag := range tags {
+		if !popoverAttribute.MatchString(tag) {
+			t.Errorf("popover tag = %s, want the attribute popover", tag)
+		}
 	}
 }

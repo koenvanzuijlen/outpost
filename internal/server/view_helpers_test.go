@@ -34,6 +34,23 @@ func TestSearchResultID(t *testing.T) {
 	}
 }
 
+// TestSearchPanelID checks the id of a popover of a search result.
+func TestSearchPanelID(t *testing.T) {
+	tests := []struct {
+		panel  string
+		igdbID int
+		want   string
+	}{
+		{"library", 1942, "library-1942"},
+		{"list", 80, "list-80"},
+	}
+	for _, tt := range tests {
+		if got := searchPanelID(tt.panel, tt.igdbID); got != tt.want {
+			t.Errorf("searchPanelID(%q, %d) = %q, want %q", tt.panel, tt.igdbID, got, tt.want)
+		}
+	}
+}
+
 func TestDLCTitle(t *testing.T) {
 	tests := []struct {
 		name        string

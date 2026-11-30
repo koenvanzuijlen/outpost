@@ -1667,8 +1667,53 @@
     overflow: hidden;
   }
 
+  /* The add buttons are one line below the summary, and wrap on a narrow screen. */
   .search-result__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
     margin-block-start: 0.5rem;
+  }
+
+  /* An add button is smaller than a form button and shows its icons before and after the label. */
+  .search-result__action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.625rem;
+    font-size: var(--font-size-small);
+  }
+
+  /* The popover opens below its button, the implicit anchor, and moves to the other side when it does not fit. A
+     browser without implicit anchors shows it in the center of the window. The display rule applies only while the
+     popover is open, so the closed popover stays hidden. */
+  .search-result__panel {
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-block, flip-inline;
+    inline-size: min(18rem, calc(100vw - 2rem));
+    margin: 0.25rem 0 0;
+    padding: 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-menu);
+  }
+
+  .search-result__panel:popover-open {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .search-result__panel-title {
+    font-weight: 600;
+  }
+
+  /* A select is as wide as its longest option, such as "Super Nintendo Entertainment System". In the popover, a select
+     fills the width of the popover instead, so a long option is cut off in the closed select and the popover does not
+     scroll. The open list of options still shows the full names. */
+  .search-result__panel .input {
+    inline-size: 100%;
+    min-inline-size: 0;
   }
 
   .search-count {
