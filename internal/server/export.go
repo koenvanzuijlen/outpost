@@ -21,6 +21,7 @@ type exportFile struct {
 	ExportedAt     time.Time            `json:"exported_at"`
 	Library        []exportLibraryGame  `json:"library"`
 	Wishlist       []exportWishlistGame `json:"wishlist"`
+	Lists          []exportGameList     `json:"lists"`
 }
 
 // exportAllFile is the content of the JSON export file of all users.
@@ -31,12 +32,14 @@ type exportAllFile struct {
 	Users          []exportUser `json:"users"`
 }
 
-// exportUser is one user in the export of all users, with the library and the wishlist. It holds no password hash.
+// exportUser is one user in the export of all users, with the library, the wishlist and the lists. It holds no
+// password hash.
 type exportUser struct {
 	Username string               `json:"username"`
 	Role     string               `json:"role"`
 	Library  []exportLibraryGame  `json:"library"`
 	Wishlist []exportWishlistGame `json:"wishlist"`
+	Lists    []exportGameList     `json:"lists"`
 }
 
 // exportGame holds the catalog fields of a game in the export. The library and wishlist types embed it, so its fields
@@ -61,6 +64,19 @@ type exportLibraryGame struct {
 
 // exportWishlistGame is a wishlisted game in the export.
 type exportWishlistGame struct {
+	exportGame
+	AddedAt time.Time `json:"added_at"`
+}
+
+// exportGameList is a list in the export, with its games.
+type exportGameList struct {
+	Name        string               `json:"name"`
+	Description *string              `json:"description"`
+	Games       []exportGameListGame `json:"games"`
+}
+
+// exportGameListGame is a game in a list in the export, with the date it was added to the list.
+type exportGameListGame struct {
 	exportGame
 	AddedAt time.Time `json:"added_at"`
 }
@@ -103,6 +119,7 @@ func newExportFile(data database.ExportData, version string, exportedAt time.Tim
 		ExportedAt:     exportedAt.UTC().Truncate(time.Second),
 		Library:        library,
 		Wishlist:       wishlist,
+		Lists:          newExportGameLists(data.Lists),
 	}
 }
 
@@ -122,6 +139,27 @@ func newExportLists(data database.ExportData) ([]exportLibraryGame, []exportWish
 	return library, wishlist
 }
 
+// newExportGameLists converts the lists of one user for the export. The result and the games of each list are
+// non-nil, so they encode as [] when they are empty.
+func newExportGameLists(lists []database.ExportGameList) []exportGameList {
+	result := make([]exportGameList, 0, len(lists))
+	for _, list := range lists {
+		games := make([]exportGameListGame, 0, len(list.Games))
+		for _, item := range list.Games {
+			games = append(games, exportGameListGame{
+				exportGame: newExportGame(item.Game),
+				AddedAt:    item.AddedAt,
+			})
+		}
+		result = append(result, exportGameList{
+			Name:        list.List.Name,
+			Description: list.List.Description,
+			Games:       games,
+		})
+	}
+	return result
+}
+
 // newExportAllFile converts the data of all users into the export file format. ExportedAt is exportedAt in UTC,
 // truncated to whole seconds. Users is non-nil.
 func newExportAllFile(users []database.UserExportData, version string, exportedAt time.Time) exportAllFile {
@@ -133,6 +171,7 @@ func newExportAllFile(users []database.UserExportData, version string, exportedA
 			Role:     string(u.User.Role),
 			Library:  library,
 			Wishlist: wishlist,
+			Lists:    newExportGameLists(u.Data.Lists),
 		})
 	}
 

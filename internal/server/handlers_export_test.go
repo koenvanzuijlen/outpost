@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-// TestHandleExportJSON checks that the download contains the library and the wishlist of the user.
+// TestHandleExportJSON checks that the download contains the library, the wishlist and the lists of the user.
 func TestHandleExportJSON(t *testing.T) {
 	server := newTestServer(t)
 	server.igdbClient = &fakeIGDB{game: loadIGDBGames(t, "games_search.json")[0]}
@@ -17,6 +17,7 @@ func TestHandleExportJSON(t *testing.T) {
 		t.Fatalf("wishlist status = %d, want %d", w.Code, http.StatusSeeOther)
 	}
 	addTestGame(t, server)
+	addToTestGameList(t, server, createTestGameList(t, server, "RPGs"))
 
 	w = getPage(t, server, "/settings/export.json")
 
@@ -63,6 +64,19 @@ func TestHandleExportJSON(t *testing.T) {
 	if file.Wishlist[0].IGDBID != 194662 {
 		t.Errorf("Wishlist[0].IGDBID = %d, want %d", file.Wishlist[0].IGDBID, 194662)
 	}
+
+	if len(file.Lists) != 1 {
+		t.Fatalf("len(Lists) = %d, want %d", len(file.Lists), 1)
+	}
+	if file.Lists[0].Name != "RPGs" {
+		t.Errorf("Lists[0].Name = %q, want %q", file.Lists[0].Name, "RPGs")
+	}
+	if len(file.Lists[0].Games) != 1 {
+		t.Fatalf("len(Lists[0].Games) = %d, want %d", len(file.Lists[0].Games), 1)
+	}
+	if file.Lists[0].Games[0].IGDBID != 1942 {
+		t.Errorf("Lists[0].Games[0].IGDBID = %d, want %d", file.Lists[0].Games[0].IGDBID, 1942)
+	}
 }
 
 // TestHandleExportJSONDatabaseError checks that a database failure gives the 500 page.
@@ -96,6 +110,7 @@ func TestHandleExportAllJSON(t *testing.T) {
 	if strings.Contains(w.Body.String(), "$argon2id$") {
 		t.Errorf("export body contains a password hash")
 	}
+	assertBodyContains(t, w, `"lists": []`)
 
 	var file exportAllFile
 	if err := json.Unmarshal(w.Body.Bytes(), &file); err != nil {

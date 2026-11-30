@@ -39,7 +39,7 @@ func adminExportView() templ.Component {
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<h1>Export</h1><p>Download the library and wishlist of every user as one JSON file.</p><a class=\"admin__link\" href=\"/admin/export.json\">Download JSON export of all users</a>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<h1>Export</h1><p>Download the library, wishlist and lists of every user as one JSON file.</p><a class=\"admin__link\" href=\"/admin/export.json\">Download JSON export of all users</a>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

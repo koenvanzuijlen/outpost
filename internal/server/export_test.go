@@ -9,7 +9,7 @@ import (
 )
 
 // TestExportJSON checks the exact format of the export file: time zone and truncation, null values, empty lists,
-// embedded fields, HTML characters and key names.
+// embedded fields, HTML characters, key names and the lists.
 func TestExportJSON(t *testing.T) {
 	exportedAt := time.Date(2026, 11, 15, 9, 50, 1, 500_000_000, time.FixedZone("CET", 3600))
 	date := func(year int, month time.Month, day int) *time.Time {
@@ -86,6 +86,18 @@ func TestExportJSON(t *testing.T) {
 					AddedAt:    time.Date(2024, 5, 1, 12, 0, 0, 0, time.UTC),
 				},
 			},
+		},
+		Lists: []database.ExportGameList{
+			{
+				List: dbgen.GameList{Name: "Co-op & friends"},
+				Games: []dbgen.ListGameListItemsForUserRow{
+					{
+						AddedAt: time.Date(2024, 6, 1, 8, 0, 0, 0, time.UTC),
+						Game:    dbgen.Game{IgdbID: 1942, Title: "The Witcher 3: Wild Hunt", ReleasedAt: date(2015, time.May, 19)},
+					},
+				},
+			},
+			{List: dbgen.GameList{Name: "Short games", Description: new("Under 10 hours")}},
 		},
 	}
 
@@ -166,6 +178,26 @@ func TestExportJSON(t *testing.T) {
       "parent_igdb_id": null,
       "added_at": "2024-05-01T12:00:00Z"
     }
+  ],
+  "lists": [
+    {
+      "name": "Co-op & friends",
+      "description": null,
+      "games": [
+        {
+          "igdb_id": 1942,
+          "title": "The Witcher 3: Wild Hunt",
+          "released_on": "2015-05-19",
+          "parent_igdb_id": null,
+          "added_at": "2024-06-01T08:00:00Z"
+        }
+      ]
+    },
+    {
+      "name": "Short games",
+      "description": "Under 10 hours",
+      "games": []
+    }
   ]
 }
 `
@@ -189,6 +221,16 @@ func TestNewExportListsEmpty(t *testing.T) {
 	}
 	if wishlist == nil || len(wishlist) != 0 {
 		t.Errorf("newExportLists() wishlist = %#v, want empty and non-nil", wishlist)
+	}
+}
+
+// TestNewExportGameListsEmpty checks that a user without lists gets an empty list, not a nil list, so the export file
+// holds [] and not null.
+func TestNewExportGameListsEmpty(t *testing.T) {
+	got := newExportGameLists(nil)
+
+	if got == nil || len(got) != 0 {
+		t.Errorf("newExportGameLists(nil) = %#v, want empty and non-nil", got)
 	}
 }
 
