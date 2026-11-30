@@ -39,7 +39,7 @@ INSERT INTO game_list_items(game_list_id, game_id, added_at)
 ON CONFLICT (game_list_id, game_id)
     DO NOTHING;
 
--- name: DeleteGameListItem :exec
+-- name: DeleteGameListItems :exec
 DELETE FROM game_list_items
 WHERE game_list_id IN (
         SELECT
@@ -55,5 +55,5 @@ WHERE game_list_id IN (
         FROM
             games g
         WHERE
-            g.igdb_id = sqlc.arg(igdb_id));
+            g.igdb_id IN (sqlc.slice(igdb_ids)));
 

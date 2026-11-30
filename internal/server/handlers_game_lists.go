@@ -302,7 +302,7 @@ func (server *Server) handleRemoveFromGameList(w http.ResponseWriter, r *http.Re
 		return
 	}
 
-	err := server.store.RemoveFromGameList(r.Context(), currentUser(r).ID, listID, igdbID)
+	err := server.store.RemoveFromGameList(r.Context(), currentUser(r).ID, listID, []int64{igdbID})
 	if err != nil {
 		server.logger.Error("failed to remove from list", "error", err)
 		server.renderServerError(w, r)
