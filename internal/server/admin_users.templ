@@ -40,7 +40,7 @@ templ adminUser(user database.User, self bool) {
 		base := "/admin/users/" + strconv.FormatInt(user.ID, 10)
 		group := "admin-user-" + strconv.FormatInt(user.ID, 10)
 	}}
-	<li class="admin-user">
+	<li class="card card--large admin-user">
 		<div class="admin-user__header">
 			<span class="admin-user__name">
 				{ user.Username }

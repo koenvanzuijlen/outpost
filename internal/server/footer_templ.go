@@ -28,7 +28,7 @@ func siteFooter(version string) templ.Component {
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<footer class=\"site-footer\"><span>Outpost ")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<footer class=\"site-footer dot-list\"><span>Outpost ")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

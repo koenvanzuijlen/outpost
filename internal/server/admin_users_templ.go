@@ -116,7 +116,7 @@ func adminUser(user database.User, self bool) templ.Component {
 		ctx = templ.ClearChildren(ctx)
 		base := "/admin/users/" + strconv.FormatInt(user.ID, 10)
 		group := "admin-user-" + strconv.FormatInt(user.ID, 10)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "<li class=\"admin-user\"><div class=\"admin-user__header\"><span class=\"admin-user__name\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "<li class=\"card card--large admin-user\"><div class=\"admin-user__header\"><span class=\"admin-user__name\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

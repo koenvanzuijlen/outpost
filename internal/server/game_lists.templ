@@ -24,20 +24,21 @@ templ gameListsView(page gameListsPage) {
 	}
 }
 
-// gameListCard is the card of one list on the overview: the covers of up to 4 games in 2 rows, the name and the
-// game count. The whole card links to the list page. An empty list, or a list without covers, shows a list icon.
+// gameListCard is the card of one list on the overview, with the layout of a game card: the covers of up to 4
+// games in 2 rows, the name and the game count. The whole card links to the list page. An empty list, or a list
+// without covers, shows a list icon.
 templ gameListCard(summary database.GameListSummary) {
-	<a class="game-list-card" href={ gameListURL(summary.List.ID) }>
-		<span class="game-list-card__covers">
+	<a class="game-card" href={ gameListURL(summary.List.ID) }>
+		<span class="cover cover--grid">
 			if len(summary.Covers) == 0 {
 				@icon("list")
 			}
 			for _, cover := range summary.Covers {
-				<img src={ cover } alt="" width="264" height="374" loading="lazy"/>
+				<img class="cover__image" src={ cover } alt="" width="264" height="374" loading="lazy"/>
 			}
 		</span>
-		<span class="game-list-card__name">{ summary.List.Name }</span>
-		<span class="game-list-card__count">{ gameCountLabel(summary.GameCount) }</span>
+		<span class="game-card__title">{ summary.List.Name }</span>
+		<span class="game-card__meta">{ gameCountLabel(summary.GameCount) }</span>
 	</a>
 }
 

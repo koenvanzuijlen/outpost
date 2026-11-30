@@ -700,21 +700,12 @@
   }
 
   .site-footer {
-    display: flex;
-    flex-wrap: wrap;
     justify-content: center;
-    gap: 0.5rem;
     padding: 1rem 1.5rem;
     border-top: 1px solid var(--color-border);
     background: var(--color-surface);
     color: var(--color-text-muted);
     font-size: 0.875rem;
-  }
-
-  /* The separator has empty alternative text, so screen readers do not read it. */
-  .site-footer > * + *::before {
-    content: "·" / "";
-    margin-inline-end: 0.5rem;
   }
 
   .site-footer__source {
@@ -754,6 +745,75 @@
 
   .error-page__home {
     margin-top: 0.5rem;
+  }
+
+  /* A cover has the aspect ratio of IGDB's t_cover_big image. A game without a cover shows a placeholder icon in the
+     middle; the font size sets the size of the icon. */
+  .cover {
+    display: grid;
+    place-items: center;
+    aspect-ratio: var(--cover-aspect-ratio);
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-border);
+    color: var(--color-text-muted);
+    font-size: 2.5rem;
+  }
+
+  .cover__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .cover--large {
+    font-size: 4rem;
+  }
+
+  .cover--small {
+    font-size: 1.5rem;
+  }
+
+  /* A grid cover holds the covers of up to 4 games in 2 columns and 2 rows, such as a list card. The gap shows the
+     background between the covers. */
+  .cover--grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    place-items: stretch;
+    gap: 2px;
+  }
+
+  /* The icon of an empty grid cover takes all 4 cells and sits in the middle. */
+  .cover--grid > .icon {
+    grid-area: 1 / 1 / -1 / -1;
+    place-self: center;
+  }
+
+  /* A card is a box on the surface color, such as a copy or a playthrough. The block of the card sets its padding and
+     its layout. */
+  .card {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+  }
+
+  /* A large card is a section of a page, such as a settings section or a user on the admin page. */
+  .card--large {
+    border-radius: var(--radius-large);
+  }
+
+  /* A dot list shows its items in a row that wraps, with a dot between the items. The dot has empty alternative text,
+     so screen readers do not read it. */
+  .dot-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .dot-list > * + *::before {
+    content: "·" / "";
+    margin-inline-end: 0.5rem;
   }
 
   /* The grid sets the card width. Cards have no outer margin. */
@@ -896,30 +956,6 @@
     text-decoration: none;
   }
 
-  /* The aspect ratio of IGDB's t_cover_big image (264×374). The game card, the game page header and the search results
-     use the same cover box. */
-  .game-card__cover,
-  .game-info__cover,
-  .search-result__cover {
-    display: grid;
-    place-items: center;
-    aspect-ratio: 264 / 374;
-    overflow: hidden;
-    border: 1px solid var(--color-border);
-    border-radius: 0.5rem;
-    background: var(--color-border);
-    color: var(--color-text-muted);
-    font-size: 2.5rem;
-  }
-
-  .game-card__cover img,
-  .game-info__cover img,
-  .search-result__cover img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
   .game-card__title {
     font-weight: 600;
     line-height: 1.3;
@@ -930,61 +966,9 @@
     text-decoration: underline;
   }
 
-  .game-card__year {
+  .game-card__meta {
     color: var(--color-text-muted);
-    font-size: 0.875rem;
-  }
-
-  /* A list card has the layout of a game card. The covers of up to 4 games fill a box with the aspect ratio of one
-     cover, in 2 columns and 2 rows. The gap shows the background between the covers. */
-  .game-list-card {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    border-radius: 0.5rem;
-    color: var(--color-text);
-    text-decoration: none;
-  }
-
-  .game-list-card__covers {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: repeat(2, minmax(0, 1fr));
-    gap: 2px;
-    aspect-ratio: 264 / 374;
-    overflow: hidden;
-    border: 1px solid var(--color-border);
-    border-radius: 0.5rem;
-    background: var(--color-border);
-    color: var(--color-text-muted);
-    font-size: 2.5rem;
-  }
-
-  .game-list-card__covers img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  /* The icon of an empty list takes all 4 cells and sits in the middle. */
-  .game-list-card__covers > .icon {
-    grid-area: 1 / 1 / -1 / -1;
-    place-self: center;
-  }
-
-  .game-list-card__name {
-    font-weight: 600;
-    line-height: 1.3;
-  }
-
-  .game-list-card:hover .game-list-card__name {
-    color: var(--color-accent-hover);
-    text-decoration: underline;
-  }
-
-  .game-list-card__count {
-    color: var(--color-text-muted);
-    font-size: 0.875rem;
+    font-size: var(--font-size-small);
   }
 
   .game-card__status,
@@ -1196,10 +1180,6 @@
     align-items: start;
   }
 
-  .game-info__cover {
-    font-size: 4rem;
-  }
-
   @media (max-width: 40rem) {
     .game-info {
       grid-template-columns: 1fr;
@@ -1275,14 +1255,6 @@
     flex-direction: column;
     gap: 0.5rem;
     max-width: 40rem;
-  }
-
-  /* A copy on a DLC page is a div with the same box, without the chevron. A playthrough has the same box. */
-  .game-copy,
-  .game-playthrough {
-    border: 1px solid var(--color-border-strong);
-    border-radius: 0.5rem;
-    background: var(--color-surface);
   }
 
   .game-copy__header {
@@ -1379,9 +1351,6 @@
     justify-content: space-between;
     gap: 0.5rem 1rem;
     padding: 0.5rem 0.75rem;
-    border: 1px solid var(--color-border);
-    border-radius: 0.5rem;
-    background: var(--color-surface);
   }
 
   .game-list-links__remove {
@@ -1492,9 +1461,6 @@
   }
 
   .game-playthrough__meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
     color: var(--color-text-muted);
     font-size: 0.875rem;
   }
@@ -1504,12 +1470,6 @@
     color: var(--color-text);
     font-size: 1rem;
     font-weight: 500;
-  }
-
-  /* The separator has empty alternative text, so screen readers do not read it. */
-  .game-playthrough__meta > * + *::before {
-    content: "·" / "";
-    margin-inline-end: 0.5rem;
   }
 
   /* The button is the click target and the badge inside it sets the look. aria-pressed holds the active outcome. The
@@ -1546,9 +1506,6 @@
     display: grid;
     gap: 1rem;
     padding: 1.5rem;
-    border: 1px solid var(--color-border);
-    border-radius: 0.75rem;
-    background: var(--color-surface);
   }
 
   .settings__link {
@@ -1601,9 +1558,6 @@
     display: grid;
     gap: 0.5rem;
     padding: 1rem 1.25rem;
-    border: 1px solid var(--color-border);
-    border-radius: 0.75rem;
-    background: var(--color-surface);
   }
 
   /* The name and the role share one baseline, so the smaller role text lines up with the name. */
@@ -1748,10 +1702,6 @@
 
   .search-result:first-child {
     padding-block-start: 0;
-  }
-
-  .search-result__cover {
-    font-size: 1.5rem;
   }
 
   @media (max-width: 40rem) {
