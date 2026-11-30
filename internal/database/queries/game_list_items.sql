@@ -33,6 +33,21 @@ ORDER BY
     g.title,
     g.igdb_id;
 
+-- name: ListGameListItemsForUser :many
+SELECT
+    gli.game_list_id,
+    gli.added_at,
+    sqlc.embed(g)
+FROM
+    game_list_items gli
+    JOIN game_lists gl ON gl.id = gli.game_list_id
+    JOIN games g ON g.id = gli.game_id
+WHERE
+    gl.user_id = ?
+ORDER BY
+    g.title,
+    g.igdb_id;
+
 -- name: CreateGameListItem :exec
 INSERT INTO game_list_items(game_list_id, game_id, added_at)
     VALUES (?, ?, ?)

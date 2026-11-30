@@ -23,11 +23,18 @@ type ExportGame struct {
 	Playthroughs []dbgen.ListPlaythroughsForUserIDRow
 }
 
+// ExportGameList is one list of the user with its games. Games are sorted by title, then by IGDB ID.
+type ExportGameList struct {
+	List  dbgen.GameList
+	Games []dbgen.ListGameListItemsForUserRow
+}
+
 // ExportData is all data of one user, as the export writes it.
-// Library and Wishlist are sorted by title, then by IGDB ID.
+// Library and Wishlist are sorted by title, then by IGDB ID. Lists are sorted by name.
 type ExportData struct {
 	Library  []ExportGame
 	Wishlist []ExportGame
+	Lists    []ExportGameList
 }
 
 // UserExportData is the export data of one user, with the user.
@@ -37,7 +44,7 @@ type UserExportData struct {
 }
 
 // Export returns all library and wishlist entries of the user, with their copies, the DLC owned on each copy and
-// their playthroughs.
+// their playthroughs, and the lists of the user with their games.
 func (s *Store) Export(ctx context.Context, userID int64) (ExportData, error) {
 	userGames, err := s.queries.ListUserGamesForUserID(ctx, userID)
 	if err != nil {
@@ -57,6 +64,16 @@ func (s *Store) Export(ctx context.Context, userID int64) (ExportData, error) {
 	playthroughs, err := s.queries.ListPlaythroughsForUserID(ctx, userID)
 	if err != nil {
 		return ExportData{}, fmt.Errorf("list playthroughs: %w", err)
+	}
+
+	gameLists, err := s.queries.ListGameListsForUser(ctx, userID)
+	if err != nil {
+		return ExportData{}, fmt.Errorf("list game lists: %w", err)
+	}
+
+	listItems, err := s.queries.ListGameListItemsForUser(ctx, userID)
+	if err != nil {
+		return ExportData{}, fmt.Errorf("list game list items: %w", err)
 	}
 
 	dlcByCopy := make(map[int64][]dbgen.Game)
@@ -93,9 +110,22 @@ func (s *Store) Export(ctx context.Context, userID int64) (ExportData, error) {
 		}
 	}
 
+	itemsByList := make(map[int64][]dbgen.ListGameListItemsForUserRow)
+	for _, item := range listItems {
+		itemsByList[item.GameListID] = append(itemsByList[item.GameListID], item)
+	}
+	lists := make([]ExportGameList, 0, len(gameLists))
+	for _, list := range gameLists {
+		lists = append(lists, ExportGameList{
+			List:  list,
+			Games: itemsByList[list.ID],
+		})
+	}
+
 	return ExportData{
 		Library:  library,
 		Wishlist: wishlist,
+		Lists:    lists,
 	}, nil
 }
 

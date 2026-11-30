@@ -184,3 +184,61 @@ func (q *Queries) ListGameListItemCoversForUser(ctx context.Context, userID int6
 	}
 	return items, nil
 }
+
+const listGameListItemsForUser = `-- name: ListGameListItemsForUser :many
+SELECT
+    gli.game_list_id,
+    gli.added_at,
+    g.id, g.igdb_id, g.fetched_at, g.dlcs_fetched_at, g.parent_igdb_id, g.title, g.game_type, g.cover_url, g.released_at, g.summary
+FROM
+    game_list_items gli
+    JOIN game_lists gl ON gl.id = gli.game_list_id
+    JOIN games g ON g.id = gli.game_id
+WHERE
+    gl.user_id = ?
+ORDER BY
+    g.title,
+    g.igdb_id
+`
+
+type ListGameListItemsForUserRow struct {
+	GameListID int64
+	AddedAt    time.Time
+	Game       Game
+}
+
+func (q *Queries) ListGameListItemsForUser(ctx context.Context, userID int64) ([]ListGameListItemsForUserRow, error) {
+	rows, err := q.db.QueryContext(ctx, listGameListItemsForUser, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListGameListItemsForUserRow
+	for rows.Next() {
+		var i ListGameListItemsForUserRow
+		if err := rows.Scan(
+			&i.GameListID,
+			&i.AddedAt,
+			&i.Game.ID,
+			&i.Game.IgdbID,
+			&i.Game.FetchedAt,
+			&i.Game.DlcsFetchedAt,
+			&i.Game.ParentIgdbID,
+			&i.Game.Title,
+			&i.Game.GameType,
+			&i.Game.CoverUrl,
+			&i.Game.ReleasedAt,
+			&i.Game.Summary,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}

@@ -9,7 +9,7 @@ package server
 import "github.com/a-h/templ"
 import templruntime "github.com/a-h/templ/runtime"
 
-// settingsExportView is the settings page with the link that downloads the library and the wishlist of the user.
+// settingsExportView is the settings page with the link that downloads the library, the wishlist and the lists of the user.
 func settingsExportView() templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
@@ -39,7 +39,7 @@ func settingsExportView() templ.Component {
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<h1>Export</h1><p>Download your library and wishlist as a JSON file.</p><a class=\"settings__link\" href=\"/settings/export.json\">Download JSON export</a>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<h1>Export</h1><p>Download your library, wishlist and lists as a JSON file.</p><a class=\"settings__link\" href=\"/settings/export.json\">Download JSON export</a>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
