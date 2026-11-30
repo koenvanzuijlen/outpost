@@ -27,19 +27,23 @@ func TestGameListSortDefaultOrder(t *testing.T) {
 	}
 }
 
-// TestParseGameListQuery checks the defaults of the list page query and that unknown values are rejected.
+// TestParseGameListQuery checks the defaults of the list page query, select mode, and that unknown values are
+// rejected.
 func TestParseGameListQuery(t *testing.T) {
 	tests := []struct {
-		query     string
-		wantOK    bool
-		wantSort  gameListSort
-		wantOrder sortOrder
+		query         string
+		wantOK        bool
+		wantSort      gameListSort
+		wantOrder     sortOrder
+		wantSelecting bool
 	}{
-		{query: "", wantOK: true, wantSort: "added", wantOrder: "desc"},
-		{query: "sort=title", wantOK: true, wantSort: "title", wantOrder: "asc"},
-		{query: "sort=released&order=desc", wantOK: true, wantSort: "released", wantOrder: "desc"},
+		{query: "", wantOK: true, wantSort: "added", wantOrder: "desc", wantSelecting: false},
+		{query: "sort=title", wantOK: true, wantSort: "title", wantOrder: "asc", wantSelecting: false},
+		{query: "sort=released&order=desc", wantOK: true, wantSort: "released", wantOrder: "desc", wantSelecting: false},
 		{query: "sort=bogus", wantOK: false},
 		{query: "order=bogus", wantOK: false},
+		{query: "select=true", wantOK: true, wantSort: "added", wantOrder: "desc", wantSelecting: true},
+		{query: "select=yes", wantOK: false},
 	}
 
 	for _, tt := range tests {
@@ -56,7 +60,7 @@ func TestParseGameListQuery(t *testing.T) {
 			if !ok {
 				return
 			}
-			want := gameListQuery{ListID: 5, Sort: tt.wantSort, Order: tt.wantOrder}
+			want := gameListQuery{ListID: 5, Sort: tt.wantSort, Order: tt.wantOrder, Selecting: tt.wantSelecting}
 			if got != want {
 				t.Errorf("parseGameListQuery(%q) = %+v, want %+v", tt.query, got, want)
 			}
@@ -64,19 +68,64 @@ func TestParseGameListQuery(t *testing.T) {
 	}
 }
 
-// TestGameListQueryURL checks the URL of a list page query and the URL that reverses its order.
+// TestGameListQueryURL checks the URLs that a list page query builds, in and outside select mode.
 func TestGameListQueryURL(t *testing.T) {
-	added := gameListQuery{ListID: 5, Sort: gameListSortAdded, Order: sortOrderDesc}
-	if got, want := added.URL(), "/lists/5?order=desc&sort=added"; got != want {
-		t.Errorf("URL() = %q, want %q", got, want)
+	tests := []struct {
+		name   string
+		query  gameListQuery
+		method func(gameListQuery) string
+		want   string
+	}{
+		{
+			name:   "URL",
+			query:  gameListQuery{ListID: 5, Sort: "added", Order: "desc", Selecting: false},
+			method: gameListQuery.URL,
+			want:   "/lists/5?order=desc&sort=added",
+		},
+		{
+			name:   "URL in select mode",
+			query:  gameListQuery{ListID: 5, Sort: "title", Order: "asc", Selecting: true},
+			method: gameListQuery.URL,
+			want:   "/lists/5?order=asc&select=true&sort=title",
+		},
+		{
+			name:   "order toggle",
+			query:  gameListQuery{ListID: 5, Sort: "title", Order: "asc", Selecting: false},
+			method: gameListQuery.OrderToggleURL,
+			want:   "/lists/5?order=desc&sort=title",
+		},
+		{
+			name:   "order toggle in select mode",
+			query:  gameListQuery{ListID: 5, Sort: "title", Order: "asc", Selecting: true},
+			method: gameListQuery.OrderToggleURL,
+			want:   "/lists/5?order=desc&select=true&sort=title",
+		},
+		{
+			name:   "select on",
+			query:  gameListQuery{ListID: 5, Sort: "added", Order: "desc", Selecting: false},
+			method: gameListQuery.SelectToggleURL,
+			want:   "/lists/5?order=desc&select=true&sort=added",
+		},
+		{
+			name:   "select off",
+			query:  gameListQuery{ListID: 5, Sort: "added", Order: "desc", Selecting: true},
+			method: gameListQuery.SelectToggleURL,
+			want:   "/lists/5?order=desc&sort=added",
+		},
+		{
+			name:   "remove",
+			query:  gameListQuery{ListID: 5, Sort: "title", Order: "asc", Selecting: true},
+			method: gameListQuery.RemoveURL,
+			want:   "/lists/5/remove?order=asc&sort=title",
+		},
 	}
 
-	title := gameListQuery{ListID: 5, Sort: gameListSortTitle, Order: sortOrderAsc}
-	if got, want := title.OrderToggleURL(), "/lists/5?order=desc&sort=title"; got != want {
-		t.Errorf("OrderToggleURL() = %q, want %q", got, want)
-	}
-	if title.Order != sortOrderAsc {
-		t.Errorf("OrderToggleURL() changed Order to %q, want %q", title.Order, sortOrderAsc)
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := tt.method(tt.query); got != tt.want {
+				t.Errorf("method(%+v) = %q, want %q", tt.query, got, tt.want)
+			}
+		})
 	}
 }
 

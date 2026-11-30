@@ -3,9 +3,11 @@ package server
 import (
 	"errors"
 	"net/http"
+	"net/http/httptest"
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/koenvanzuijlen/outpost/internal/database"
 	"github.com/koenvanzuijlen/outpost/internal/igdb"
@@ -469,6 +471,127 @@ func TestHandleRemoveFromGameList(t *testing.T) {
 			assertLocation(t, w, tt.wantLocation)
 			if got := countTestGameListEntries(t, server, listID); got != tt.wantEntries {
 				t.Errorf("entries in list = %d, want %d", got, tt.wantEntries)
+			}
+		})
+	}
+}
+
+// TestHandleRemoveGamesFromGameList checks the remove of the selected games: the status, the redirect to the list
+// page with the same sort outside select mode, and the games that stay in the list.
+func TestHandleRemoveGamesFromGameList(t *testing.T) {
+	tests := []struct {
+		name         string
+		otherUser    bool
+		path         string
+		body         string
+		wantStatus   int
+		wantLocation string
+		wantIGDBIDs  []int64
+	}{
+		{
+			name:         "two games",
+			path:         "/lists/1/remove?sort=title&order=asc",
+			body:         "igdb_id=1942&igdb_id=194662",
+			wantStatus:   http.StatusSeeOther,
+			wantLocation: "/lists/1?order=asc&sort=title",
+			wantIGDBIDs:  []int64{},
+		},
+		{
+			name:         "one game",
+			path:         "/lists/1/remove",
+			body:         "igdb_id=1942",
+			wantStatus:   http.StatusSeeOther,
+			wantLocation: "/lists/1?order=desc&sort=added",
+			wantIGDBIDs:  []int64{194662},
+		},
+		{
+			name:         "select mode dropped",
+			path:         "/lists/1/remove?select=true",
+			body:         "igdb_id=1942",
+			wantStatus:   http.StatusSeeOther,
+			wantLocation: "/lists/1?order=desc&sort=added",
+			wantIGDBIDs:  []int64{194662},
+		},
+		{
+			name:         "unknown game",
+			path:         "/lists/1/remove",
+			body:         "igdb_id=999",
+			wantStatus:   http.StatusSeeOther,
+			wantLocation: "/lists/1?order=desc&sort=added",
+			wantIGDBIDs:  []int64{1942, 194662},
+		},
+		{
+			name:         "other user",
+			otherUser:    true,
+			path:         "/lists/1/remove",
+			body:         "igdb_id=1942",
+			wantStatus:   http.StatusSeeOther,
+			wantLocation: "/lists/1?order=desc&sort=added",
+			wantIGDBIDs:  []int64{1942, 194662},
+		},
+		{
+			name:        "no games",
+			path:        "/lists/1/remove",
+			body:        "",
+			wantStatus:  http.StatusBadRequest,
+			wantIGDBIDs: []int64{1942, 194662},
+		},
+		{
+			name:        "invalid IGDB ID",
+			path:        "/lists/1/remove",
+			body:        "igdb_id=abc",
+			wantStatus:  http.StatusBadRequest,
+			wantIGDBIDs: []int64{1942, 194662},
+		},
+		{
+			name:        "invalid sort",
+			path:        "/lists/1/remove?sort=bogus",
+			body:        "igdb_id=1942",
+			wantStatus:  http.StatusBadRequest,
+			wantIGDBIDs: []int64{1942, 194662},
+		},
+		{
+			name:        "invalid list ID",
+			path:        "/lists/abc/remove",
+			body:        "igdb_id=1942",
+			wantStatus:  http.StatusBadRequest,
+			wantIGDBIDs: []int64{1942, 194662},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			server := newTestServer(t)
+			listID := createTestGameList(t, server, "RPGs")
+			addToTestGameList(t, server, listID)
+			now := time.Now().UTC()
+			witcherIV := upsertGameParamsFromIGDB(loadIGDBGames(t, "games_search.json")[0], now)
+			if err := server.store.AddToGameList(t.Context(), testUserID, listID, witcherIV, now); err != nil {
+				t.Fatalf("AddToGameList(%d) failed: %v", listID, err)
+			}
+
+			var w *httptest.ResponseRecorder
+			if tt.otherUser {
+				_, cookie := addSignedInUser(t, server, "anna")
+				w = serveWithCookie(t, server, http.MethodPost, tt.path, tt.body, cookie)
+			} else {
+				w = postForm(t, server, tt.path, tt.body)
+			}
+			if w.Code != tt.wantStatus {
+				t.Errorf("POST %s status = %d, want %d", tt.path, w.Code, tt.wantStatus)
+			}
+			assertLocation(t, w, tt.wantLocation)
+
+			entries, err := server.store.ListGameListEntries(t.Context(), testUserID, listID)
+			if err != nil {
+				t.Fatalf("ListGameListEntries() failed: %v", err)
+			}
+			got := []int64{}
+			for _, entry := range entries {
+				got = append(got, entry.Game.IgdbID)
+			}
+			if !slices.Equal(got, tt.wantIGDBIDs) {
+				t.Errorf("games in list = %v, want %v", got, tt.wantIGDBIDs)
 			}
 		})
 	}

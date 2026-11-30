@@ -317,3 +317,41 @@ func (server *Server) handleRemoveFromGameList(w http.ResponseWriter, r *http.Re
 	}
 	http.Redirect(w, r, next, http.StatusSeeOther)
 }
+
+// handleRemoveGamesFromGameList removes several games from a list of the signed-in user, see
+// database.Store.RemoveFromGameList. It reads path value listID, query values sort, order and select (the list page
+// to return to, see parseGameListQuery), and form value igdb_id (repeatable, at least one). It redirects to the list
+// page with the same sort, outside select mode. Games that are not in the list count as success.
+func (server *Server) handleRemoveGamesFromGameList(w http.ResponseWriter, r *http.Request) {
+	listID, ok := pathID(r, "listID")
+	if !ok {
+		server.renderError(w, r, http.StatusBadRequest, "Invalid list ID")
+		return
+	}
+
+	query, ok := parseGameListQuery(listID, r.URL.Query())
+	if !ok {
+		server.renderError(w, r, http.StatusBadRequest, "Invalid sort or order")
+		return
+	}
+
+	igdbIDs, ok := formPositiveInts(r, "igdb_id")
+	if !ok {
+		server.renderError(w, r, http.StatusBadRequest, "Invalid IGDB ID")
+		return
+	}
+	if len(igdbIDs) == 0 {
+		server.renderError(w, r, http.StatusBadRequest, "Select at least one game")
+		return
+	}
+
+	err := server.store.RemoveFromGameList(r.Context(), currentUser(r).ID, listID, igdbIDs)
+	if err != nil {
+		server.logger.Error("failed to remove games from list", "error", err)
+		server.renderServerError(w, r)
+		return
+	}
+
+	query.Selecting = false
+	http.Redirect(w, r, query.URL(), http.StatusSeeOther)
+}

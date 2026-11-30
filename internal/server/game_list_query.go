@@ -58,16 +58,17 @@ func gameListSortOptions() []gameListSortOption {
 	}
 }
 
-// gameListQuery holds the list ID and the query values of a list page: the sort and the sort order.
+// gameListQuery holds the list ID and the query values of a list page: the sort, the sort order and select mode.
 type gameListQuery struct {
-	ListID int64
-	Sort   gameListSort
-	Order  sortOrder
+	ListID    int64
+	Sort      gameListSort
+	Order     sortOrder
+	Selecting bool
 }
 
 // parseGameListQuery returns the query of the list page of listID from values. An empty sort gives
-// gameListSortAdded, and an empty order gives the default order of the sort. ok is false for an unknown sort or
-// order.
+// gameListSortAdded, an empty order gives the default order of the sort, and select is true for select mode or
+// empty. ok is false for an unknown sort, order or select value.
 func parseGameListQuery(listID int64, values url.Values) (gameListQuery, bool) {
 	sort := gameListSort(values.Get("sort"))
 	if sort == "" {
@@ -85,18 +86,33 @@ func parseGameListQuery(listID int64, values url.Values) (gameListQuery, bool) {
 		return gameListQuery{}, false
 	}
 
+	selecting := values.Get("select")
+	if selecting != "" && selecting != "true" {
+		return gameListQuery{}, false
+	}
+
 	return gameListQuery{
-		ListID: listID,
-		Sort:   sort,
-		Order:  order,
+		ListID:    listID,
+		Sort:      sort,
+		Order:     order,
+		Selecting: selecting == "true",
 	}, true
 }
 
-// URL returns the list page URL for q.
-func (q gameListQuery) URL() string {
+// values returns the sort and the order of q as query values.
+func (q gameListQuery) values() url.Values {
 	values := url.Values{}
 	values.Set("sort", string(q.Sort))
 	values.Set("order", string(q.Order))
+	return values
+}
+
+// URL returns the list page URL for q, with select=true in select mode.
+func (q gameListQuery) URL() string {
+	values := q.values()
+	if q.Selecting {
+		values.Set("select", "true")
+	}
 	return gameListURL(q.ListID) + "?" + values.Encode()
 }
 
@@ -105,6 +121,19 @@ func (q gameListQuery) OrderToggleURL() string {
 	next := q
 	next.Order = q.Order.Reverse()
 	return next.URL()
+}
+
+// SelectToggleURL returns the list page URL for q with select mode switched on or off. q is not changed.
+func (q gameListQuery) SelectToggleURL() string {
+	next := q
+	next.Selecting = !q.Selecting
+	return next.URL()
+}
+
+// RemoveURL returns the URL that removes the selected games from the list of q. Its query is the list page to return
+// to after the remove, without select mode.
+func (q gameListQuery) RemoveURL() string {
+	return gameListURL(q.ListID) + "/remove?" + q.values().Encode()
 }
 
 // sortGameList sorts entries in place by sort in the given order and returns them. Games without a release date

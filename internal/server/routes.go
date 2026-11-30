@@ -36,6 +36,7 @@ func (server *Server) routes() {
 	server.mux.Handle("POST /lists", server.requireUser(server.handleCreateGameList))
 	server.mux.Handle("POST /lists/{listID}", server.requireUser(server.handleUpdateGameList))
 	server.mux.Handle("POST /lists/{listID}/delete", server.requireUser(server.handleDeleteGameList))
+	server.mux.Handle("POST /lists/{listID}/remove", server.requireUser(server.handleRemoveGamesFromGameList))
 	server.mux.Handle("POST /games/{igdbID}/details", server.requireUser(server.handleUpdateGameDetails))
 	server.mux.Handle("POST /games/{igdbID}/lists", server.requireUser(server.handleAddToGameList))
 	server.mux.Handle("POST /games/{igdbID}/lists/{listID}/remove", server.requireUser(server.handleRemoveFromGameList))
