@@ -13,9 +13,10 @@ templ searchForm(query string) {
 }
 
 // searchView renders the search page: a heading, then a hint, the results, "no results", or an error, depending on
-// page.State. The results are an ordered list in the order of IGDB. Each result shows the cover, the title with a link
-// to the game page, the year, the summary, and the forms to add the game to the library, the wishlist or one of the
-// lists of the user. The search box in the menu bar shows page.Query.
+// page.State. The results are the result count, an ordered list of one page of results and, for more than one page,
+// the pager. Each result shows the cover, the title with a link to the game page, the year, the summary, and the
+// forms to add the game to the library, the wishlist or one of the lists of the user. The search box in the menu bar
+// shows page.Query.
 templ searchView(page searchPage) {
 	@layout(page.Query) {
 		<h1>Search</h1>
@@ -25,7 +26,8 @@ templ searchView(page searchPage) {
 			case searchStateNoResults:
 				<p>No results found.</p>
 			case searchStateResults:
-				<ol class="search-results">
+				<p class="search-count">{ gameCountLabel(page.ResultCount) }</p>
+				<ol class="search-results" start={ strconv.Itoa(page.FirstResultNumber) }>
 					for _, game := range page.Results {
 						{{
 							url := gameURL(int64(game.ID))
@@ -84,8 +86,25 @@ templ searchView(page searchPage) {
 						</li>
 					}
 				</ol>
+				if page.PageCount > 1 {
+					@searchPager(page)
+				}
 			case searchStateError:
 				<p>{ page.Error }</p>
 		}
 	}
+}
+
+// searchPager renders the links to the previous and the next page of results, with the page number between them. A
+// link to a page that does not exist is left out.
+templ searchPager(page searchPage) {
+	<nav class="pager" aria-label="Pages of results">
+		if page.PreviousURL != "" {
+			<a class="button pager__previous" href={ page.PreviousURL } rel="prev">Previous</a>
+		}
+		<p class="pager__status">Page { page.Page } of { page.PageCount }</p>
+		if page.NextURL != "" {
+			<a class="button pager__next" href={ page.NextURL } rel="next">Next</a>
+		}
+	</nav>
 }

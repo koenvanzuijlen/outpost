@@ -2,7 +2,6 @@ package server
 
 import (
 	"net/http"
-	"net/url"
 
 	"github.com/koenvanzuijlen/outpost/internal/database/dbgen"
 	"github.com/koenvanzuijlen/outpost/internal/igdb"
@@ -19,29 +18,43 @@ const (
 	searchStateError     searchState = "error"
 )
 
-// searchPage is the data for searchView: the state of the search, the query, the results or the error message, the
-// lists of the user for the add forms, and ReturnURL, the URL of the page with the query, which the add forms send
-// as next.
+// searchPage is the data for searchView: the state of the search, the query, the page of results or the error
+// message, the lists of the user for the add forms, and ReturnURL, the URL of the page, which the add forms send as
+// next. ResultCount is the number of results of all pages. FirstResultNumber is the number of the first result of the
+// page, counted from 1. PreviousURL and NextURL are the paths of the pages around the page; they are empty on the
+// first and the last page.
 type searchPage struct {
-	State     searchState
-	Query     string
-	Results   []igdb.Game
-	Error     string
-	GameLists []dbgen.GameList
-	ReturnURL string
+	State             searchState
+	Query             string
+	Results           []igdb.Game
+	Error             string
+	GameLists         []dbgen.GameList
+	ReturnURL         string
+	Page              int
+	PageCount         int
+	ResultCount       int
+	FirstResultNumber int
+	PreviousURL       string
+	NextURL           string
 }
 
-// handleSearch renders the search page. It reads the optional query value q and searches IGDB when it is set. With
-// results, it also loads the lists of the user for the add forms.
+// handleSearch renders the search page. It reads the optional query values q and page, searches IGDB when q is set,
+// and shows the page of results, 24 per page. With results, it also loads the lists of the user for the add forms. It
+// answers 400 for a page that isn't a positive integer, and 404 for a page after the last page of results.
 func (server *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
-	query := r.URL.Query().Get("q")
+	query, ok := parseSearchQuery(r.URL.Query())
+	if !ok {
+		server.renderError(w, r, http.StatusBadRequest, "Invalid page")
+		return
+	}
+
 	var games []igdb.Game
 	var errorMessage string
 	state := searchStateInitial
 
-	if query != "" {
+	if query.Text != "" {
 		var err error
-		games, err = server.igdbClient.SearchGames(r.Context(), query)
+		games, err = server.igdbClient.SearchGames(r.Context(), query.Text)
 		if err != nil {
 			server.logger.Error("game search failed", "error", err)
 			errorMessage = "Game search failed"
@@ -53,23 +66,39 @@ func (server *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	var gameLists []dbgen.GameList
+	page := searchPage{
+		State:     state,
+		Query:     query.Text,
+		Error:     errorMessage,
+		ReturnURL: searchURL(query.Text, query.Page),
+	}
+
 	if state == searchStateResults {
-		var err error
-		gameLists, err = server.store.ListGameListsWithoutGames(r.Context(), currentUser(r).ID)
+		pages := pageCount(len(games), searchPageSize)
+		page.PageCount = pages
+		if query.Page > pages {
+			server.renderError(w, r, http.StatusNotFound, "Page not found")
+			return
+		}
+		page.Page = query.Page
+		page.ResultCount = len(games)
+		page.FirstResultNumber = (query.Page-1)*searchPageSize + 1
+		if query.Page > 1 {
+			page.PreviousURL = searchURL(query.Text, query.Page-1)
+		}
+		if query.Page < pages {
+			page.NextURL = searchURL(query.Text, query.Page+1)
+		}
+		page.Results = pageItems(games, query.Page, searchPageSize)
+
+		gameLists, err := server.store.ListGameListsWithoutGames(r.Context(), currentUser(r).ID)
 		if err != nil {
 			server.logger.Error("failed to list lists", "error", err)
 			server.renderServerError(w, r)
 			return
 		}
+		page.GameLists = gameLists
 	}
 
-	server.renderComponent(w, r, http.StatusOK, searchView(searchPage{
-		State:     state,
-		Query:     query,
-		Results:   games,
-		Error:     errorMessage,
-		GameLists: gameLists,
-		ReturnURL: "/search?" + url.Values{"q": {query}}.Encode(),
-	}))
+	server.renderComponent(w, r, http.StatusOK, searchView(page))
 }

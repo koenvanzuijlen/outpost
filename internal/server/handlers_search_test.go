@@ -1,9 +1,119 @@
 package server
 
 import (
+	"errors"
 	"fmt"
+	"net/http"
+	"net/http/httptest"
 	"testing"
+
+	"github.com/koenvanzuijlen/outpost/internal/igdb"
 )
+
+// searchTestGames returns n games with the IDs 1001 to 1000+n, in that order.
+func searchTestGames(n int) []igdb.Game {
+	games := make([]igdb.Game, n)
+	for i := range games {
+		games[i] = igdb.Game{ID: 1001 + i, Name: fmt.Sprintf("Game %d", i+1)}
+	}
+	return games
+}
+
+// TestHandleSearchPages checks the results, the list start and the pager links of each page of 50 results.
+func TestHandleSearchPages(t *testing.T) {
+	tests := []struct {
+		path     string
+		want     []string
+		unwanted []string
+	}{
+		{
+			path: "/search?q=game",
+			want: []string{
+				`<p class="search-count">50 games</p>`,
+				`href="/games/1001"`,
+				`href="/games/1024"`,
+				`Page 1 of 3`,
+				`href="/search?page=2&amp;q=game" rel="next"`,
+			},
+			unwanted: []string{`href="/games/1025"`, `rel="prev"`},
+		},
+		{
+			path: "/search?q=game&page=2",
+			want: []string{
+				`href="/games/1025"`,
+				`href="/games/1048"`,
+				`start="25"`,
+				`href="/search?q=game" rel="prev"`,
+				`href="/search?page=3&amp;q=game" rel="next"`,
+			},
+			unwanted: []string{`href="/games/1024"`, `href="/games/1049"`},
+		},
+		{
+			path:     "/search?q=game&page=3",
+			want:     []string{`href="/games/1049"`, `href="/games/1050"`, `Page 3 of 3`},
+			unwanted: []string{`href="/games/1048"`, `rel="next"`},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.path, func(t *testing.T) {
+			server := newTestServer(t)
+			server.igdbClient = &fakeIGDB{searchResults: searchTestGames(50)}
+
+			w := getPage(t, server, tt.path)
+			for _, want := range tt.want {
+				assertBodyContains(t, w, want)
+			}
+			for _, unwanted := range tt.unwanted {
+				assertBodyNotContains(t, w, unwanted)
+			}
+		})
+	}
+}
+
+// TestHandleSearchSinglePage checks the result count and that one page of results has no pager.
+func TestHandleSearchSinglePage(t *testing.T) {
+	server := newTestServer(t)
+	server.igdbClient = &fakeIGDB{searchResults: searchTestGames(3)}
+	w := getPage(t, server, "/search?q=game")
+	assertBodyContains(t, w, `<p class="search-count">3 games</p>`)
+	assertBodyNotContains(t, w, `class="pager"`)
+
+	server.igdbClient = &fakeIGDB{searchResults: searchTestGames(1)}
+	w = getPage(t, server, "/search?q=game")
+	assertBodyContains(t, w, `<p class="search-count">1 game</p>`)
+}
+
+// TestHandleSearchStatus checks the status for bad pages, for a page after the last page, and for pages of a search
+// without results.
+func TestHandleSearchStatus(t *testing.T) {
+	tests := []struct {
+		name string
+		fake *fakeIGDB
+		path string
+		want int
+	}{
+		{"page 0", &fakeIGDB{searchResults: searchTestGames(50)}, "/search?q=game&page=0", http.StatusBadRequest},
+		{"page not a number", &fakeIGDB{searchResults: searchTestGames(50)}, "/search?q=game&page=abc", http.StatusBadRequest},
+		{"page after the last", &fakeIGDB{searchResults: searchTestGames(50)}, "/search?q=game&page=4", http.StatusNotFound},
+		{"no results, page 2", &fakeIGDB{}, "/search?q=game&page=2", http.StatusOK},
+		{"search fails, page 2", &fakeIGDB{searchErr: errors.New("boom")}, "/search?q=game&page=2", http.StatusOK},
+		{"no query, page 2", &fakeIGDB{searchResults: searchTestGames(50)}, "/search?page=2", http.StatusOK},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			server := newTestServer(t)
+			server.igdbClient = tt.fake
+
+			w := httptest.NewRecorder()
+			server.ServeHTTP(w, httptest.NewRequest(http.MethodGet, tt.path, nil))
+			if w.Code != tt.want {
+				t.Errorf("GET %s status = %d, want %d", tt.path, w.Code, tt.want)
+			}
+		})
+	}
+}
 
 func TestHandleSearchResults(t *testing.T) {
 	server := newTestServer(t)
@@ -20,6 +130,8 @@ func TestHandleSearchResults(t *testing.T) {
 func TestHandleSearchGameLists(t *testing.T) {
 	tests := []struct {
 		name     string
+		games    []igdb.Game
+		path     string
 		lists    []string
 		want     []string
 		unwanted []string
@@ -39,17 +151,28 @@ func TestHandleSearchGameLists(t *testing.T) {
 			want:     []string{`id="result-194662"`},
 			unwanted: []string{`action="/games/194662/lists"`},
 		},
+		{
+			name:  "page 2",
+			games: searchTestGames(50),
+			path:  "/search?q=game&page=2",
+			lists: []string{"RPGs"},
+			want:  []string{`name="next" value="/search?page=2&amp;q=game#result-1025"`},
+		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			games, path := tt.games, tt.path
+			if games == nil {
+				games, path = loadIGDBGames(t, "games_search.json"), "/search?q=witcher"
+			}
 			server := newTestServer(t)
-			server.igdbClient = &fakeIGDB{searchResults: loadIGDBGames(t, "games_search.json")}
+			server.igdbClient = &fakeIGDB{searchResults: games}
 			for _, name := range tt.lists {
 				createTestGameList(t, server, name)
 			}
 
-			w := getPage(t, server, "/search?q=witcher")
+			w := getPage(t, server, path)
 			for _, want := range tt.want {
 				assertBodyContains(t, w, want)
 			}
