@@ -251,3 +251,86 @@ func TestHandleSearchActions(t *testing.T) {
 		}
 	}
 }
+
+// wishlistBadgeShown reports whether body contains a badge without a status class with an icon and the text
+// "Wishlist" directly after the icon.
+func wishlistBadgeShown(body string) bool {
+	const start = `<span class="badge">`
+	rest := body
+	for {
+		_, after, found := strings.Cut(rest, start)
+		if !found {
+			return false
+		}
+		rest = after
+		_, afterIcon, found := strings.Cut(rest, "</span>")
+		if !found {
+			return false
+		}
+		text, _, _ := strings.Cut(afterIcon, "</span>")
+		if strings.TrimSpace(text) == "Wishlist" {
+			return true
+		}
+	}
+}
+
+// TestHandleSearchUserGameState checks the status badge of a library game and the badge of a wishlist game, and that
+// a result shows only the add buttons and forms that change something.
+func TestHandleSearchUserGameState(t *testing.T) {
+	tests := []struct {
+		name         string
+		setup        func(t *testing.T, server *Server) *fakeIGDB
+		lists        []string
+		want         []string
+		unwanted     []string
+		wantWishlist bool
+	}{
+		{
+			name:     "library game, no lists",
+			setup:    addTestGame,
+			want:     []string{`badge--backlog`},
+			unwanted: []string{`popovertarget="library-1942"`, `action="/games/1942/wishlist"`},
+		},
+		{
+			name:     "library game, a list",
+			setup:    addTestGame,
+			lists:    []string{"RPGs"},
+			want:     []string{`popovertarget="list-1942"`},
+			unwanted: []string{`popovertarget="library-1942"`, `action="/games/1942/wishlist"`},
+		},
+		{
+			name:         "wishlist game",
+			setup:        wishlistTestGame,
+			want:         []string{`popovertarget="library-1942"`},
+			unwanted:     []string{`action="/games/1942/wishlist"`},
+			wantWishlist: true,
+		},
+		{
+			name:  "other game",
+			setup: addTestGame,
+			want:  []string{`popovertarget="library-194662"`, `action="/games/194662/wishlist"`},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			server := newTestServer(t)
+			fake := tt.setup(t, server)
+			fake.searchResults = loadIGDBGames(t, "games_search.json")
+			for _, name := range tt.lists {
+				createTestGameList(t, server, name)
+			}
+
+			w := getPage(t, server, "/search?q=witcher")
+			for _, want := range tt.want {
+				assertBodyContains(t, w, want)
+			}
+			for _, unwanted := range tt.unwanted {
+				assertBodyNotContains(t, w, unwanted)
+			}
+			if got := wishlistBadgeShown(w.Body.String()); got != tt.wantWishlist {
+				t.Errorf("wishlist badge shown = %v, want %v", got, tt.wantWishlist)
+			}
+		})
+	}
+}

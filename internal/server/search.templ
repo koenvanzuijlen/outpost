@@ -14,10 +14,11 @@ templ searchForm(query string) {
 
 // searchView renders the search page: a heading, then a hint, the results, "no results", or an error, depending on
 // page.State. The results are the result count, an ordered list of one page of results and, for more than one page,
-// the pager. Each result shows the cover, the title with a link to the game page, the year, the summary, and a line
-// of buttons that add the game to the library, the wishlist or one of the lists of the user. The buttons for the
-// library and the lists open a popover with the choice. Each form returns to the result. The search box in the menu
-// bar shows page.Query.
+// the pager. Each result shows the cover, the title with a link to the game page, the year with the status and the
+// rating of a library game or the wishlist mark, the summary, and a line of buttons that add the game to the
+// library, the wishlist or one of the lists of the user. Only the buttons that change something show (see
+// searchResult). The buttons for the library and the lists open a popover with the choice. Each form returns to
+// the result. The search box in the menu bar shows page.Query.
 templ searchView(page searchPage) {
 	@layout(page.Query) {
 		<h1>Search</h1>
@@ -29,11 +30,13 @@ templ searchView(page searchPage) {
 			case searchStateResults:
 				<p class="search-count">{ gameCountLabel(page.ResultCount) }</p>
 				<ol class="search-results" start={ strconv.Itoa(page.FirstResultNumber) }>
-					for _, game := range page.Results {
+					for _, result := range page.Results {
 						{{
+							game := result.Game
 							url := gameURL(int64(game.ID))
 							cover := game.CoverURL()
 							next := page.ReturnURL + "#" + searchResultID(game.ID)
+							canAdd := result.CanAddToLibrary() || result.CanAddToWishlist() || len(page.GameLists) > 0
 						}}
 						<li class="search-result" id={ searchResultID(game.ID) }>
 							<div class="cover cover--small">
@@ -47,64 +50,81 @@ templ searchView(page searchPage) {
 								<h2 class="search-result__title">
 									<a href={ url }>{ game.Name }</a>
 								</h2>
-								if game.ReleaseYear() != 0 {
-									<p class="search-result__year">{ game.ReleaseYear() }</p>
-								}
+								<p class="search-result__meta">
+									if game.ReleaseYear() != 0 {
+										<span>{ game.ReleaseYear() }</span>
+									}
+									if result.State.Status != "" {
+										@gameStatusBadge(result.State.Status, false)
+									}
+									if result.State.Rating > 0 {
+										@ratingStars(result.State.Rating, true)
+									}
+									if result.State.Wishlisted {
+										@wishlistBadge()
+									}
+								</p>
 								if game.Summary != "" {
 									<p class="search-result__summary">{ game.Summary }</p>
 								}
-								<div class="search-result__actions">
-									<button class="button search-result__action" type="button" popovertarget={ searchPanelID("library", game.ID) }>
-										@icon("plus")
-										<span><span class="visually-hidden">Add to </span>Library</span>
-										@icon("chevron-down")
-									</button>
-									<div class="search-result__panel" id={ searchPanelID("library", game.ID) } popover>
-										<p class="search-result__panel-title">{ game.Name }</p>
-										<form class="stacked-form" method="post" action={ url + "/library" }>
-											<input type="hidden" name="next" value={ next }/>
-											<label class="field">
-												Owned on
-												<select class="input" name="platform_id">
-													for _, platform := range game.Platforms {
-														<option value={ strconv.Itoa(platform.ID) }>{ platform.Name }</option>
-													}
-													<option value="">Not owned</option>
-												</select>
-											</label>
-											<button class="button" type="submit">Add to library</button>
-										</form>
-									</div>
-									<form method="post" action={ url + "/wishlist" }>
-										<input type="hidden" name="next" value={ next }/>
-										<button class="button search-result__action" type="submit">
-											@icon("gift")
-											<span><span class="visually-hidden">Add to </span>Wishlist</span>
-										</button>
-									</form>
-									if len(page.GameLists) > 0 {
-										<button class="button search-result__action" type="button" popovertarget={ searchPanelID("list", game.ID) }>
-											@icon("list-plus")
-											<span><span class="visually-hidden">Add to </span>List</span>
-											@icon("chevron-down")
-										</button>
-										<div class="search-result__panel" id={ searchPanelID("list", game.ID) } popover>
-											<p class="search-result__panel-title">{ game.Name }</p>
-											<form class="stacked-form" method="post" action={ url + "/lists" }>
+								if canAdd {
+									<div class="search-result__actions">
+										if result.CanAddToLibrary() {
+											<button class="button search-result__action" type="button" popovertarget={ searchPanelID("library", game.ID) }>
+												@icon("plus")
+												<span><span class="visually-hidden">Add to </span>Library</span>
+												@icon("chevron-down")
+											</button>
+											<div class="search-result__panel" id={ searchPanelID("library", game.ID) } popover>
+												<p class="search-result__panel-title">{ game.Name }</p>
+												<form class="stacked-form" method="post" action={ url + "/library" }>
+													<input type="hidden" name="next" value={ next }/>
+													<label class="field">
+														Owned on
+														<select class="input" name="platform_id">
+															for _, platform := range game.Platforms {
+																<option value={ strconv.Itoa(platform.ID) }>{ platform.Name }</option>
+															}
+															<option value="">Not owned</option>
+														</select>
+													</label>
+													<button class="button" type="submit">Add to library</button>
+												</form>
+											</div>
+										}
+										if result.CanAddToWishlist() {
+											<form method="post" action={ url + "/wishlist" }>
 												<input type="hidden" name="next" value={ next }/>
-												<label class="field">
-													List
-													<select class="input" name="list_id">
-														for _, list := range page.GameLists {
-															<option value={ strconv.FormatInt(list.ID, 10) }>{ list.Name }</option>
-														}
-													</select>
-												</label>
-												<button class="button" type="submit">Add to list</button>
+												<button class="button search-result__action" type="submit">
+													@icon("gift")
+													<span><span class="visually-hidden">Add to </span>Wishlist</span>
+												</button>
 											</form>
-										</div>
-									}
-								</div>
+										}
+										if len(page.GameLists) > 0 {
+											<button class="button search-result__action" type="button" popovertarget={ searchPanelID("list", game.ID) }>
+												@icon("list-plus")
+												<span><span class="visually-hidden">Add to </span>List</span>
+												@icon("chevron-down")
+											</button>
+											<div class="search-result__panel" id={ searchPanelID("list", game.ID) } popover>
+												<p class="search-result__panel-title">{ game.Name }</p>
+												<form class="stacked-form" method="post" action={ url + "/lists" }>
+													<input type="hidden" name="next" value={ next }/>
+													<label class="field">
+														List
+														<select class="input" name="list_id">
+															for _, list := range page.GameLists {
+																<option value={ strconv.FormatInt(list.ID, 10) }>{ list.Name }</option>
+															}
+														</select>
+													</label>
+													<button class="button" type="submit">Add to list</button>
+												</form>
+											</div>
+										}
+									</div>
+								}
 							</div>
 						</li>
 					}

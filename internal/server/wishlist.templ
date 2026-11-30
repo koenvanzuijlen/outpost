@@ -34,3 +34,10 @@ templ wishlistView(page wishlistPage) {
 		}
 	}
 }
+
+// wishlistBadge marks a game on the wishlist: a grey badge with a gift icon and the label "Wishlist".
+templ wishlistBadge() {
+	<span class="badge">
+		@icon("gift") Wishlist
+	</span>
+}

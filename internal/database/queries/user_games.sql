@@ -82,6 +82,19 @@ WHERE
     ug.user_id = ?
     AND g.igdb_id = ?;
 
+-- name: ListUserGamesByIGDBIDs :many
+SELECT
+    g.igdb_id,
+    ug.status,
+    ug.rating,
+    ug.wishlisted
+FROM
+    user_games ug
+    JOIN games g ON ug.game_id = g.id
+WHERE
+    ug.user_id = sqlc.arg(user_id)
+    AND g.igdb_id IN (sqlc.slice(igdb_ids));
+
 -- name: CreateWishlistedUserGame :execrows
 INSERT INTO user_games(user_id, game_id, status, wishlisted, added_at)
     VALUES (?, ?, NULL, TRUE, ?)

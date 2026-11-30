@@ -1652,7 +1652,12 @@
     font-size: 1.25rem;
   }
 
-  .search-result__year {
+  /* The meta line shows the year, then the status and the rating of a library game or the wishlist mark. */
+  .search-result__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
     color: var(--color-text-muted);
     font-size: var(--font-size-small);
   }

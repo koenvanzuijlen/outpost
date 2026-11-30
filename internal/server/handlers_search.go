@@ -26,7 +26,7 @@ const (
 type searchPage struct {
 	State             searchState
 	Query             string
-	Results           []igdb.Game
+	Results           []searchResult
 	Error             string
 	GameLists         []dbgen.GameList
 	ReturnURL         string
@@ -39,8 +39,9 @@ type searchPage struct {
 }
 
 // handleSearch renders the search page. It reads the optional query values q and page, searches IGDB when q is set,
-// and shows the page of results, 24 per page. With results, it also loads the lists of the user for the add forms. It
-// answers 400 for a page that isn't a positive integer, and 404 for a page after the last page of results.
+// and shows the page of results, 24 per page, each with its state in the library and on the wishlist of the user.
+// With results, it also loads the lists of the user for the add forms. It answers 400 for a page that isn't a
+// positive integer, and 404 for a page after the last page of results.
 func (server *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 	query, ok := parseSearchQuery(r.URL.Query())
 	if !ok {
@@ -89,7 +90,19 @@ func (server *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 		if query.Page < pages {
 			page.NextURL = searchURL(query.Text, query.Page+1)
 		}
-		page.Results = pageItems(games, query.Page, searchPageSize)
+
+		pageGames := pageItems(games, query.Page, searchPageSize)
+		igdbIDs := make([]int64, 0, len(pageGames))
+		for _, game := range pageGames {
+			igdbIDs = append(igdbIDs, int64(game.ID))
+		}
+		states, err := server.store.ListUserGameStates(r.Context(), currentUser(r).ID, igdbIDs)
+		if err != nil {
+			server.logger.Error("failed to list user game states", "error", err)
+			server.renderServerError(w, r)
+			return
+		}
+		page.Results = searchResults(pageGames, states)
 
 		gameLists, err := server.store.ListGameListsWithoutGames(r.Context(), currentUser(r).ID)
 		if err != nil {
