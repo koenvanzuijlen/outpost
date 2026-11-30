@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"regexp"
+	"strings"
 	"testing"
 
 	"github.com/koenvanzuijlen/outpost/internal/igdb"
@@ -144,12 +146,14 @@ func TestHandleSearchGameLists(t *testing.T) {
 				`action="/games/194662/lists"`,
 				`<option value="1">RPGs</option>`,
 				`name="next" value="/search?q=witcher#result-194662"`,
+				`popovertarget="list-194662"`,
+				`id="list-194662"`,
 			},
 		},
 		{
 			name:     "without lists",
 			want:     []string{`id="result-194662"`},
-			unwanted: []string{`action="/games/194662/lists"`},
+			unwanted: []string{`action="/games/194662/lists"`, `popovertarget="list-194662"`},
 		},
 		{
 			name:  "page 2",
@@ -178,6 +182,154 @@ func TestHandleSearchGameLists(t *testing.T) {
 			}
 			for _, unwanted := range tt.unwanted {
 				assertBodyNotContains(t, w, unwanted)
+			}
+		})
+	}
+}
+
+// TestHandleSearchNext checks that every add form of a result sends the search page with the anchor of the result as
+// next: the library form, the wishlist form and, when the user has lists, the list form.
+func TestHandleSearchNext(t *testing.T) {
+	const next = `name="next" value="/search?q=witcher#result-194662"`
+	tests := []struct {
+		name  string
+		lists []string
+		want  int
+	}{
+		{"with a list", []string{"RPGs"}, 3},
+		{"without lists", nil, 2},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			server := newTestServer(t)
+			server.igdbClient = &fakeIGDB{searchResults: loadIGDBGames(t, "games_search.json")}
+			for _, name := range tt.lists {
+				createTestGameList(t, server, name)
+			}
+
+			w := getPage(t, server, "/search?q=witcher")
+			if got := strings.Count(collapseSpace(w.Body.String()), next); got != tt.want {
+				t.Errorf("count of %s = %d, want %d", next, got, tt.want)
+			}
+		})
+	}
+}
+
+// searchPanelTag matches the start tag of a popover of a search result, so a test can check its attributes in any
+// order.
+var searchPanelTag = regexp.MustCompile(`<div [^>]*id="(?:library|list)-\d+"[^>]*>`)
+
+// popoverAttribute matches the attribute popover in a start tag.
+var popoverAttribute = regexp.MustCompile(`\spopover[\s>=]`)
+
+// TestHandleSearchActions checks that a result has the button that opens the library popover, the popover with the
+// library form, and the wishlist form, that every popover has the attribute popover, and that the old inline forms
+// are gone.
+func TestHandleSearchActions(t *testing.T) {
+	server := newTestServer(t)
+	server.igdbClient = &fakeIGDB{searchResults: loadIGDBGames(t, "games_search.json")}
+	createTestGameList(t, server, "RPGs")
+
+	w := getPage(t, server, "/search?q=witcher")
+	for _, want := range []string{
+		`popovertarget="library-194662"`,
+		`id="library-194662"`,
+		`action="/games/194662/library"`,
+		`action="/games/194662/wishlist"`,
+	} {
+		assertBodyContains(t, w, want)
+	}
+	assertBodyNotContains(t, w, `class="inline-forms`)
+
+	tags := searchPanelTag.FindAllString(w.Body.String(), -1)
+	if len(tags) == 0 {
+		t.Fatal("no popover of a search result found")
+	}
+	for _, tag := range tags {
+		if !popoverAttribute.MatchString(tag) {
+			t.Errorf("popover tag = %s, want the attribute popover", tag)
+		}
+	}
+}
+
+// wishlistBadgeShown reports whether body contains a badge without a status class with an icon and the text
+// "Wishlist" directly after the icon.
+func wishlistBadgeShown(body string) bool {
+	const start = `<span class="badge">`
+	rest := body
+	for {
+		_, after, found := strings.Cut(rest, start)
+		if !found {
+			return false
+		}
+		rest = after
+		_, afterIcon, found := strings.Cut(rest, "</span>")
+		if !found {
+			return false
+		}
+		text, _, _ := strings.Cut(afterIcon, "</span>")
+		if strings.TrimSpace(text) == "Wishlist" {
+			return true
+		}
+	}
+}
+
+// TestHandleSearchUserGameState checks the status badge of a library game and the badge of a wishlist game, and that
+// a result shows only the add buttons and forms that change something.
+func TestHandleSearchUserGameState(t *testing.T) {
+	tests := []struct {
+		name         string
+		setup        func(t *testing.T, server *Server) *fakeIGDB
+		lists        []string
+		want         []string
+		unwanted     []string
+		wantWishlist bool
+	}{
+		{
+			name:     "library game, no lists",
+			setup:    addTestGame,
+			want:     []string{`badge--backlog`},
+			unwanted: []string{`popovertarget="library-1942"`, `action="/games/1942/wishlist"`},
+		},
+		{
+			name:     "library game, a list",
+			setup:    addTestGame,
+			lists:    []string{"RPGs"},
+			want:     []string{`popovertarget="list-1942"`},
+			unwanted: []string{`popovertarget="library-1942"`, `action="/games/1942/wishlist"`},
+		},
+		{
+			name:         "wishlist game",
+			setup:        wishlistTestGame,
+			want:         []string{`popovertarget="library-1942"`},
+			unwanted:     []string{`action="/games/1942/wishlist"`},
+			wantWishlist: true,
+		},
+		{
+			name:  "other game",
+			setup: addTestGame,
+			want:  []string{`popovertarget="library-194662"`, `action="/games/194662/wishlist"`},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			server := newTestServer(t)
+			fake := tt.setup(t, server)
+			fake.searchResults = loadIGDBGames(t, "games_search.json")
+			for _, name := range tt.lists {
+				createTestGameList(t, server, name)
+			}
+
+			w := getPage(t, server, "/search?q=witcher")
+			for _, want := range tt.want {
+				assertBodyContains(t, w, want)
+			}
+			for _, unwanted := range tt.unwanted {
+				assertBodyNotContains(t, w, unwanted)
+			}
+			if got := wishlistBadgeShown(w.Body.String()); got != tt.wantWishlist {
+				t.Errorf("wishlist badge shown = %v, want %v", got, tt.wantWishlist)
 			}
 		})
 	}

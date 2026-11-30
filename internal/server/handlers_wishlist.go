@@ -3,7 +3,6 @@ package server
 import (
 	"errors"
 	"net/http"
-	"strconv"
 	"time"
 
 	"github.com/koenvanzuijlen/outpost/internal/database"
@@ -67,8 +66,9 @@ func (server *Server) handleWishlist(w http.ResponseWriter, r *http.Request) {
 	}))
 }
 
-// handleAddToWishlist adds a game to the wishlist. It reads path value igdbID and redirects to the game's page. A game
-// that is already in the library or on the wishlist counts as success.
+// handleAddToWishlist adds a game to the wishlist. It reads path value igdbID and form value next (optional). It
+// redirects to next if next is a local path (see nextPath), and to the game's page without next. A game that is
+// already in the library or on the wishlist counts as success.
 func (server *Server) handleAddToWishlist(w http.ResponseWriter, r *http.Request) {
 	igdbID, ok := pathID(r, "igdbID")
 	if !ok {
@@ -99,5 +99,5 @@ func (server *Server) handleAddToWishlist(w http.ResponseWriter, r *http.Request
 		server.renderServerError(w, r)
 		return
 	}
-	http.Redirect(w, r, "/games/"+strconv.FormatInt(igdbID, 10), http.StatusSeeOther)
+	http.Redirect(w, r, formNextPath(r, gameURL(igdbID)), http.StatusSeeOther)
 }

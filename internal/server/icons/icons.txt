@@ -6,12 +6,15 @@ circle-user
 circle-x
 eye-off
 gamepad-2
+gift
 git-branch
 image-off
 list
+list-plus
 list-todo
 pause
 pencil
+plus
 search
 square
 square-check-big

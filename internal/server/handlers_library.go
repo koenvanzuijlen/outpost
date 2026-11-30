@@ -4,7 +4,6 @@ import (
 	"errors"
 	"net/http"
 	"slices"
-	"strconv"
 	"time"
 
 	"github.com/koenvanzuijlen/outpost/internal/database"
@@ -149,10 +148,11 @@ func (server *Server) handleEditLibrary(w http.ResponseWriter, r *http.Request) 
 	http.Redirect(w, r, query.URL(), http.StatusSeeOther)
 }
 
-// handleAddToLibrary adds a game or a DLC to the library. It reads path value igdbID and, for a game, form value
-// platform_id (optional; without it the game is added as not owned). A DLC is added separately from its base game, see
-// database.Store.AddDLCToLibrary; it takes no platform_id. Other game types, such as bundles, get 400. It redirects to
-// the game's page. A copy that is already owned counts as success.
+// handleAddToLibrary adds a game or a DLC to the library. It reads path value igdbID, form value next (optional)
+// and, for a game, form value platform_id (optional; without it the game is added as not owned). A DLC is added
+// separately from its base game, see database.Store.AddDLCToLibrary; it takes no platform_id. Other game types, such
+// as bundles, get 400. It redirects to next if next is a local path (see nextPath), and to the game's page without
+// next. A copy that is already owned counts as success.
 func (server *Server) handleAddToLibrary(w http.ResponseWriter, r *http.Request) {
 	igdbID, ok := pathID(r, "igdbID")
 	if !ok {
@@ -225,7 +225,7 @@ func (server *Server) handleAddToLibrary(w http.ResponseWriter, r *http.Request)
 			return
 		}
 	}
-	http.Redirect(w, r, "/games/"+strconv.FormatInt(igdbID, 10), http.StatusSeeOther)
+	http.Redirect(w, r, formNextPath(r, gameURL(igdbID)), http.StatusSeeOther)
 }
 
 // handleRemoveFromWishlist removes a game from the wishlist. It reads path value igdbID and redirects to the home page.
