@@ -1,9 +1,11 @@
 package igdb
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 )
@@ -11,10 +13,11 @@ import (
 // ErrGameNotFound is returned when a game cannot be found in the IGDB API.
 var ErrGameNotFound = errors.New("game not found")
 
-const searchLimit = 10
+// searchLimit is the most games that SearchGames asks for. IGDB accepts at most 500 games in one request.
+const searchLimit = 500
 
 // gameFields defines the default set of fields to request when querying games from the IGDB API.
-const gameFields = "parent_game,name,game_type,cover.url,first_release_date,summary,platforms.name"
+const gameFields = "parent_game,name,game_type,cover.url,first_release_date,summary,platforms.name,total_rating_count"
 
 // Cover represents the cover image of a game retrieved from the IGDB API.
 type Cover struct {
@@ -31,6 +34,8 @@ type Game struct {
 	FirstReleaseDate int        `json:"first_release_date"`
 	Summary          string     `json:"summary"`
 	Platforms        []Platform `json:"platforms"`
+	// TotalRatingCount is the number of user and critic ratings. Unrated games have 0.
+	TotalRatingCount int `json:"total_rating_count"`
 }
 
 // CoverURL returns the URL of the game's cover image, or an empty string if no cover is available. It replaces the
@@ -50,48 +55,27 @@ func (g Game) ReleaseYear() int {
 	return time.Unix(int64(g.FirstReleaseDate), 0).UTC().Year()
 }
 
-// SearchGames searches IGDB for standalone games with a platform that match query. It returns at most 10 games: first
-// the 5 games with the most ratings whose name contains query, then the IGDB text search results that aren't in that
-// list yet. The text search also finds games whose words aren't next to each other in the name, and unrated games.
+// SearchGames searches IGDB for standalone games with a platform that match query. It returns at most 500 games,
+// most rated first. Games with the same number of ratings, such as unrated games, keep the order of the IGDB text
+// search. The text search also finds names whose words aren't next to each other and names with accents.
 func (c *Client) SearchGames(ctx context.Context, query string) ([]Game, error) {
 	escaped := strings.ReplaceAll(query, `"`, `\"`)
 
-	popularBody := fmt.Sprintf(
-		`where name ~*"%s"* & platforms != null & game_type = (%s); fields %s; sort total_rating_count desc; limit 5;`,
-		escaped,
-		gameTypeFilter(StandaloneGameTypes),
-		gameFields,
-	)
-	var games []Game
-	if err := c.query(ctx, "/games", popularBody, &games); err != nil {
-		return nil, fmt.Errorf("query popular games: %w", err)
-	}
-
-	gameIDInPopular := make(map[int]bool, len(games))
-	for _, g := range games {
-		gameIDInPopular[g.ID] = true
-	}
-
-	searchBody := fmt.Sprintf(
+	body := fmt.Sprintf(
 		`search "%s"; where platforms != null & game_type = (%s); fields %s; limit %d;`,
 		escaped,
 		gameTypeFilter(StandaloneGameTypes),
 		gameFields,
 		searchLimit,
 	)
-	var searchGames []Game
-	if err := c.query(ctx, "/games", searchBody, &searchGames); err != nil {
+	var games []Game
+	if err := c.query(ctx, "/games", body, &games); err != nil {
 		return nil, fmt.Errorf("search games: %w", err)
 	}
 
-	for _, g := range searchGames {
-		if len(games) >= searchLimit {
-			break
-		}
-		if !gameIDInPopular[g.ID] {
-			games = append(games, g)
-		}
-	}
+	slices.SortStableFunc(games, func(a, b Game) int {
+		return cmp.Compare(b.TotalRatingCount, a.TotalRatingCount)
+	})
 
 	return games, nil
 }

@@ -63,7 +63,8 @@
       }
     ],
     "summary": "The Witcher 3: Wild Hunt is an open-world action role-playing game developed by CD Projekt Red.\n\nSet in a dark fantasy world, the game follows Geralt of Rivia, a monster hunter searching for his adopted daughter, Ciri, while navigating political conflicts and supernatural threats. Gameplay features exploration, combat, character progression, and branching narratives shaped by player choices. Widely acclaimed for its writing, world-building, and depth, it is considered one of the most influential RPGs of its generation.",
-    "game_type": 0
+    "game_type": 0,
+    "total_rating_count": 5592
   },
   {
     "id": 80,
@@ -84,7 +85,8 @@
       }
     ],
     "summary": "Based on the novel series by Andrzej Sapkowski, The Witcher follows Geralt of Rivia, an amnesiac witcher (problem solver and slayer of monsters) whose home, the Kaer Morhen citadel, is besieged by an organization called the Salamandra, who steal their valuable potions and get away. Throughout the game, Geralt must resolve people's moral dilemmas, connect the dots of his past and track down the Salamandra.",
-    "game_type": 0
+    "game_type": 0,
+    "total_rating_count": 848
   },
   {
     "id": 198179,
@@ -191,7 +193,8 @@
       }
     ],
     "summary": "Adventure as Geralt through the ballads of Dandelion. Swipe right, swipe left, seek glory, find death! Will you hunt monsters, upset the locals, or run a hot bath? Compose an inspiring epic to claim immortality.",
-    "game_type": 0
+    "game_type": 0,
+    "total_rating_count": 7
   },
   {
     "id": 137125,
@@ -212,7 +215,8 @@
       }
     ],
     "summary": "The Witcher: Monster Slayer is a location-based augmented-reality RPG that challenges you to become a professional monster hunter. Venture out into the world around you and use your mobile device to track witcher-world monsters that roam close-by. Track these monsters and prepare for combat using time of day, weather conditions, and your witcher knowledge to gain an advantage on your quest to becoming an elite monster slayer.",
-    "game_type": 0
+    "game_type": 0,
+    "total_rating_count": 10
   },
   {
     "id": 9689,
@@ -233,6 +237,7 @@
       }
     ],
     "summary": "The Witcher Battle Arena is a spin off from the CD Project Red's Witcher series into the MOBA genre. There are 8 playable characters from the Witcher universe, fighting in short matches 3V3 (~10min).\n\nDesigned with mobile devices in mind, Battle Arena combines intuitive controls with skill-based strategies and fast-paced action.",
-    "game_type": 0
+    "game_type": 0,
+    "total_rating_count": 13
   }
 ]
