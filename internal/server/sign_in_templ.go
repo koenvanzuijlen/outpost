@@ -40,7 +40,7 @@ func setupView(page setupPage) templ.Component {
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<section class=\"account-page\"><h1>Set up Outpost</h1><p class=\"account-page__intro\">Create the admin account. Your library and wishlist stay with this account.</p><form class=\"stacked-form\" method=\"post\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<section class=\"centered-column\"><h1>Set up Outpost</h1><p class=\"text-muted\">Create the admin account. Your library and wishlist stay with this account.</p><form class=\"stacked-form\" method=\"post\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -121,7 +121,7 @@ func signInView(page signInPage) templ.Component {
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "<section class=\"account-page\"><h1>Sign in</h1><form class=\"stacked-form\" method=\"post\"><input type=\"hidden\" name=\"next\" value=\"")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "<section class=\"centered-column\"><h1>Sign in</h1><form class=\"stacked-form\" method=\"post\"><input type=\"hidden\" name=\"next\" value=\"")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

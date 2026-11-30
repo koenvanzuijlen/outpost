@@ -4,9 +4,9 @@ package server
 // page.Error shows above the fields after a failed attempt.
 templ setupView(page setupPage) {
 	@layout("") {
-		<section class="account-page">
+		<section class="centered-column">
 			<h1>Set up Outpost</h1>
-			<p class="account-page__intro">
+			<p class="text-muted">
 				Create the admin account. Your library and wishlist stay with this account.
 			</p>
 			<form class="stacked-form" method="post">
@@ -60,7 +60,7 @@ templ setupView(page setupPage) {
 // sign-in. page.Error shows above the fields after a failed attempt.
 templ signInView(page signInPage) {
 	@layout("") {
-		<section class="account-page">
+		<section class="centered-column">
 			<h1>Sign in</h1>
 			<form class="stacked-form" method="post">
 				<input type="hidden" name="next" value={ page.Next }/>

@@ -11,7 +11,7 @@ var settingsNavItems = []tabNavItem{
 // children. The link whose Href is current is marked as the current page.
 templ settingsLayout(current string) {
 	@layout("") {
-		<div class="account-page settings">
+		<div class="centered-column centered-column--wide">
 			@tabNav("Settings", settingsNavItems, current)
 			{ children... }
 		</div>

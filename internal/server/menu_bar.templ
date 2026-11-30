@@ -6,11 +6,11 @@ package server
 templ menuBar(query string) {
 	{{ user, signedIn := userFromContext(ctx) }}
 	<nav class="menu-bar">
-		<ul>
+		<ul class="menu-bar__list">
 			<li>
 				<a href="/" class="menu-bar__brand">
 					<span class="menu-bar__logo" aria-hidden="true"></span>
-					<span>Outpost</span>
+					<span class="menu-bar__name">Outpost</span>
 				</a>
 			</li>
 			if signedIn {
