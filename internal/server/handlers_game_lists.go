@@ -291,13 +291,7 @@ func (server *Server) handleAddToGameList(w http.ResponseWriter, r *http.Request
 		return
 	}
 
-	next := r.PostFormValue("next")
-	if next == "" {
-		next = gameURL(igdbID) + "#lists"
-	} else {
-		next = nextPath(next)
-	}
-	http.Redirect(w, r, next, http.StatusSeeOther)
+	http.Redirect(w, r, formNextPath(r, gameURL(igdbID)+"#lists"), http.StatusSeeOther)
 }
 
 // handleRemoveFromGameList removes a game from a list of the signed-in user. It reads path values igdbID and listID
@@ -323,13 +317,7 @@ func (server *Server) handleRemoveFromGameList(w http.ResponseWriter, r *http.Re
 		return
 	}
 
-	next := r.PostFormValue("next")
-	if next == "" {
-		next = gameURL(igdbID) + "#lists"
-	} else {
-		next = nextPath(next)
-	}
-	http.Redirect(w, r, next, http.StatusSeeOther)
+	http.Redirect(w, r, formNextPath(r, gameURL(igdbID)+"#lists"), http.StatusSeeOther)
 }
 
 // handleRemoveGamesFromGameList removes several games from a list of the signed-in user, see

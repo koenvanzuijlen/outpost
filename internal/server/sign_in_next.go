@@ -42,3 +42,12 @@ func nextPath(raw string) string {
 
 	return raw
 }
+
+// formNextPath returns form value next from the POST body as a local path (see nextPath), or fallback when next is empty.
+func formNextPath(r *http.Request, fallback string) string {
+	next := r.PostFormValue("next")
+	if next == "" {
+		return fallback
+	}
+	return nextPath(next)
+}
