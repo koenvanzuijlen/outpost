@@ -248,8 +248,9 @@ func (server *Server) handleCreateGameList(w http.ResponseWriter, r *http.Reques
 }
 
 // handleAddToGameList adds a game to a list of the signed-in user, see database.Store.AddToGameList. It reads path
-// value igdbID and form value list_id, and redirects to the lists section of the game page. A game that is already
-// in the list counts as success.
+// value igdbID and form values list_id and next (optional). It redirects to next if next is a local path (see
+// nextPath), and to the lists section of the game page without next. A game that is already in the list counts as
+// success.
 func (server *Server) handleAddToGameList(w http.ResponseWriter, r *http.Request) {
 	igdbID, ok := pathID(r, "igdbID")
 	if !ok {
@@ -290,7 +291,13 @@ func (server *Server) handleAddToGameList(w http.ResponseWriter, r *http.Request
 		return
 	}
 
-	http.Redirect(w, r, gameURL(igdbID)+"#lists", http.StatusSeeOther)
+	next := r.PostFormValue("next")
+	if next == "" {
+		next = gameURL(igdbID) + "#lists"
+	} else {
+		next = nextPath(next)
+	}
+	http.Redirect(w, r, next, http.StatusSeeOther)
 }
 
 // handleRemoveFromGameList removes a game from a list of the signed-in user. It reads path values igdbID and listID
