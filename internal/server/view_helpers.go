@@ -17,6 +17,12 @@ func gameURL(igdbID int64) string {
 	return fmt.Sprintf("/games/%d", igdbID)
 }
 
+// searchResultID returns the id of the search result of the game with igdbID, for example "result-1942". The add
+// forms of the result return to it.
+func searchResultID(igdbID int) string {
+	return "result-" + strconv.Itoa(igdbID)
+}
+
 // gameListURL returns the path of the page of the list with the given ID.
 func gameListURL(listID int64) string {
 	return fmt.Sprintf("/lists/%d", listID)

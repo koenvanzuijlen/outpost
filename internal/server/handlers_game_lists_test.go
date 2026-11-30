@@ -331,7 +331,8 @@ func countTestGameListEntries(t *testing.T, server *Server, listID int64) int {
 	return len(entries)
 }
 
-// TestHandleAddToGameList checks which adds succeed, and that a failed add puts no game in the list.
+// TestHandleAddToGameList checks which adds succeed, that a failed add puts no game in the list, and the redirect
+// with and without next, where next never leaves the site.
 func TestHandleAddToGameList(t *testing.T) {
 	tests := []struct {
 		name         string
@@ -348,6 +349,22 @@ func TestHandleAddToGameList(t *testing.T) {
 			body:         "list_id=1",
 			wantStatus:   http.StatusSeeOther,
 			wantLocation: "/games/1942#lists",
+			wantEntries:  1,
+		},
+		{
+			name:         "to next",
+			path:         "/games/1942/lists",
+			body:         "list_id=1&next=%2Fsearch%3Fq%3Dwitcher%23result-1942",
+			wantStatus:   http.StatusSeeOther,
+			wantLocation: "/search?q=witcher#result-1942",
+			wantEntries:  1,
+		},
+		{
+			name:         "next to another site",
+			path:         "/games/1942/lists",
+			body:         "list_id=1&next=https%3A%2F%2Fexample.com",
+			wantStatus:   http.StatusSeeOther,
+			wantLocation: "/",
 			wantEntries:  1,
 		},
 		{name: "no list", path: "/games/1942/lists", body: "list_id=", wantStatus: http.StatusBadRequest},

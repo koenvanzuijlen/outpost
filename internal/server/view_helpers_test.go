@@ -27,6 +27,13 @@ func TestGameCountLabel(t *testing.T) {
 	}
 }
 
+// TestSearchResultID checks the id of a search result.
+func TestSearchResultID(t *testing.T) {
+	if got := searchResultID(1942); got != "result-1942" {
+		t.Errorf("searchResultID(1942) = %q, want %q", got, "result-1942")
+	}
+}
+
 func TestDLCTitle(t *testing.T) {
 	tests := []struct {
 		name        string
