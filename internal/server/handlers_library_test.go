@@ -315,7 +315,7 @@ func TestHandleLibrarySelectedOptions(t *testing.T) {
 			"/library",
 			[]string{
 				`<option value="title" selected>`,
-				`href="/library?order=asc&amp;sort=title&amp;status=backlog" class="status-filter__toggle"`,
+				`href="/library?order=asc&amp;sort=title&amp;status=backlog" class="badge-toggle"`,
 				`href="/library?order=desc&amp;sort=title"`,
 			},
 			[]string{`aria-current="true"`, `name="status"`, `name="order"`},
@@ -325,8 +325,8 @@ func TestHandleLibrarySelectedOptions(t *testing.T) {
 			"/library?status=backlog&sort=added",
 			[]string{
 				`<option value="added" selected>`,
-				`href="/library?order=desc&amp;sort=added" class="status-filter__toggle" aria-current="true"`,
-				`href="/library?order=desc&amp;sort=added&amp;status=backlog&amp;status=completed" class="status-filter__toggle status-filter__toggle--inactive"`,
+				`href="/library?order=desc&amp;sort=added" class="badge-toggle" aria-current="true"`,
+				`href="/library?order=desc&amp;sort=added&amp;status=backlog&amp;status=completed" class="badge-toggle badge-toggle--inactive"`,
 				`href="/library?order=asc&amp;sort=added&amp;status=backlog"`,
 				`<input type="hidden" name="status" value="backlog">`,
 			},
@@ -360,10 +360,10 @@ func TestHandleLibrarySelectMode(t *testing.T) {
 			name: "normal mode",
 			path: "/library",
 			want: []string{
-				`<a class="list-controls__select" href="/library?order=asc&amp;select=true&amp;sort=title">Select</a>`,
+				`<a class="button" href="/library?order=asc&amp;select=true&amp;sort=title">Select</a>`,
 				`href="/games/1942"`,
 			},
-			wantNot: []string{`class="library-edit"`, `name="igdb_id"`},
+			wantNot: []string{`class="select-form"`, `name="igdb_id"`},
 		},
 		{
 			name: "select mode",
@@ -375,11 +375,11 @@ func TestHandleLibrarySelectMode(t *testing.T) {
 				// The active backlog toggle switches the filter off and stays in select mode.
 				`href="/library?order=asc&amp;select=true&amp;sort=title"`,
 				// Cancel leaves select mode and keeps the filter.
-				`<a class="library-edit__cancel" href="/library?order=asc&amp;sort=title&amp;status=backlog">Cancel</a>`,
+				`<a class="select-form__cancel" href="/library?order=asc&amp;sort=title&amp;status=backlog">Cancel</a>`,
 				// Without JavaScript, the selection tools stay hidden.
 				`data-selection-tools hidden`,
 			},
-			wantNot: []string{`href="/games/194662"`, `class="list-controls__select"`},
+			wantNot: []string{`href="/games/194662"`, `>Select</a>`},
 		},
 	}
 
@@ -406,7 +406,7 @@ func TestHandleLibrarySelectModeEmpty(t *testing.T) {
 	w := getPage(t, server, "/library?select=true")
 
 	assertBodyContains(t, w, "No results.")
-	assertBodyNotContains(t, w, `class="library-edit"`)
+	assertBodyNotContains(t, w, `class="select-form"`)
 }
 
 // userGameOf returns the test user's library or wishlist entry for igdbID. It fails the test if there is none.

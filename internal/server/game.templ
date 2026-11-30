@@ -33,9 +33,9 @@ templ gameView(page gamePage) {
 // icon.
 templ gameInfo(page gamePage) {
 	<header class="game-info">
-		<div class="game-info__cover">
+		<div class="cover cover--large game-info__cover">
 			if page.Details.Game.CoverUrl != nil {
-				<img src={ *page.Details.Game.CoverUrl } alt="" width="264" height="374"/>
+				<img class="cover__image" src={ *page.Details.Game.CoverUrl } alt="" width="264" height="374"/>
 			} else {
 				@icon("image-off")
 			}
@@ -68,28 +68,28 @@ templ gameInfo(page gamePage) {
 templ gameLibraryState(page gamePage) {
 	{{ url := gameURL(page.Details.Game.IgdbID) }}
 	if page.CanAddToLibrary {
-		<div class="add-forms">
-			<form class="add-form" method="post" action={ url + "/library" }>
-				<label class="add-form__field">
+		<div class="inline-forms">
+			<form class="inline-form" method="post" action={ url + "/library" }>
+				<label class="field">
 					Owned on
-					<select class="add-form__input" name="platform_id">
+					<select class="input" name="platform_id">
 						for _, platform := range page.Details.Platforms {
 							<option value={ strconv.Itoa(int(platform.IgdbID)) }>{ platform.Name }</option>
 						}
 						<option value="">Not owned</option>
 					</select>
 				</label>
-				<button class="add-form__submit" type="submit">Add to library</button>
+				<button class="button" type="submit">Add to library</button>
 			</form>
 			if page.CanAddToWishlist {
-				<form class="add-form" method="post" action={ url + "/wishlist" }>
-					<button class="add-form__submit" type="submit">Add to wishlist</button>
+				<form class="inline-form" method="post" action={ url + "/wishlist" }>
+					<button class="button" type="submit">Add to wishlist</button>
 				</form>
 			}
 		</div>
 	} else if page.CanAddDLC {
-		<form class="add-form" method="post" action={ url + "/library" }>
-			<button class="add-form__submit" type="submit">Add to library</button>
+		<form class="inline-form" method="post" action={ url + "/library" }>
+			<button class="button" type="submit">Add to library</button>
 		</form>
 	}
 }
@@ -116,7 +116,7 @@ templ gameCopies(page gamePage) {
 					for _, platform := range page.Details.OwnedPlatforms {
 						<li>
 							if page.Details.Parent == nil {
-								<details class="game-copy">
+								<details class="card game-copy">
 									<summary class="game-copy__header">
 										<span class="game-copy__title">
 											{ copySummary(platform.Name, page.Details.CopyDLCs[platform.IgdbID]) }
@@ -147,16 +147,16 @@ templ gameCopies(page gamePage) {
 											}
 										</ul>
 									}
-									<details class="game-copy__remove">
-										<summary>Remove copy</summary>
-										<form method="post" action={ url + "/copies/" + strconv.Itoa(int(platform.IgdbID)) + "/remove" }>
+									<details class="confirm game-copy__remove">
+										<summary class="action-link confirm__toggle">Remove copy</summary>
+										<form class="confirm__form" method="post" action={ url + "/copies/" + strconv.Itoa(int(platform.IgdbID)) + "/remove" }>
 											<p>This also removes the DLC you marked as owned on this copy.</p>
-											<button type="submit">Really remove</button>
+											<button class="button button--danger" type="submit">Really remove</button>
 										</form>
 									</details>
 								</details>
 							} else {
-								<div class="game-copy">
+								<div class="card game-copy">
 									<div class="game-copy__header">
 										<span class="game-copy__title">
 											{ platform.Name }
@@ -180,16 +180,16 @@ templ gameCopies(page gamePage) {
 			}
 			if page.Details.Parent == nil && !wishlisted && len(page.CopyPlatformOptions) > 0 {
 				<h3>Add a copy</h3>
-				<form class="add-form" method="post" action={ url + "/copies" }>
-					<label class="add-form__field">
+				<form class="inline-form" method="post" action={ url + "/copies" }>
+					<label class="field">
 						Owned on
-						<select class="add-form__input" name="platform_id">
+						<select class="input" name="platform_id">
 							for _, platform := range page.CopyPlatformOptions {
 								<option value={ strconv.Itoa(int(platform.IgdbID)) }>{ platform.Name }</option>
 							}
 						</select>
 					</label>
-					<button class="add-form__submit" type="submit">Add copy</button>
+					<button class="button" type="submit">Add copy</button>
 				</form>
 			}
 		}
@@ -232,12 +232,12 @@ templ gameLibrary(page gamePage) {
 		<form class="game-details" method="post" action={ gameURL(page.Details.Game.IgdbID) + "/details" } data-auto-save>
 			@gameStatusPicker(page.Statuses, page.CurrentStatus)
 			@ratingInput(page.CurrentRating)
-			<label class="game-details__notes">
+			<label class="field field--large game-details__notes">
 				Notes
-				<textarea class="game-details__notes-input" name="notes" maxlength={ page.MaxNotesLength }>{ derefOrZero(page.Details.UserGame.Notes) }</textarea>
+				<textarea class="input game-details__notes-input" name="notes" maxlength={ page.MaxNotesLength }>{ derefOrZero(page.Details.UserGame.Notes) }</textarea>
 			</label>
 			<noscript>
-				<button class="game-details__save" type="submit">Save</button>
+				<button class="button" type="submit">Save</button>
 			</noscript>
 			<p class="game-details__save-status" role="status" data-save-status></p>
 		</form>
@@ -259,7 +259,7 @@ templ gamePlaythroughs(page gamePage) {
 		if len(page.Details.Playthroughs) > 0 {
 			<ul class="game-playthroughs">
 				for _, entry := range page.Details.Playthroughs {
-					<li class="game-playthrough" id={ playthroughAnchor(entry.Playthrough.ID) }>
+					<li class="card game-playthrough" id={ playthroughAnchor(entry.Playthrough.ID) }>
 						@gamePlaythrough(page, entry)
 					</li>
 				}
@@ -268,21 +268,21 @@ templ gamePlaythroughs(page gamePage) {
 			<p>No playthroughs yet.</p>
 		}
 		<h3>Start a playthrough</h3>
-		<form class="game-playthrough-form" method="post" action={ gameURL(page.Details.Game.IgdbID) + "/playthroughs" }>
-			<label class="game-playthrough-form__field">
+		<form class="inline-form" method="post" action={ gameURL(page.Details.Game.IgdbID) + "/playthroughs" }>
+			<label class="field">
 				Name
-				<input class="game-playthrough-form__input" type="text" name="name"/>
+				<input class="input" type="text" name="name"/>
 			</label>
-			<label class="game-playthrough-form__field">
+			<label class="field">
 				Platform
-				<select class="game-playthrough-form__input" name="platform">
+				<select class="input" name="platform">
 					<option value="">No platform</option>
 					for _, platform := range page.Details.OwnedPlatforms {
 						<option value={ strconv.Itoa(int(platform.IgdbID)) }>{ platform.Name }</option>
 					}
 				</select>
 			</label>
-			<button class="game-playthrough-form__submit" type="submit">Start</button>
+			<button class="button" type="submit">Start</button>
 		</form>
 	</section>
 }
@@ -300,7 +300,7 @@ templ gamePlaythrough(page gamePage, entry dbgen.ListPlaythroughsForUserGameIDRo
 		</h3>
 	}
 	if entry.PlatformName != nil || entry.Playthrough.StartedAt != nil || entry.Playthrough.FinishedAt != nil {
-		<p class="game-playthrough__meta">
+		<p class="game-playthrough__meta dot-list">
 			if entry.PlatformName != nil {
 				<span>{ *entry.PlatformName }</span>
 			}
@@ -313,11 +313,11 @@ templ gamePlaythrough(page gamePage, entry dbgen.ListPlaythroughsForUserGameIDRo
 		</p>
 	}
 	<form method="post" action={ url + "/outcome" }>
-		<fieldset class="game-playthrough__outcomes">
+		<fieldset class="badge-group">
 			<legend class="visually-hidden">Outcome</legend>
 			for _, option := range page.OutcomeOptions {
 				<button
-					class="game-playthrough__outcome"
+					class="badge-toggle"
 					type="submit"
 					name="outcome"
 					value={ option.Value }
@@ -334,46 +334,46 @@ templ gamePlaythrough(page gamePage, entry dbgen.ListPlaythroughsForUserGameIDRo
 			@icon("x")
 			<span class="visually-hidden">Edit playthrough</span>
 		</summary>
-		<form class="game-playthrough-form" method="post" action={ url }>
-			<label class="game-playthrough-form__field">
+		<form class="inline-form game-playthrough__form" method="post" action={ url }>
+			<label class="field">
 				Name
-				<input class="game-playthrough-form__input" type="text" name="name" value={ derefOrZero(entry.Playthrough.Name) }/>
+				<input class="input" type="text" name="name" value={ derefOrZero(entry.Playthrough.Name) }/>
 			</label>
-			<label class="game-playthrough-form__field">
+			<label class="field">
 				Platform
-				<select class="game-playthrough-form__input" name="platform">
+				<select class="input" name="platform">
 					<option value="" selected?={ derefOrZero(entry.Playthrough.PlatformID) == 0 }>No platform</option>
 					for _, platform := range playthroughPlatformOptions(page.Details.OwnedPlatforms, entry) {
 						<option value={ strconv.FormatInt(platform.IgdbID, 10) } selected?={ platform.ID == derefOrZero(entry.Playthrough.PlatformID) }>{ platform.Name }</option>
 					}
 				</select>
 			</label>
-			<label class="game-playthrough-form__field">
+			<label class="field">
 				Started
 				<input
-					class="game-playthrough-form__input"
+					class="input"
 					type="date"
 					name="started_at"
 					value={ dateInputValue(entry.Playthrough.StartedAt) }
 				/>
 			</label>
 			if entry.Playthrough.Outcome != string(database.PlaythroughOutcomePlaying) {
-				<label class="game-playthrough-form__field">
+				<label class="field">
 					Finished
 					<input
-						class="game-playthrough-form__input"
+						class="input"
 						type="date"
 						name="finished_at"
 						value={ dateInputValue(entry.Playthrough.FinishedAt) }
 					/>
 				</label>
 			}
-			<button class="game-playthrough-form__submit" type="submit">Save</button>
+			<button class="button" type="submit">Save</button>
 		</form>
-		<details class="game-playthrough__delete">
-			<summary>Delete playthrough</summary>
-			<form method="post" action={ url + "/delete" }>
-				<button type="submit">Really delete</button>
+		<details class="confirm game-playthrough__delete">
+			<summary class="action-link confirm__toggle">Delete playthrough</summary>
+			<form class="confirm__form" method="post" action={ url + "/delete" }>
+				<button class="button button--danger" type="submit">Really delete</button>
 			</form>
 		</details>
 	</details>
@@ -388,11 +388,12 @@ templ gameRemove(page gamePage) {
 			removeFrom = "wishlist"
 		}
 	}}
-	<details class="game-remove">
-		<summary>
+	<details class="confirm game-remove">
+		<summary class="action-link confirm__toggle">
 			Remove from { removeFrom }
 		</summary>
 		<form
+			class="confirm__form"
 			method="post"
 			action={ gameURL(page.Details.Game.IgdbID) + "/" + removeFrom + "/remove" }
 		>
@@ -403,7 +404,7 @@ templ gameRemove(page gamePage) {
 					<p>Removes its copies, DLC ownership, playthroughs, and its DLC in the library.</p>
 				}
 			}
-			<button type="submit">Really remove</button>
+			<button class="button button--danger" type="submit">Really remove</button>
 		</form>
 	</details>
 }
@@ -421,12 +422,12 @@ templ gameListsSection(page gamePage) {
 		} else {
 			<ul class="game-list-links">
 				for _, list := range page.GameLists {
-					<li class="game-list-links__item">
+					<li class="card game-list-links__item">
 						<a href={ gameListURL(list.ID) }>{ list.Name }</a>
-						<details class="game-list-links__remove">
-							<summary>Remove <span class="visually-hidden">from { list.Name }</span></summary>
-							<form method="post" action={ gameURL(page.Details.Game.IgdbID) + "/lists/" + strconv.FormatInt(list.ID, 10) + "/remove" }>
-								<button type="submit">Really remove</button>
+						<details class="confirm game-list-links__remove">
+							<summary class="action-link confirm__toggle">Remove <span class="visually-hidden">from { list.Name }</span></summary>
+							<form class="confirm__form" method="post" action={ gameURL(page.Details.Game.IgdbID) + "/lists/" + strconv.FormatInt(list.ID, 10) + "/remove" }>
+								<button class="button button--danger" type="submit">Really remove</button>
 							</form>
 						</details>
 					</li>
@@ -434,16 +435,16 @@ templ gameListsSection(page gamePage) {
 			</ul>
 		}
 		if len(page.GameListOptions) > 0 {
-			<form class="add-form" method="post" action={ gameURL(page.Details.Game.IgdbID) + "/lists" }>
-				<label class="add-form__field">
+			<form class="inline-form" method="post" action={ gameURL(page.Details.Game.IgdbID) + "/lists" }>
+				<label class="field">
 					List
-					<select class="add-form__input" name="list_id">
+					<select class="input" name="list_id">
 						for _, list := range page.GameListOptions {
 							<option value={ strconv.FormatInt(list.ID, 10) }>{ list.Name }</option>
 						}
 					</select>
 				</label>
-				<button class="add-form__submit" type="submit">Add to list</button>
+				<button class="button" type="submit">Add to list</button>
 			</form>
 		}
 	</section>

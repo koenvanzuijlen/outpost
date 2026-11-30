@@ -9,6 +9,9 @@
 }
 
 @layer reset {
+  /* === Reset ===
+     Removes the browser defaults that Outpost does not use, so the components start from the same base. */
+
   *,
   *::before,
   *::after {
@@ -45,9 +48,39 @@
     font: inherit;
     color: inherit;
   }
+
+  /* Every fieldset in Outpost groups controls without a visible frame. */
+  fieldset {
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  legend {
+    padding: 0;
+  }
+
+  /* Every summary is a custom toggle, so the browser marker goes away. */
+  summary {
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* An element with the hidden attribute stays hidden, also when a component sets display. An important declaration
+     in the first layer wins over the declarations of all later layers. */
+  [hidden] {
+    display: none !important;
+  }
 }
 
 @layer base {
+  /* === Base ===
+     The tokens, the themes and the styles of plain elements. */
+
   :root {
     color-scheme: light dark;
 
@@ -86,6 +119,42 @@
 
     /* Rating stars: gold (hue 80), with at least 3:1 contrast against the surface */
     --color-star: light-dark(oklch(0.62 0.13 80), oklch(0.8 0.14 85));
+
+    /* Shadows: one color. The dark value is stronger, because a light shadow does not show on a dark background. */
+    --shadow-color: light-dark(
+      oklch(0.25 0.012 250 / 0.15),
+      oklch(0 0 0 / 0.5)
+    );
+    --shadow-menu: 0 0.5rem 1.5rem var(--shadow-color);
+    --shadow-bar: 0 0.25rem 1rem var(--shadow-color);
+
+    /* Shapes */
+    --radius: 0.5rem;
+    --radius-large: 0.75rem;
+    --radius-pill: 999px;
+
+    /* The focus ring of every focusable element, and of a label around a hidden input */
+    --focus-ring: 3px solid var(--color-focus);
+    --focus-offset: 2px;
+
+    --font-size-small: 0.875rem;
+
+    /* The height of a button with 1rem text: one line, the padding and the border. Browsers ignore line-height on a
+       select, so a select gets this minimum height. */
+    --control-block-size: calc(1.5rem + 0.75rem + 2px);
+
+    /* The aspect ratio of IGDB's t_cover_big image (264×374) */
+    --cover-aspect-ratio: 264 / 374;
+
+    --transition-fast: 150ms ease-out;
+
+    /* Widths of columns. --width-text keeps long text readable. */
+    --width-page: 80rem;
+    --width-admin: 48rem;
+    --width-game-column: 40rem;
+    --width-settings: 36rem;
+    --width-form: 24rem;
+    --width-text: 65ch;
   }
 
   /* A fixed theme of the user overrides the system theme. The theme "system" has no rule, so it keeps "light dark". */
@@ -121,19 +190,52 @@
     color: var(--color-accent);
   }
 
+  summary,
+  select {
+    cursor: pointer;
+  }
+
+  /* A textarea grows only in height, so it cannot break out of its column. */
+  textarea {
+    resize: vertical;
+  }
+
   :focus-visible {
-    outline: 3px solid var(--color-focus);
-    outline-offset: 2px;
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-offset);
+  }
+
+  /* Without motion, every transition ends at once. An important declaration in this layer wins over the transitions of
+     the components. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition: none !important;
+    }
   }
 }
 
 @layer components {
+  /* === Page layout ===
+     The frame of every page: the page column, the menu bar, the footer, the tabs, the columns and the page sections. */
+
+  .page {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    width: 100%;
+    max-width: var(--width-page);
+    margin-inline: auto;
+    padding: 1.5rem;
+  }
+
   .menu-bar {
     background: var(--color-surface);
     border-bottom: 1px solid var(--color-border);
   }
 
-  .menu-bar > ul {
+  .menu-bar__list {
     display: flex;
     align-items: center;
     gap: 1.5rem;
@@ -148,6 +250,7 @@
     text-decoration: none;
   }
 
+  /* The logo is a mask over the text color, so it takes the accent color of the brand link in both themes. */
   .menu-bar__logo {
     display: inline-block;
     width: 3rem;
@@ -161,11 +264,12 @@
     mask-size: contain;
   }
 
-  .menu-bar__brand span {
+  .menu-bar__name {
     font-size: 1.5rem;
     font-weight: 700;
   }
 
+  /* The auto margin moves the account menu to the right end of the bar. */
   .menu-bar__account {
     margin-inline-start: auto;
   }
@@ -177,10 +281,9 @@
     gap: 0.5rem;
     padding: 0.375rem 0.75rem;
     border: 1px solid transparent;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background: none;
     color: var(--color-text);
-    font: inherit;
     cursor: pointer;
     anchor-name: --account-menu;
   }
@@ -204,17 +307,17 @@
     margin: 0.25rem 0 0;
     padding: 0.25rem;
     border: 1px solid var(--color-border);
-    border-radius: 0.5rem;
+    border-radius: var(--radius);
     background: var(--color-surface);
-    box-shadow: 0 0.5rem 1.5rem
-      light-dark(oklch(0 0 0 / 0.12), oklch(0 0 0 / 0.5));
+    box-shadow: var(--shadow-menu);
   }
 
   .account-menu__list {
     display: grid;
   }
 
-  /* Links and buttons in the menu look the same. */
+  /* Links and buttons in the menu look the same. The radius is smaller than the radius of the menu, so the hover
+     background fits inside the menu and its padding. */
   .account-menu__item {
     display: block;
     inline-size: 100%;
@@ -223,7 +326,6 @@
     border-radius: 0.375rem;
     background: none;
     color: var(--color-text);
-    font: inherit;
     text-align: start;
     text-decoration: none;
     cursor: pointer;
@@ -233,6 +335,110 @@
     background: var(--color-bg);
     color: var(--color-accent-hover);
   }
+
+  /* The dot list sets the row of the footer items. */
+  .site-footer {
+    justify-content: center;
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+  }
+
+  .site-footer__source {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  /* The tabs sit on one border line. The current tab covers that line with its accent underline. */
+  .tab-nav__list {
+    display: flex;
+    gap: 1.5rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .tab-nav__link {
+    display: block;
+    margin-bottom: -1px;
+    padding: 0.5rem 0;
+    border-bottom: 2px solid transparent;
+    color: var(--color-text-muted);
+    text-decoration: none;
+  }
+
+  .tab-nav__link:hover {
+    color: var(--color-text);
+  }
+
+  .tab-nav__link[aria-current="page"] {
+    border-bottom-color: var(--color-accent);
+    color: var(--color-text);
+    font-weight: 600;
+  }
+
+  /* A centered column for a short page, such as sign-in and setup. */
+  .centered-column {
+    display: grid;
+    gap: 1.5rem;
+    inline-size: 100%;
+    max-inline-size: var(--width-form);
+    margin-inline: auto;
+  }
+
+  /* The settings have wider sections than the sign-in page. */
+  .centered-column--wide {
+    max-inline-size: var(--width-settings);
+  }
+
+  /* The admin pages are a column at the left of the page, wide enough for the user cards. */
+  .admin {
+    display: grid;
+    gap: 1.5rem;
+    max-inline-size: var(--width-admin);
+  }
+
+  .page-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  /* The section is a flex column, so align-self moves the link to the right edge. */
+  .page-section__more {
+    align-self: flex-end;
+  }
+
+  /* The error page centers one short block in the free space between the menu bar and the footer. */
+  .error-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    margin-block: auto;
+    padding-block: 4rem;
+    text-align: center;
+  }
+
+  .error-page__status {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .error-page__message {
+    font-size: 2rem;
+  }
+
+  .error-page__home {
+    margin-top: 0.5rem;
+  }
+
+  /* === Icons ===
+     The inline SVG icons. An icon has the size of the text around it. */
 
   .icon {
     display: inline-flex;
@@ -246,18 +452,198 @@
     height: 100%;
   }
 
+  /* === Form controls ===
+     The parts of every form: fields, legends, inputs, buttons and notices. */
+
+  /* A field is a label with its label text above its control. The label sets the style of the label text; the control
+     resets it. */
+  .field {
+    display: grid;
+    gap: 0.25rem;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+    font-weight: 500;
+  }
+
+  /* A large field has label text at body size, such as the notes on the game page and "Add to list" in the select
+     bar. */
+  .field--large {
+    gap: 0.5rem;
+    color: var(--color-text);
+    font-size: 1rem;
+  }
+
+  /* An inline field shows its label text before its control, such as "Sort by". */
+  .field--inline {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .field__hint {
+    font-weight: 400;
+  }
+
+  /* A legend is the label text of a group of controls. A rendered legend is not a grid or flex item, so the gap of its
+     fieldset does not apply: its margin sets the distance to the controls. */
+  .legend {
+    margin-block-end: 0.25rem;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+    font-weight: 500;
+  }
+
+  .legend--large {
+    margin-block-end: 0.5rem;
+    color: var(--color-text);
+    font-size: 1rem;
+  }
+
+  /* A text input, a select or a textarea. The minimum height gives a select the height of a button. The control resets
+     the text style that it inherits from its field. */
+  .input {
+    min-block-size: var(--control-block-size);
+    padding: 0.375rem 0.5rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-size: 1rem;
+    font-weight: 400;
+  }
+
+  .input:hover {
+    border-color: var(--color-text-muted);
+  }
+
+  /* A small input keeps the text style of its inline field, such as the sort select. */
+  .input--small {
+    font-size: var(--font-size-small);
+    font-weight: 500;
+  }
+
+  /* A button with accent text in the box of an input. A link with this class looks the same. */
+  .button {
+    padding: 0.375rem 0.75rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    color: var(--color-accent);
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .button:hover {
+    background: var(--color-bg);
+    color: var(--color-accent-hover);
+  }
+
+  /* An icon button has a larger icon and less padding at the sides. */
+  .button--icon {
+    display: flex;
+    align-items: center;
+    padding: 0 0.625rem;
+    font-size: 1.25rem;
+  }
+
+  /* A danger button destroys data, so it is red. It fills with red on hover. */
+  .button--danger {
+    border-color: var(--color-danger);
+    background: var(--color-danger-bg);
+    color: var(--color-danger);
+  }
+
+  .button--danger:hover {
+    border-color: var(--color-danger-hover);
+    background: var(--color-danger-hover);
+    color: var(--color-danger-text);
+  }
+
+  /* A notice is a message at the top of a page or a form. The accent border marks a saved change. */
+  .notice {
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--color-accent);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+  }
+
+  .notice--error {
+    border-color: var(--color-danger);
+    background: var(--color-danger-bg);
+    color: var(--color-danger);
+  }
+
+  /* === Forms ===
+     The layouts of forms and the search form of the menu bar. */
+
+  /* A stacked form shows its fields one below the other. The submit button keeps its own width. */
+  .stacked-form {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .stacked-form > .button {
+    justify-self: start;
+  }
+
+  /* An inline form shows its fields in a row that wraps on a narrow screen. Each field shows its label text above its
+     control, and the controls line up at the bottom with the submit button. */
+  .inline-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem;
+  }
+
+  /* Inline forms that share a row, such as "Add to library" and "Add to wishlist". The column gap is wider than the gap
+     inside a form, so each form reads as a separate action. */
+  .inline-forms {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem 1.5rem;
+  }
+
+  /* A choice group is a fieldset with one radio button per line, each inside its label, such as the theme. */
+  .choice-group {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .choice-group__option {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+  }
+
+  .choice-group__radio {
+    margin: 0;
+    accent-color: var(--color-accent);
+    cursor: pointer;
+  }
+
+  /* A form section is a heading and a stacked form in a column as narrow as the sign-in form, such as "Create user"
+     and "New list". */
+  .form-section {
+    display: grid;
+    gap: 1rem;
+    max-inline-size: var(--width-form);
+  }
+
   /* The border is on the form, so the input and the button look like one control. */
   .search-form {
     display: flex;
     border: 1px solid var(--color-border-strong);
-    border-radius: 0.5rem;
+    border-radius: var(--radius);
     background: var(--color-surface);
     overflow: hidden;
   }
 
   .search-form:has(.search-form__input:focus-visible) {
-    outline: 3px solid var(--color-focus);
-    outline-offset: 2px;
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-offset);
   }
 
   .search-form__input {
@@ -269,6 +655,7 @@
     appearance: none;
   }
 
+  /* The form shows the focus ring of the input. */
   .search-form__input:focus-visible {
     outline: none;
   }
@@ -300,6 +687,107 @@
     outline-offset: -3px;
   }
 
+  /* === Actions ===
+     Action links, the confirms of actions that destroy data, and rows of actions with panels. */
+
+  /* An action link is a button or a summary that looks like a small muted link, such as "Rename" or "Remove copy". */
+  .action-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+    cursor: pointer;
+  }
+
+  .action-link:hover {
+    color: var(--color-text);
+    text-decoration: underline;
+  }
+
+  /* A confirm opens the form of an action that destroys data, such as "Remove copy". The toggle and the form sit at the
+     end of the line. The block around the confirm sets its position. */
+  .confirm {
+    text-align: end;
+  }
+
+  /* The toggle is inline, so only its text is the click target. */
+  .confirm__toggle {
+    display: inline;
+  }
+
+  .confirm__form {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.5rem;
+    margin-block-start: 0.5rem;
+  }
+
+  /* An inline confirm shows its button on the line of its toggle, such as "Remove from list" in the select bar. The
+     browser puts the content of a details element in a block box below the summary. A flex row puts that box next to
+     the summary, so the bar keeps its height. */
+  .confirm--inline {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  /* An action row is a row of action links that wraps, such as the actions of a user on the admin page and of a list on
+     its page. The row has the font size of the links, so every item has a line box of the same height and the links
+     share one baseline. */
+  .action-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.5rem 1rem;
+    font-size: var(--font-size-small);
+  }
+
+  /* A form in the row is a flex box, so its button has no line box of its own and lines up with the summaries. */
+  .action-row__form {
+    display: flex;
+  }
+
+  /* The last panel goes to the right end of the row, away from the other actions. */
+  .action-row__panel--end {
+    margin-inline-start: auto;
+  }
+
+  /* An open panel moves below the row of links and takes the full width, so the other links keep their place. Its
+     summary is the heading of the panel. */
+  .action-row__panel[open] {
+    display: grid;
+    flex-basis: 100%;
+    order: 1;
+    gap: 0.75rem;
+    padding: 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-bg);
+    font-size: 1rem;
+  }
+
+  .action-row__panel[open] > .action-link {
+    color: var(--color-text);
+    font-weight: 500;
+  }
+
+  .action-row__panel > .stacked-form {
+    max-inline-size: var(--width-form);
+  }
+
+  /* The confirm in a panel reads from the left like the other forms. */
+  .action-row__confirm {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  /* === Status and rating ===
+     The status badges, the toggles around them, the rating stars and the rating input. */
+
   /* Each status class sets a hue and a chroma. All badge colors derive from these two values. */
   .badge {
     --badge-hue: 250;
@@ -314,7 +802,7 @@
         oklch(0.8 var(--badge-chroma) var(--badge-hue)),
         oklch(0.5 var(--badge-chroma) var(--badge-hue))
       );
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background: light-dark(
       oklch(0.95 calc(var(--badge-chroma) * 0.3) var(--badge-hue)),
       oklch(0.28 calc(var(--badge-chroma) * 0.4) var(--badge-hue))
@@ -323,7 +811,7 @@
       oklch(0.42 var(--badge-chroma) var(--badge-hue)),
       oklch(0.84 var(--badge-chroma) var(--badge-hue))
     );
-    font-size: 0.875rem;
+    font-size: var(--font-size-small);
     font-weight: 500;
     line-height: 1.5;
     white-space: nowrap;
@@ -365,281 +853,52 @@
     --badge-chroma: 0.06;
   }
 
-  .status-filter {
+  /* A badge group is a row of badge toggles that wraps, such as the status filter and the outcomes of a playthrough. */
+  .badge-group {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
   }
 
-  /* The link is the click target and the badge inside it sets the look. Flex removes the gap under the inline badge. */
-  .status-filter__toggle {
+  /* A badge toggle is a link, a label or a button around a badge: the toggle is the click target, and the badge sets
+     the look. Flex removes the gap under the inline badge. The radius gives the focus ring the shape of the badge. The
+     relative position keeps a hidden radio inside its label, so the page does not scroll when the radio gets focus. */
+  .badge-toggle {
+    position: relative;
     display: flex;
-    border-radius: 999px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: none;
     text-decoration: none;
+    cursor: pointer;
   }
 
-  .status-filter__toggle:hover .badge,
-  .status-picker__option:hover .badge,
-  .game-playthrough__outcome:hover .badge {
+  /* A label around a hidden radio shows the keyboard focus of the radio. */
+  .badge-toggle:has(:focus-visible) {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-offset);
+  }
+
+  /* This rule comes before the rule for inactive toggles, so an inactive toggle gets a grey border on hover. */
+  .badge-toggle:hover .badge {
     border-color: light-dark(
       oklch(0.6 var(--badge-chroma) var(--badge-hue)),
       oklch(0.7 var(--badge-chroma) var(--badge-hue))
     );
   }
 
-  /* All badge colors derive from the chroma, so a chroma of 0 makes the badge grey. The dashed border and the open
+  /* An inactive toggle is grey: a filter that is off, an outcome that is not pressed, or a status that is not checked.
+     All badge colors derive from the chroma, so a chroma of 0 makes the badge grey. The dashed border and the open
      background also show the state without color. */
-  .status-filter__toggle--inactive .badge,
-  .status-picker__option:not(:has(:checked)) .badge,
-  .game-playthrough__outcome[aria-pressed="false"] .badge {
+  .badge-toggle--inactive .badge,
+  .badge-toggle[aria-pressed="false"] .badge,
+  .badge-toggle:has(> input:not(:checked)) .badge {
     --badge-chroma: 0;
 
     border-style: dashed;
     background: transparent;
     color: var(--color-text-muted);
-  }
-
-  .status-picker,
-  .game-playthrough__outcomes {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    min-inline-size: 0;
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-
-  .status-picker__legend,
-  .rating-input__legend {
-    margin-block-end: 0.5rem;
-    padding: 0;
-    font-weight: 500;
-  }
-
-  /* The label is the click target and the badge inside it sets the look. The relative position keeps the hidden
-     radio inside the label, so the page does not scroll when the radio gets focus. */
-  .status-picker__option {
-    position: relative;
-    display: flex;
-    border-radius: 999px;
-    cursor: pointer;
-  }
-
-  /* The radio is hidden, so the label shows the keyboard focus. */
-  .status-picker__option:has(:focus-visible) {
-    outline: 3px solid var(--color-focus);
-    outline-offset: 2px;
-  }
-
-  /* The filters and the sort form of a game list share a row. The form moves to a new row when the row is too narrow. */
-  .list-controls {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 1rem;
-  }
-
-  /* The auto margin keeps the form on the right, also on its own row. */
-  .sort-form {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-    margin-inline-start: auto;
-  }
-
-  .sort-form__field {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    color: var(--color-text-muted);
-    font-size: 0.875rem;
-    font-weight: 500;
-  }
-
-  /* The select, the order toggle and the apply button share the border and the radius of the search form. The
-     controls of other forms use the same box. */
-  .sort-form__select,
-  .sort-order-toggle,
-  .sort-form__apply,
-  .list-controls__select,
-  .library-edit__apply,
-  .library-edit__select,
-  .game-list-edit__select,
-  .game-details__save,
-  .game-playthrough-form__input,
-  .game-playthrough-form__submit,
-  .add-form__input,
-  .library-edit__list-select,
-  .add-form__submit,
-  .account-form__input,
-  .account-form__submit {
-    border: 1px solid var(--color-border-strong);
-    border-radius: 0.5rem;
-    background: var(--color-surface);
-  }
-
-  /* Browsers ignore line-height on a select, so a select is lower than a button with the same padding. The minimum
-     height is the height of a button with 1rem text: one line, the padding and the border. */
-  .sort-form__select,
-  .game-playthrough-form__input,
-  .add-form__input,
-  .library-edit__list-select,
-  .account-form__input {
-    min-block-size: calc(1.5rem + 0.75rem + 2px);
-    padding: 0.375rem 0.5rem;
-    color: var(--color-text);
-    cursor: pointer;
-  }
-
-  .sort-form__select:hover,
-  .game-playthrough-form__input:hover,
-  .add-form__input:hover,
-  .library-edit__list-select:hover,
-  .account-form__input:hover {
-    border-color: var(--color-text-muted);
-  }
-
-  /* The toggle stretches to the height of the select, so both controls line up. */
-  .sort-order-toggle {
-    display: flex;
-    align-self: stretch;
-    align-items: center;
-    padding: 0 0.625rem;
-    color: var(--color-accent);
-    font-size: 1.25rem;
-  }
-
-  .sort-order-toggle:hover {
-    background: var(--color-bg);
-    color: var(--color-accent-hover);
-  }
-
-  .sort-form__apply,
-  .list-controls__select,
-  .library-edit__apply,
-  .library-edit__select,
-  .game-list-edit__select,
-  .game-details__save,
-  .game-playthrough-form__submit,
-  .add-form__submit,
-  .account-form__submit {
-    padding: 0.375rem 0.75rem;
-    color: var(--color-accent);
-    font-weight: 500;
-    cursor: pointer;
-  }
-
-  .sort-form__apply:hover,
-  .list-controls__select:hover,
-  .library-edit__apply:hover,
-  .library-edit__select:hover,
-  .game-list-edit__select:hover,
-  .game-details__save:hover,
-  .game-playthrough-form__submit:hover,
-  .add-form__submit:hover,
-  .account-form__submit:hover {
-    background: var(--color-bg);
-    color: var(--color-accent-hover);
-  }
-
-  .page {
-    display: flex;
-    flex-direction: column;
-    gap: 2rem;
-    width: 100%;
-    max-width: 80rem;
-    margin-inline: auto;
-    padding: 1.5rem;
-  }
-
-  .site-footer {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.5rem;
-    padding: 1rem 1.5rem;
-    border-top: 1px solid var(--color-border);
-    background: var(--color-surface);
-    color: var(--color-text-muted);
-    font-size: 0.875rem;
-  }
-
-  /* The separator has empty alternative text, so screen readers do not read it. */
-  .site-footer > * + *::before {
-    content: "·" / "";
-    margin-inline-end: 0.5rem;
-  }
-
-  .site-footer__source {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.375rem;
-  }
-
-  .page-section {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-  }
-
-  /* The error page centers one short block in the free space between the menu bar and the footer. */
-  .error-page {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.75rem;
-    margin-block: auto;
-    padding-block: 4rem;
-    text-align: center;
-  }
-
-  .error-page__status {
-    color: var(--color-text-muted);
-    font-size: 0.875rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  .error-page__message {
-    font-size: 2rem;
-  }
-
-  .error-page__home {
-    margin-top: 0.5rem;
-  }
-
-  /* The grid sets the card width. Cards have no outer margin. */
-  .game-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
-    gap: 1.5rem 1rem;
-  }
-
-  /* One row of narrow cards, such as the DLC of a game. The row scrolls horizontally when the cards do not fit. The
-     padding keeps the focus ring inside the scroll box, which clips everything outside it. The negative margin lines
-     the cards up with the heading again. The font size goes to the card titles, which inherit it. */
-  .game-grid--small {
-    grid-auto-flow: column;
-    grid-template-columns: none;
-    grid-auto-columns: 7rem;
-    gap: 0.75rem;
-    margin-inline: -0.375rem;
-    padding: 0.375rem;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    font-size: 0.875rem;
-  }
-
-  /* A long title stops after 2 lines with an ellipsis. The full title stays in the link text for screen readers. */
-  .game-grid--small .game-card__title {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    overflow: hidden;
   }
 
   .rating-stars {
@@ -669,19 +928,11 @@
     fill: currentColor;
   }
 
-  /* The font size sets the star size, because the icons are 1em. The legend resets it. */
+  /* The font size sets the star size, because the icons are 1em. The legend sets its own size. */
   .rating-input {
     display: flex;
     align-items: center;
-    min-inline-size: 0;
-    margin: 0;
-    padding: 0;
-    border: 0;
     font-size: 1.5rem;
-  }
-
-  .rating-input__legend {
-    font-size: 1rem;
   }
 
   /* The labels are positioned, so the hidden radios stay inside them and the page does not scroll on focus. */
@@ -694,7 +945,7 @@
 
   .rating-input__clear {
     margin-inline-end: 0.5rem;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     color: var(--color-text-muted);
     font-size: 1.25rem;
   }
@@ -715,6 +966,7 @@
     justify-content: flex-end;
   }
 
+  /* A small gap between two stars. */
   .rating-input__option--right + .rating-input__option--left {
     margin-inline-start: 0.125em;
   }
@@ -722,8 +974,8 @@
   /* The radios are hidden, so the labels show the keyboard focus. overflow: hidden does not clip the outline. */
   .rating-input__clear:has(:focus-visible),
   .rating-input__option:has(:focus-visible) {
-    outline: 3px solid var(--color-focus);
-    outline-offset: 2px;
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-offset);
   }
 
   /* The checked option and all options before it are filled. */
@@ -747,40 +999,122 @@
     fill: currentColor;
   }
 
-  /* The status and the rating are positioned against the card, so they come last in the DOM and the link text starts
-     with the title. */
-  .game-card {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    border-radius: 0.5rem;
-    color: var(--color-text);
-    text-decoration: none;
-  }
+  /* === Boxes ===
+     Covers, cards and dot lists. The block that uses a box sets its padding and its layout. */
 
-  /* The aspect ratio of IGDB's t_cover_big image (264×374). The game card, the game page header and the search results
-     use the same cover box. */
-  .game-card__cover,
-  .game-info__cover,
-  .search-result__cover {
+  /* A cover has the aspect ratio of IGDB's t_cover_big image. A game without a cover shows a placeholder icon in the
+     middle; the font size sets the size of the icon. */
+  .cover {
     display: grid;
     place-items: center;
-    aspect-ratio: 264 / 374;
+    aspect-ratio: var(--cover-aspect-ratio);
     overflow: hidden;
     border: 1px solid var(--color-border);
-    border-radius: 0.5rem;
+    border-radius: var(--radius);
     background: var(--color-border);
     color: var(--color-text-muted);
     font-size: 2.5rem;
   }
 
-  .game-card__cover img,
-  .game-info__cover img,
-  .search-result__cover img {
+  .cover__image {
     width: 100%;
     height: 100%;
     object-fit: cover;
+  }
+
+  .cover--large {
+    font-size: 4rem;
+  }
+
+  .cover--small {
+    font-size: 1.5rem;
+  }
+
+  /* A grid cover holds the covers of up to 4 games in 2 columns and 2 rows, such as a list card. The gap shows the
+     background between the covers. */
+  .cover--grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    place-items: stretch;
+    gap: 2px;
+  }
+
+  /* The icon of an empty grid cover takes all 4 cells and sits in the middle. */
+  .cover--grid > .icon {
+    grid-area: 1 / 1 / -1 / -1;
+    place-self: center;
+  }
+
+  /* A card is a box on the surface color, such as a copy or a playthrough. The block of the card sets its padding and
+     its layout. */
+  .card {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+  }
+
+  /* A large card is a section of a page, such as a settings section or a user on the admin page. */
+  .card--large {
+    border-radius: var(--radius-large);
+  }
+
+  /* A dot list shows its items in a row that wraps, with a dot between the items. The dot has empty alternative text,
+     so screen readers do not read it. */
+  .dot-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .dot-list > * + *::before {
+    content: "·" / "";
+    margin-inline-end: 0.5rem;
+  }
+
+  /* === Game lists ===
+     The grids of game cards, the controls above them, select mode, and the list pages. */
+
+  /* The grid sets the card width. Cards have no outer margin. */
+  .game-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+    gap: 1.5rem 1rem;
+  }
+
+  /* One row of narrow cards, such as the DLC of a game. The row scrolls horizontally when the cards do not fit. The
+     padding keeps the focus ring inside the scroll box, which clips everything outside it. The negative margin lines
+     the cards up with the heading again. The font size goes to the card titles, which inherit it. */
+  .game-grid--small {
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    grid-auto-columns: 7rem;
+    gap: 0.75rem;
+    margin-inline: -0.375rem;
+    padding: 0.375rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    font-size: var(--font-size-small);
+  }
+
+  /* A long title stops after 2 lines with an ellipsis. The full title stays in the link text for screen readers. */
+  .game-grid--small .game-card__title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+
+  /* A game card or a list card. The status and the rating are positioned against the card, so they come last in the
+     DOM and the link text starts with the title. */
+  .game-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    border-radius: var(--radius);
+    color: var(--color-text);
+    text-decoration: none;
   }
 
   .game-card__title {
@@ -793,69 +1127,19 @@
     text-decoration: underline;
   }
 
-  .game-card__year {
+  /* The line below the title: the release year of a game or the game count of a list. */
+  .game-card__meta {
     color: var(--color-text-muted);
-    font-size: 0.875rem;
+    font-size: var(--font-size-small);
   }
 
-  /* A list card has the layout of a game card. The covers of up to 4 games fill a box with the aspect ratio of one
-     cover, in 2 columns and 2 rows. The gap shows the background between the covers. */
-  .game-list-card {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    border-radius: 0.5rem;
-    color: var(--color-text);
-    text-decoration: none;
-  }
-
-  .game-list-card__covers {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: repeat(2, minmax(0, 1fr));
-    gap: 2px;
-    aspect-ratio: 264 / 374;
-    overflow: hidden;
-    border: 1px solid var(--color-border);
-    border-radius: 0.5rem;
-    background: var(--color-border);
-    color: var(--color-text-muted);
-    font-size: 2.5rem;
-  }
-
-  .game-list-card__covers img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  /* The icon of an empty list takes all 4 cells and sits in the middle. */
-  .game-list-card__covers > .icon {
-    grid-area: 1 / 1 / -1 / -1;
-    place-self: center;
-  }
-
-  .game-list-card__name {
-    font-weight: 600;
-    line-height: 1.3;
-  }
-
-  .game-list-card:hover .game-list-card__name {
-    color: var(--color-accent-hover);
-    text-decoration: underline;
-  }
-
-  .game-list-card__count {
-    color: var(--color-text-muted);
-    font-size: 0.875rem;
-  }
-
+  /* The status and the rating show over the cover on hover and keyboard focus. */
   .game-card__status,
   .game-card__rating {
     position: absolute;
     top: 0.5rem;
     opacity: 0;
-    transition: opacity 150ms ease-out;
+    transition: opacity var(--transition-fast);
   }
 
   .game-card__status {
@@ -867,9 +1151,9 @@
     right: 0.5rem;
     padding: 0.125rem 0.5rem;
     border: 1px solid var(--color-border);
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background: var(--color-surface);
-    font-size: 0.875rem;
+    font-size: var(--font-size-small);
     font-weight: 500;
     line-height: 1.5;
     white-space: nowrap;
@@ -880,24 +1164,13 @@
     opacity: 1;
   }
 
-  /* Touch screens have no hover, so the status and the rating always show. */
+  /* Touch screens have no hover, so the status and the rating always show. This rule comes after the base rule of the
+     overlays, so it wins. */
   @media (hover: none) {
     .game-card__status,
     .game-card__rating {
       opacity: 1;
     }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .game-card__status,
-    .game-card__rating {
-      transition: none;
-    }
-  }
-
-  /* The Select link looks like the buttons of the list controls. */
-  .list-controls__select {
-    text-decoration: none;
   }
 
   /* A selectable card is a label: the whole card checks the box. */
@@ -929,6 +1202,92 @@
     outline-offset: -1px;
   }
 
+  /* The filters and the sort form of a game list share a row. The form moves to a new row when the row is too narrow. */
+  .list-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  /* The auto margin keeps the form on the right, also on its own row. */
+  .sort-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-inline-start: auto;
+  }
+
+  /* The toggle stretches to the height of the select, so both controls line up. */
+  .sort-order-toggle {
+    align-self: stretch;
+  }
+
+  /* A select form holds the game grid of a page in select mode and the bar with the selection tools and the actions.
+     The library and a list page use it. */
+  .select-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  /* The bar sticks to the bottom of the window while the grid scrolls past it, and stops at the end of the form. The
+     z-index keeps the bar above the positioned overlays of the cards. The items line up at the bottom, so the controls
+     under a legend or a label text form one line with the actions. */
+  .select-form__bar {
+    position: sticky;
+    inset-block-end: 0.75rem;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem 1.5rem;
+    padding: 0.75rem 1rem;
+    box-shadow: var(--shadow-bar);
+  }
+
+  /* The selection tools take the full first row of the bar; the fields and the actions share the next row. */
+  .select-form__selection {
+    flex-basis: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  /* The count has room for "999 selected", and all digits have the same width, so the buttons do not move when the
+     count changes. */
+  .select-form__count {
+    min-inline-size: 12ch;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The auto margin keeps the actions on the right, also on their own row. */
+  .select-form__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-inline-start: auto;
+  }
+
+  .select-form__cancel {
+    color: var(--color-text-muted);
+  }
+
+  /* The heading, the description and the link back to the lists form one block with a small gap. */
+  .game-list__header {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  /* The description keeps the line breaks of the text field and has a readable line length. */
+  .game-list__description {
+    max-inline-size: var(--width-text);
+    white-space: pre-line;
+  }
+
   /* An entry of a list page: a game card and the control that removes the game from the list. */
   .game-list-entry {
     position: relative;
@@ -940,7 +1299,7 @@
     position: absolute;
     inset-block-start: 0;
     inset-inline: 0;
-    aspect-ratio: 264 / 374;
+    aspect-ratio: var(--cover-aspect-ratio);
     pointer-events: none;
   }
 
@@ -955,18 +1314,12 @@
     inline-size: 2rem;
     block-size: 2rem;
     border: 1px solid var(--color-border);
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background: var(--color-surface);
     color: var(--color-text-muted);
-    list-style: none;
-    cursor: pointer;
     opacity: 0;
     pointer-events: auto;
-    transition: opacity 150ms ease-out;
-  }
-
-  .game-list-entry__remove-toggle::-webkit-details-marker {
-    display: none;
+    transition: opacity var(--transition-fast);
   }
 
   .game-list-entry__remove-toggle:hover {
@@ -983,107 +1336,20 @@
   .game-list-entry__remove[open] {
     display: grid;
     place-items: center;
-    border-radius: 0.5rem;
+    border-radius: var(--radius);
     background: color-mix(in oklch, var(--color-surface) 85%, transparent);
     pointer-events: auto;
   }
 
-  /* Touch screens have no hover, so the × always shows. These rules come after the base rule of the ×, so they win. */
+  /* Touch screens have no hover, so the × always shows. This rule comes after the base rule of the ×, so it wins. */
   @media (hover: none) {
     .game-list-entry__remove-toggle {
       opacity: 1;
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .game-list-entry__remove-toggle {
-      transition: none;
-    }
-  }
-
-  .library-edit,
-  .game-list-edit {
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-  }
-
-  /* The select mode bars of the library and of a list page stick to the bottom of the window while the grid scrolls
-     past them, and stop at the end of the form. The z-index keeps the bar above the positioned overlays of the cards.
-     The items line up at the bottom, so the controls under the status legend and the list label form one line with
-     Apply and Cancel. */
-  .library-edit__bar,
-  .game-list-edit__bar {
-    position: sticky;
-    inset-block-end: 0.75rem;
-    z-index: 1;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: 0.75rem 1.5rem;
-    padding: 0.75rem 1rem;
-    border: 1px solid var(--color-border);
-    border-radius: 0.5rem;
-    background: var(--color-surface);
-    box-shadow: 0 0.25rem 1rem
-      light-dark(oklch(0.25 0.012 250 / 0.15), oklch(0 0 0 / 0.5));
-  }
-
-  /* An element with the hidden attribute stays hidden: display on the class would show it. The selection tools take
-     the full first row of the bar; the fields and the actions share the next row. */
-  .library-edit__selection:not([hidden]),
-  .game-list-edit__selection:not([hidden]) {
-    flex-basis: 100%;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  /* The count has room for "999 selected", and all digits have the same width, so the buttons do not move when the
-     count changes. */
-  .library-edit__count,
-  .game-list-edit__count {
-    min-inline-size: 12ch;
-    margin: 0;
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
-  }
-
-  /* The label text is above the select, like the legend above the status buttons. */
-  .library-edit__list {
-    display: grid;
-    gap: 0.5rem;
-    font-weight: 500;
-  }
-
-  /* The auto margin keeps Apply and Cancel on the right, also on their own row. */
-  .library-edit__actions,
-  .game-list-edit__actions {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    margin-inline-start: auto;
-  }
-
-  .library-edit__cancel,
-  .game-list-edit__cancel {
-    color: var(--color-text-muted);
-  }
-
-  /* The browser puts the content of a details element in a block box below the summary. A flex row puts that box next
-     to the summary, so the open confirm shows "Really remove" on the same line as its toggle, and the bar keeps its
-     height. */
-  .game-list-edit__remove {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-  }
-
-  /* The section is a flex column, so align-self moves the link to the right edge. */
-  .page-section__more {
-    align-self: flex-end;
-  }
+  /* === Game page ===
+     The header of a game, the details form, the copies, the playthroughs and the lists that hold the game. */
 
   /* The cover column has the width of t_cover_big (264px). On a narrow screen, the text moves below the cover. */
   .game-info {
@@ -1091,10 +1357,6 @@
     grid-template-columns: 16.5rem 1fr;
     gap: 1.5rem 2rem;
     align-items: start;
-  }
-
-  .game-info__cover {
-    font-size: 4rem;
   }
 
   @media (max-width: 40rem) {
@@ -1112,7 +1374,7 @@
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
-    max-width: 65ch;
+    max-width: var(--width-text);
   }
 
   .game-info__title {
@@ -1131,7 +1393,7 @@
 
   .game-info__platforms {
     color: var(--color-text-muted);
-    font-size: 0.875rem;
+    font-size: var(--font-size-small);
   }
 
   /* Each part of the form is on its own row. start keeps the buttons at their own width; the notes stretch. The
@@ -1143,40 +1405,28 @@
     gap: 1.25rem;
   }
 
-  /* The notes have the same maximum width as the copies. */
+  /* The notes have the width of the column of the copies. */
   .game-details__notes {
-    display: grid;
     justify-self: stretch;
-    gap: 0.5rem;
-    max-inline-size: 40rem;
-    font-weight: 500;
+    max-inline-size: var(--width-game-column);
   }
 
-  /* The textarea has the border and radius of the other controls. field-sizing makes it grow with the text, between
-     the minimum and the maximum height; without support, it keeps the minimum height and the user can resize it. */
+  /* field-sizing makes the textarea grow with the text, between the minimum and the maximum height. Without support,
+     it keeps the minimum height and the user can resize it. This rule comes after .input, so its padding and its
+     minimum height win. */
   .game-details__notes-input {
     inline-size: 100%;
     min-block-size: 10rem;
     max-block-size: 30rem;
     padding: 0.5rem 0.75rem;
-    border: 1px solid var(--color-border-strong);
-    border-radius: 0.5rem;
-    background: var(--color-surface);
-    font-weight: 400;
-    line-height: 1.5;
-    resize: vertical;
     field-sizing: content;
-  }
-
-  .game-details__notes-input:hover {
-    border-color: var(--color-text-muted);
   }
 
   /* The minimum height keeps the empty status line, so the page does not move when the text appears. */
   .game-details__save-status {
     min-block-size: 1lh;
     color: var(--color-text-muted);
-    font-size: 0.875rem;
+    font-size: var(--font-size-small);
   }
 
   .game-copies,
@@ -1184,17 +1434,11 @@
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
-    max-width: 40rem;
+    max-width: var(--width-game-column);
   }
 
-  /* A copy on a DLC page is a div with the same box, without the chevron. A playthrough has the same box. */
-  .game-copy,
-  .game-playthrough {
-    border: 1px solid var(--color-border-strong);
-    border-radius: 0.5rem;
-    background: var(--color-surface);
-  }
-
+  /* The header of a copy: the platform on the left and the chevron on the right. A copy on a DLC page has no
+     chevron. */
   .game-copy__header {
     display: flex;
     align-items: center;
@@ -1204,20 +1448,10 @@
     font-weight: 500;
   }
 
-  /* The chevron replaces the default marker of the summary. */
-  summary.game-copy__header {
-    list-style: none;
-    cursor: pointer;
-  }
-
-  summary.game-copy__header::-webkit-details-marker {
-    display: none;
-  }
-
   .game-copy__header > .icon {
     color: var(--color-text-muted);
     font-size: 1.25rem;
-    transition: rotate 150ms ease-out;
+    transition: rotate var(--transition-fast);
   }
 
   .game-copy[open] > .game-copy__header {
@@ -1262,119 +1496,21 @@
 
   .game-copy__year {
     color: var(--color-text-muted);
-    font-size: 0.875rem;
+    font-size: var(--font-size-small);
   }
 
-  /* "Remove copy" is at the bottom right of an open copy. "Delete playthrough" has the same look at the bottom right of
-     the edit form. "Remove from library" and "Remove from wishlist" have the same look at the right edge of the 40rem
-     column of the copies and the notes. "Remove" of a list on the game page has the same look at the right edge of its
-     row. */
+  /* The confirms of the game page sit at the right edge of their box: an open copy, the playthrough edit form, the 40rem
+     column, and a row of the lists. */
   .game-copy__remove {
     padding: 0.75rem;
-    text-align: end;
   }
 
   .game-playthrough__delete {
     margin-block-start: 0.75rem;
-    text-align: end;
   }
 
   .game-remove {
-    max-inline-size: 40rem;
-    text-align: end;
-  }
-
-  /* One row per list that holds the game: the link on the left and "Remove" on the right. The rows have the width of the
-     column of the copies and the notes. An open confirm moves below the link and keeps the right edge. */
-  .game-list-links {
-    display: grid;
-    gap: 0.5rem;
-    max-inline-size: 40rem;
-  }
-
-  .game-list-links__item {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.5rem 1rem;
-    padding: 0.5rem 0.75rem;
-    border: 1px solid var(--color-border);
-    border-radius: 0.5rem;
-    background: var(--color-surface);
-  }
-
-  .game-list-links__remove {
-    margin-inline-start: auto;
-    text-align: end;
-  }
-
-  .game-copy__remove > summary,
-  .game-playthrough__delete > summary,
-  .game-remove > summary,
-  .admin-user__delete > summary,
-  .game-list__delete > summary,
-  .game-list-links__remove > summary,
-  .game-list-edit__remove > summary {
-    display: inline;
-    color: var(--color-text-muted);
-    font-size: 0.875rem;
-    cursor: pointer;
-  }
-
-  .game-copy__remove > summary:hover,
-  .game-playthrough__delete > summary:hover,
-  .game-remove > summary:hover,
-  .admin-user__delete > summary:hover,
-  .game-list__delete > summary:hover,
-  .game-list-links__remove > summary:hover,
-  .game-list-edit__remove > summary:hover {
-    color: var(--color-text);
-    text-decoration: underline;
-  }
-
-  .game-copy__remove > form,
-  .game-playthrough__delete > form,
-  .game-remove > form,
-  .admin-user__delete > form,
-  .game-list__delete > form,
-  .game-list-links__remove > form {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 0.5rem;
-    margin-top: 0.5rem;
-  }
-
-  /* The confirm button destroys data, so it is red. It fills with red on hover. */
-  .game-copy__remove button,
-  .game-playthrough__delete button,
-  .game-remove button,
-  .admin-user__delete button,
-  .game-list__delete button,
-  .game-list-links__remove button,
-  .game-list-entry__remove button,
-  .game-list-edit__remove button {
-    padding: 0.375rem 0.75rem;
-    border: 1px solid var(--color-danger);
-    border-radius: 0.5rem;
-    background: var(--color-danger-bg);
-    color: var(--color-danger);
-    font-weight: 500;
-    cursor: pointer;
-  }
-
-  .game-copy__remove button:hover,
-  .game-playthrough__delete button:hover,
-  .game-remove button:hover,
-  .admin-user__delete button:hover,
-  .game-list__delete button:hover,
-  .game-list-links__remove button:hover,
-  .game-list-entry__remove button:hover,
-  .game-list-edit__remove button:hover {
-    border-color: var(--color-danger-hover);
-    background: var(--color-danger-hover);
-    color: var(--color-danger-text);
+    max-inline-size: var(--width-game-column);
   }
 
   /* All children are in the first column. The edit toggle is in the second column of the first row, so the pencil is at
@@ -1413,15 +1549,9 @@
     margin-block-start: -0.25rem;
     margin-inline: auto -0.25rem;
     padding: 0.25rem;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     color: var(--color-text-muted);
     font-size: 1.25rem;
-    list-style: none;
-    cursor: pointer;
-  }
-
-  .game-playthrough__edit-toggle::-webkit-details-marker {
-    display: none;
   }
 
   .game-playthrough__edit-toggle:hover {
@@ -1440,7 +1570,8 @@
     display: none;
   }
 
-  .game-playthrough__edit > .game-playthrough-form {
+  /* The edit form starts below the toggle. */
+  .game-playthrough__form {
     margin-block-start: 0.5rem;
   }
 
@@ -1450,11 +1581,8 @@
   }
 
   .game-playthrough__meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
     color: var(--color-text-muted);
-    font-size: 0.875rem;
+    font-size: var(--font-size-small);
   }
 
   /* A playthrough without a name has no title, so the meta line leads the card. */
@@ -1464,359 +1592,29 @@
     font-weight: 500;
   }
 
-  /* The separator has empty alternative text, so screen readers do not read it. */
-  .game-playthrough__meta > * + *::before {
-    content: "·" / "";
-    margin-inline-end: 0.5rem;
+  /* One row per list that holds the game: the link on the left and "Remove" on the right. The rows have the width of the
+     column of the copies and the notes. An open confirm moves below the link and keeps the right edge. */
+  .game-list-links {
+    display: grid;
+    gap: 0.5rem;
+    max-inline-size: var(--width-game-column);
   }
 
-  /* The button is the click target and the badge inside it sets the look. aria-pressed holds the active outcome. The
-     radius gives the focus ring the shape of the badge. */
-  .game-playthrough__outcome {
-    display: flex;
-    padding: 0;
-    border: 0;
-    border-radius: 999px;
-    background: none;
-    cursor: pointer;
-  }
-
-  /* The fields wrap on a narrow screen. Each field shows its label text above its control, and the controls line up at
-     the bottom with the submit button. The forms that add a game or a copy have the same layout. */
-  .game-playthrough-form,
-  .add-form {
+  .game-list-links__item {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-end;
-    gap: 0.75rem;
-  }
-
-  /* Forms that share a row, such as "Add to library" and "Add to wishlist". The column gap is wider than the gap inside
-     a form, so each form reads as a separate action. */
-  .add-forms {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: 0.75rem 1.5rem;
-  }
-
-  .game-playthrough-form__field,
-  .add-form__field {
-    display: grid;
-    gap: 0.25rem;
-    color: var(--color-text-muted);
-    font-size: 0.875rem;
-    font-weight: 500;
-  }
-
-  /* The control resets the text style that it inherits from the label. */
-  .game-playthrough-form__input,
-  .add-form__input,
-  .library-edit__list-select {
-    font-size: 1rem;
-    font-weight: 400;
-  }
-
-  /* A narrow column in the center of the page for the setup and sign-in forms. */
-  .account-page {
-    display: grid;
-    gap: 1.5rem;
-    inline-size: 100%;
-    max-inline-size: 24rem;
-    margin-inline: auto;
-  }
-
-  .account-page__intro {
-    color: var(--color-text-muted);
-  }
-
-  /* The fields stack, and each field shows its label text above its control. */
-  .account-form {
-    display: grid;
-    gap: 1rem;
-  }
-
-  .account-form__field {
-    display: grid;
-    gap: 0.25rem;
-    color: var(--color-text-muted);
-    font-size: 0.875rem;
-    font-weight: 500;
-  }
-
-  /* The control resets the text style that it inherits from the label. A text field shows the text cursor. */
-  .account-form__input {
-    font-size: 1rem;
-    font-weight: 400;
-    cursor: text;
-  }
-
-  .account-form__hint {
-    font-weight: 400;
-  }
-
-  .account-form__submit {
-    justify-self: start;
-  }
-
-  .account-form__error {
-    padding: 0.5rem 0.75rem;
-    border: 1px solid var(--color-danger);
-    border-radius: 0.5rem;
-    background: var(--color-danger-bg);
-    color: var(--color-danger);
-  }
-
-  /* The fieldset loses its browser frame. The legend looks like the label text of a field. A rendered legend is not a
-     grid item, so the gap of the fieldset does not apply to it: its margin sets the distance to the choices. */
-  .account-form__choices {
-    display: grid;
-    gap: 0.5rem;
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-
-  .account-form__legend {
-    margin-block-end: 0.25rem;
-    padding: 0;
-    color: var(--color-text-muted);
-    font-size: 0.875rem;
-    font-weight: 500;
-  }
-
-  .account-form__choice {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    cursor: pointer;
-  }
-
-  .account-form__radio {
-    margin: 0;
-    accent-color: var(--color-accent);
-    cursor: pointer;
-  }
-
-  /* The settings page has wider sections than the sign-in page. This rule comes after .account-page, so its width
-     wins. */
-  .settings {
-    max-inline-size: 36rem;
-  }
-
-  .settings__section {
-    display: grid;
-    gap: 1rem;
-    padding: 1.5rem;
-    border: 1px solid var(--color-border);
-    border-radius: 0.75rem;
-    background: var(--color-surface);
-  }
-
-  .settings__saved {
-    padding: 0.5rem 0.75rem;
-    border: 1px solid var(--color-accent);
-    border-radius: 0.5rem;
-    background: var(--color-surface);
-  }
-
-  .settings__link {
-    justify-self: start;
-  }
-
-  /* A select is a choice, not a text field, so it shows the pointer instead of the text cursor of the input rule. */
-  select.account-form__input {
-    cursor: pointer;
-  }
-
-  .admin {
-    display: grid;
-    gap: 1.5rem;
-    max-inline-size: 48rem;
-  }
-
-  /* The tabs sit on one border line. The current tab covers that line with its accent underline. */
-  .tab-nav__list {
-    display: flex;
-    gap: 1.5rem;
-    border-bottom: 1px solid var(--color-border);
-  }
-
-  .tab-nav__link {
-    display: block;
-    margin-bottom: -1px;
-    padding: 0.5rem 0;
-    border-bottom: 2px solid transparent;
-    color: var(--color-text-muted);
-    text-decoration: none;
-  }
-
-  .tab-nav__link:hover {
-    color: var(--color-text);
-  }
-
-  .tab-nav__link[aria-current="page"] {
-    border-bottom-color: var(--color-accent);
-    color: var(--color-text);
-    font-weight: 600;
-  }
-
-  /* A grid child fills the row, so the link keeps the width of its text. */
-  .admin__link {
-    justify-self: start;
-  }
-
-  .admin-users {
-    display: grid;
-    gap: 0.75rem;
-  }
-
-  .admin-user {
-    display: grid;
-    gap: 0.5rem;
-    padding: 1rem 1.25rem;
-    border: 1px solid var(--color-border);
-    border-radius: 0.75rem;
-    background: var(--color-surface);
-  }
-
-  /* The name and the role share one baseline, so the smaller role text lines up with the name. */
-  .admin-user__header {
-    display: flex;
     align-items: baseline;
-    gap: 0.75rem;
-  }
-
-  .admin-user__name {
-    font-weight: 600;
-  }
-
-  .admin-user__role {
-    color: var(--color-text-muted);
-    font-size: 0.875rem;
-  }
-
-  /* The actions of a user on the admin page and of a list on its page are a row of small links that wraps. The row has
-     the font size of the links, so every item has a line box of the same height and the links share one baseline. */
-  .admin-user__actions,
-  .game-list__actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
+    justify-content: space-between;
     gap: 0.5rem 1rem;
-    font-size: 0.875rem;
+    padding: 0.5rem 0.75rem;
   }
 
-  /* The summaries are text links without the default marker, so they look the same as the role button. */
-  .admin-user__action > summary,
-  .game-list__edit > summary {
-    list-style: none;
-    color: var(--color-text-muted);
-    font-size: 0.875rem;
-    cursor: pointer;
-  }
-
-  .admin-user__action > summary::-webkit-details-marker,
-  .game-list__edit > summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .admin-user__action > summary:hover,
-  .game-list__edit > summary:hover {
-    color: var(--color-text);
-    text-decoration: underline;
-  }
-
-  /* The form is a flex box, so the button has no line box of its own and lines up with the summaries. */
-  .admin-user__role-form {
-    display: flex;
-  }
-
-  /* The role button looks like the summaries next to it. */
-  .admin-user__button {
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--color-text-muted);
-    font: inherit;
-    font-size: 0.875rem;
-    cursor: pointer;
-  }
-
-  .admin-user__button:hover {
-    color: var(--color-text);
-    text-decoration: underline;
-  }
-
-  /* The delete action is the last item and goes to the right end of the row, away from the other actions. */
-  .admin-user__delete,
-  .game-list__delete {
+  .game-list-links__remove {
     margin-inline-start: auto;
   }
 
-  /* An open action moves below the row of links and takes the full width, so the other links keep their place. The
-     open action is a panel, and its summary is the heading of the panel. */
-  .admin-user__action[open],
-  .admin-user__delete[open],
-  .game-list__edit[open],
-  .game-list__delete[open] {
-    display: grid;
-    flex-basis: 100%;
-    order: 1;
-    gap: 0.75rem;
-    padding: 1rem;
-    border: 1px solid var(--color-border);
-    border-radius: 0.5rem;
-    background: var(--color-bg);
-    font-size: 1rem;
-  }
-
-  .admin-user__action[open] > summary,
-  .admin-user__delete[open] > summary,
-  .game-list__edit[open] > summary,
-  .game-list__delete[open] > summary {
-    color: var(--color-text);
-    font-weight: 500;
-  }
-
-  .admin-user__action > form,
-  .game-list__edit > form {
-    max-inline-size: 24rem;
-  }
-
-  /* In the panel, the confirmation reads from the left like the other forms. The button keeps the red destructive
-     style. */
-  .admin-user__delete > form,
-  .game-list__delete > form {
-    align-items: flex-start;
-    margin-top: 0;
-  }
-
-  /* The form column is as narrow as the sign-in form, so the fields do not stretch over the full page width. The create
-     forms of the users and the lists use it. */
-  .admin__create,
-  .game-list-create {
-    display: grid;
-    gap: 1rem;
-    max-inline-size: 24rem;
-  }
-
-  /* The heading, the description and the link back to the lists form one block with a small gap. */
-  .game-list__header {
-    display: grid;
-    gap: 0.5rem;
-  }
-
-  /* The description keeps the line breaks of the text field and has a readable line length. */
-  .game-list__description {
-    max-inline-size: 60ch;
-    white-space: pre-line;
-  }
-
-  /* The text field of the description grows only in height, so it cannot break out of the form column. */
-  textarea.account-form__input {
-    resize: vertical;
-  }
+  /* === Search ===
+     The results of a search. */
 
   /* A result has the layout of the game page header at a smaller size. The minmax column cannot grow wider than the
      page, so a long title or a long select wraps or shrinks. */
@@ -1835,10 +1633,6 @@
 
   .search-result:first-child {
     padding-block-start: 0;
-  }
-
-  .search-result__cover {
-    font-size: 1.5rem;
   }
 
   @media (max-width: 40rem) {
@@ -1860,7 +1654,7 @@
 
   .search-result__year {
     color: var(--color-text-muted);
-    font-size: 0.875rem;
+    font-size: var(--font-size-small);
   }
 
   /* The summary shows 2 lines at most and ends with an ellipsis. The full summary is on the game page. */
@@ -1869,7 +1663,7 @@
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     line-clamp: 2;
-    max-width: 65ch;
+    max-width: var(--width-text);
     overflow: hidden;
   }
 
@@ -1877,14 +1671,47 @@
     margin-block-start: 0.5rem;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .game-copy__header > .icon {
-      transition: none;
-    }
+  /* === Account pages ===
+     The settings sections and the users on the admin page. */
+
+  .settings__section {
+    display: grid;
+    gap: 1rem;
+    padding: 1.5rem;
+  }
+
+  .admin-users {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .admin-user {
+    display: grid;
+    gap: 0.5rem;
+    padding: 1rem 1.25rem;
+  }
+
+  /* The name and the role share one baseline, so the smaller role text lines up with the name. */
+  .admin-user__header {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+  }
+
+  .admin-user__name {
+    font-weight: 600;
+  }
+
+  .admin-user__role {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
   }
 }
 
 @layer utilities {
+  /* === Utilities ===
+     Single-purpose classes. This layer comes last, so a utility wins over a component. */
+
   /* Hides text on screen but keeps it in the accessibility tree. display: none would also hide it from screen
      readers. */
   .visually-hidden {
@@ -1897,5 +1724,9 @@
     clip-path: inset(50%);
     white-space: nowrap;
     border: 0;
+  }
+
+  .text-muted {
+    color: var(--color-text-muted);
   }
 }

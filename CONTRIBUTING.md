@@ -58,6 +58,70 @@ The icons come from the npm package [`lucide-static`](https://lucide.dev/guide/p
 - To add an icon, add its name to `icons.txt` and run `mise run gen-icons`. Use the icon in a template with `@icon("<name>")`.
 - Dependabot updates `lucide-static`. On that pull request, run `npm ci` and `mise run gen-icons`, then commit the changed icons.
 
+## CSS
+
+### File and layers
+
+All styles are in one file, `internal/server/static/css/outpost.css`. There is no build step. The file declares four cascade layers in this order: `@layer reset, base, components, utilities`. A later layer wins over an earlier layer.
+
+- `reset` removes browser defaults: margins, list markers, the fieldset frame and the summary marker. It also keeps elements with the `hidden` attribute hidden.
+- `base` holds the tokens in `:root`, the themes, the styles of plain elements, the focus ring and the reduced motion rule.
+- `components` holds all components, in sections: page layout, icons, form controls, forms, actions, status and rating, boxes, game lists, game page, search and account pages. Each section starts with a comment `/* === <name> === */`. Put a new rule in the section of its component.
+- `utilities` holds single-purpose classes. They win over every component.
+
+### Tokens
+
+The tokens are custom properties in `:root`. Use a token when one exists, for example `var(--radius)`, `var(--font-size-small)` or `var(--width-form)`. Add a token only for a value that occurs more than once.
+
+Every color is `light-dark(<light value>, <dark value>)`, so it works in both themes. A new color outside `:root` also needs `light-dark()`.
+
+### Class names
+
+The class names follow [BEM](https://getbem.com/): `block`, `block__element` and `block--modifier`. Each class sets one style. Give an element its own class instead of a selector by tag name. The tag selectors in `components` have a reason: the `svg` of an icon comes from Lucide and has no class, and the badge toggle checks its radio with `> input`, because a badge `<span>` inside a link must not match.
+
+- A shared component has a generic name, because many features use it: `.button`, `.card`, `.confirm`.
+- A feature block has the name of its feature: `.game-copy`, `.admin-user`.
+- A mix puts a shared class and a block element class on one element: `<details class="confirm game-copy__remove">`. The shared class sets the look. The block element class sets only the position in its parent, such as padding, margin or width. A component has no outer margin of its own.
+
+### Shared components
+
+Use these components before you write a new rule.
+
+| Component         | Modifiers                      | Use                                                                                  |
+| ----------------- | ------------------------------ | ------------------------------------------------------------------------------------ |
+| `field`           | `--large`, `--inline`          | A label with its label text and its control. `field__hint` is a hint below the text. |
+| `legend`          | `--large`                      | The label text of a fieldset.                                                        |
+| `input`           | `--small`                      | A text input, a select or a textarea.                                                |
+| `button`          | `--icon`, `--danger`           | A button, or a link that looks like a button. `--danger` destroys data.              |
+| `notice`          | `--error`                      | A message at the top of a page or a form. `formError` renders the error notice.      |
+| `stacked-form`    |                                | A form with its fields one below the other.                                          |
+| `inline-form`     |                                | A form with its fields in a row that wraps.                                          |
+| `inline-forms`    |                                | A row of inline forms.                                                               |
+| `choice-group`    |                                | A fieldset with one radio button per line.                                           |
+| `form-section`    |                                | A heading and a stacked form in a narrow column.                                     |
+| `action-link`     |                                | A button or a summary that looks like a small muted link.                            |
+| `confirm`         | `--inline`                     | A `<details>` that opens the form of an action that destroys data.                   |
+| `action-row`      |                                | A row of action links with panels that open below the row.                           |
+| `badge-group`     |                                | A row of badge toggles.                                                              |
+| `badge-toggle`    | `--inactive`                   | A link, a label or a button around a status badge.                                   |
+| `cover`           | `--large`, `--small`, `--grid` | A box with the aspect ratio of a game cover. `cover__image` is the image.            |
+| `card`            | `--large`                      | A box on the surface color. The block of the card sets its padding and its layout.   |
+| `dot-list`        |                                | A row of items with a dot between the items.                                         |
+| `select-form`     |                                | The game grid and the sticky bar of select mode.                                     |
+| `centered-column` | `--wide`                       | A narrow centered column, such as sign-in.                                           |
+| `visually-hidden` |                                | Utility: hides text on screen but keeps it for screen readers.                       |
+| `text-muted`      |                                | Utility: the muted text color.                                                       |
+
+### Checks
+
+The browser caches `outpost.css` for an hour. After a CSS change, restart the server and reload without the cache (Ctrl+Shift+R). Then check the change:
+
+- in the light theme and in the dark theme (Settings → Preferences → Theme),
+- in a narrow window,
+- with the keyboard: every control shows the focus ring.
+
+`mise run fmt` formats the file. CI checks the format with Prettier.
+
 ## Vocabulary
 
 These terms are used the same way in the UI, the code and the database.

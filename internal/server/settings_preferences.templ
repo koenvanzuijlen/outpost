@@ -8,19 +8,19 @@ templ settingsPreferencesView(page settingsPreferencesPage) {
 	@settingsLayout("/settings/preferences") {
 		<h1>Preferences</h1>
 		if page.Saved != "" {
-			<p class="settings__saved" role="status">{ page.Saved }</p>
+			<p class="notice" role="status">{ page.Saved }</p>
 		}
 		@settingsSection("Theme") {
-			<form class="account-form" method="post" action="/settings/preferences/theme">
+			<form class="stacked-form" method="post" action="/settings/preferences/theme">
 				if page.ThemeError != "" {
-					@accountFormError(page.ThemeError)
+					@formError(page.ThemeError)
 				}
-				<fieldset class="account-form__choices">
-					<legend class="account-form__legend">Theme</legend>
+				<fieldset class="choice-group">
+					<legend class="legend">Theme</legend>
 					for _, theme := range database.Themes {
-						<label class="account-form__choice">
+						<label class="choice-group__option">
 							<input
-								class="account-form__radio"
+								class="choice-group__radio"
 								type="radio"
 								name="theme"
 								value={ string(theme) }
@@ -30,18 +30,18 @@ templ settingsPreferencesView(page settingsPreferencesPage) {
 						</label>
 					}
 				</fieldset>
-				<button class="account-form__submit" type="submit">Save theme</button>
+				<button class="button" type="submit">Save theme</button>
 			</form>
 		}
 		@settingsSection("Time zone") {
-			<form class="account-form" method="post" action="/settings/preferences/time-zone">
+			<form class="stacked-form" method="post" action="/settings/preferences/time-zone">
 				if page.TimeZoneError != "" {
-					@accountFormError(page.TimeZoneError)
+					@formError(page.TimeZoneError)
 				}
-				<label class="account-form__field">
+				<label class="field">
 					Time zone
 					<input
-						class="account-form__input"
+						class="input"
 						type="text"
 						name="time_zone"
 						list="time-zones"
@@ -49,7 +49,7 @@ templ settingsPreferencesView(page settingsPreferencesPage) {
 						value={ page.TimeZone }
 						placeholder={ page.ServerTimeZone }
 					/>
-					<span class="account-form__hint">
+					<span class="field__hint">
 						if page.ServerTimeZone != "" {
 							Leave empty to use the server time zone ({ page.ServerTimeZone }).
 						} else {
@@ -58,7 +58,7 @@ templ settingsPreferencesView(page settingsPreferencesPage) {
 					</span>
 				</label>
 				<datalist id="time-zones" data-time-zones></datalist>
-				<button class="account-form__submit" type="submit">Save time zone</button>
+				<button class="button" type="submit">Save time zone</button>
 			</form>
 		}
 	}

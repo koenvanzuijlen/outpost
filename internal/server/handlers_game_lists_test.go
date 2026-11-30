@@ -147,7 +147,7 @@ func TestHandleUpdateGameListNameTaken(t *testing.T) {
 		t.Fatalf("POST /lists/1 status = %d, want %d", w.Code, http.StatusBadRequest)
 	}
 	assertBodyContains(t, w, `You already have a list with this name`)
-	assertBodyContains(t, w, `<details class="game-list__edit" name="game-list-actions" open>`)
+	assertBodyContains(t, w, `<details class="action-row__panel" name="game-list-actions" open>`)
 	assertBodyContains(t, w, `value="co-op"`)
 }
 
@@ -627,10 +627,10 @@ func TestHandleGameListSelectMode(t *testing.T) {
 			name: "normal mode",
 			path: "/lists/1",
 			want: []string{
-				`<a class="list-controls__select" href="/lists/1?order=desc&amp;select=true&amp;sort=added">Select</a>`,
+				`<a class="button" href="/lists/1?order=desc&amp;select=true&amp;sort=added">Select</a>`,
 				`href="/games/1942"`,
 			},
-			unwanted: []string{`class="game-list-edit"`, `name="igdb_id"`},
+			unwanted: []string{`class="select-form"`, `name="igdb_id"`},
 		},
 		{
 			name: "select mode",
@@ -639,10 +639,10 @@ func TestHandleGameListSelectMode(t *testing.T) {
 				`action="/lists/1/remove?order=asc&amp;sort=title"`,
 				`name="igdb_id" value="1942"`,
 				`<input type="hidden" name="select" value="true">`,
-				`<a class="game-list-edit__cancel" href="/lists/1?order=asc&amp;sort=title">Cancel</a>`,
+				`<a class="select-form__cancel" href="/lists/1?order=asc&amp;sort=title">Cancel</a>`,
 				`data-selection-tools hidden`,
 			},
-			unwanted: []string{`href="/games/1942"`, `class="list-controls__select"`},
+			unwanted: []string{`href="/games/1942"`, `>Select</a>`},
 		},
 	}
 
@@ -676,14 +676,14 @@ func TestHandleGameListSelectModeEmpty(t *testing.T) {
 	if w.Code != http.StatusOK {
 		t.Fatalf("GET /lists/1 status = %d, want %d", w.Code, http.StatusOK)
 	}
-	assertBodyNotContains(t, w, `class="list-controls__select"`)
+	assertBodyNotContains(t, w, `>Select</a>`)
 
 	w = getPage(t, server, "/lists/1?select=true")
 	if w.Code != http.StatusOK {
 		t.Fatalf("GET /lists/1?select=true status = %d, want %d", w.Code, http.StatusOK)
 	}
 	assertBodyContains(t, w, `This list is empty.`)
-	assertBodyNotContains(t, w, `class="game-list-edit"`)
+	assertBodyNotContains(t, w, `class="select-form"`)
 }
 
 // TestHandleGameListRemoveForm checks that the remove form of a card sends the URL of the page with its sort as next.

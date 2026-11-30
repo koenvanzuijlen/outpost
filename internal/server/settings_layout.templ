@@ -11,7 +11,7 @@ var settingsNavItems = []tabNavItem{
 // children. The link whose Href is current is marked as the current page.
 templ settingsLayout(current string) {
 	@layout("") {
-		<div class="account-page settings">
+		<div class="centered-column centered-column--wide">
 			@tabNav("Settings", settingsNavItems, current)
 			{ children... }
 		</div>
@@ -21,7 +21,7 @@ templ settingsLayout(current string) {
 // settingsSection is one section of the settings page with title as its heading. The children are the content of the
 // section.
 templ settingsSection(title string) {
-	<section class="settings__section">
+	<section class="card card--large settings__section">
 		<h2>{ title }</h2>
 		{ children... }
 	</section>

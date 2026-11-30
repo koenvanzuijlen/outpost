@@ -30,7 +30,7 @@ func menuBar(query string) templ.Component {
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
 		user, signedIn := userFromContext(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<nav class=\"menu-bar\"><ul><li><a href=\"/\" class=\"menu-bar__brand\"><span class=\"menu-bar__logo\" aria-hidden=\"true\"></span> <span>Outpost</span></a></li>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<nav class=\"menu-bar\"><ul class=\"menu-bar__list\"><li><a href=\"/\" class=\"menu-bar__brand\"><span class=\"menu-bar__logo\" aria-hidden=\"true\"></span> <span class=\"menu-bar__name\">Outpost</span></a></li>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

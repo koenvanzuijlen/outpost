@@ -32,9 +32,9 @@ templ searchView(page searchPage) {
 							cover := game.CoverURL()
 						}}
 						<li class="search-result" id={ searchResultID(game.ID) }>
-							<div class="search-result__cover">
+							<div class="cover cover--small">
 								if cover != "" {
-									<img src={ cover } alt="" width="264" height="374"/>
+									<img class="cover__image" src={ cover } alt="" width="264" height="374"/>
 								} else {
 									@icon("image-off")
 								}
@@ -49,34 +49,34 @@ templ searchView(page searchPage) {
 								if game.Summary != "" {
 									<p class="search-result__summary">{ game.Summary }</p>
 								}
-								<div class="add-forms search-result__actions">
-									<form class="add-form" method="post" action={ url + "/library" }>
-										<label class="add-form__field">
+								<div class="inline-forms search-result__actions">
+									<form class="inline-form" method="post" action={ url + "/library" }>
+										<label class="field">
 											Owned on
-											<select class="add-form__input" name="platform_id">
+											<select class="input" name="platform_id">
 												for _, platform := range game.Platforms {
 													<option value={ strconv.Itoa(platform.ID) }>{ platform.Name }</option>
 												}
 												<option value="">Not owned</option>
 											</select>
 										</label>
-										<button class="add-form__submit" type="submit">Add to library</button>
+										<button class="button" type="submit">Add to library</button>
 									</form>
-									<form class="add-form" method="post" action={ url + "/wishlist" }>
-										<button class="add-form__submit" type="submit">Add to wishlist</button>
+									<form class="inline-form" method="post" action={ url + "/wishlist" }>
+										<button class="button" type="submit">Add to wishlist</button>
 									</form>
 									if len(page.GameLists) > 0 {
-										<form class="add-form" method="post" action={ url + "/lists" }>
+										<form class="inline-form" method="post" action={ url + "/lists" }>
 											<input type="hidden" name="next" value={ page.ReturnURL + "#" + searchResultID(game.ID) }/>
-											<label class="add-form__field">
+											<label class="field">
 												List
-												<select class="add-form__input" name="list_id">
+												<select class="input" name="list_id">
 													for _, list := range page.GameLists {
 														<option value={ strconv.FormatInt(list.ID, 10) }>{ list.Name }</option>
 													}
 												</select>
 											</label>
-											<button class="add-form__submit" type="submit">Add to list</button>
+											<button class="button" type="submit">Add to list</button>
 										</form>
 									}
 								</div>

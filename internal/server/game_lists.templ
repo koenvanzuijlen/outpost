@@ -17,41 +17,42 @@ templ gameListsView(page gameListsPage) {
 		} else {
 			<p>You have no lists yet.</p>
 		}
-		<section class="game-list-create">
+		<section class="form-section">
 			<h2>New list</h2>
 			@gameListCreateForm(page)
 		</section>
 	}
 }
 
-// gameListCard is the card of one list on the overview: the covers of up to 4 games in 2 rows, the name and the
-// game count. The whole card links to the list page. An empty list, or a list without covers, shows a list icon.
+// gameListCard is the card of one list on the overview, with the layout of a game card: the covers of up to 4
+// games in 2 rows, the name and the game count. The whole card links to the list page. An empty list, or a list
+// without covers, shows a list icon.
 templ gameListCard(summary database.GameListSummary) {
-	<a class="game-list-card" href={ gameListURL(summary.List.ID) }>
-		<span class="game-list-card__covers">
+	<a class="game-card" href={ gameListURL(summary.List.ID) }>
+		<span class="cover cover--grid">
 			if len(summary.Covers) == 0 {
 				@icon("list")
 			}
 			for _, cover := range summary.Covers {
-				<img src={ cover } alt="" width="264" height="374" loading="lazy"/>
+				<img class="cover__image" src={ cover } alt="" width="264" height="374" loading="lazy"/>
 			}
 		</span>
-		<span class="game-list-card__name">{ summary.List.Name }</span>
-		<span class="game-list-card__count">{ gameCountLabel(summary.GameCount) }</span>
+		<span class="game-card__title">{ summary.List.Name }</span>
+		<span class="game-card__meta">{ gameCountLabel(summary.GameCount) }</span>
 	</a>
 }
 
 // gameListCreateForm is the form that creates a list with a name and a description. It is prefilled with the values
 // of a failed attempt and shows its message.
 templ gameListCreateForm(page gameListsPage) {
-	<form class="account-form" method="post" action="/lists">
+	<form class="stacked-form" method="post" action="/lists">
 		if page.Error != "" {
-			@accountFormError(page.Error)
+			@formError(page.Error)
 		}
-		<label class="account-form__field">
+		<label class="field">
 			Name
 			<input
-				class="account-form__input"
+				class="input"
 				type="text"
 				name="name"
 				required
@@ -60,16 +61,16 @@ templ gameListCreateForm(page gameListsPage) {
 				value={ page.Name }
 			/>
 		</label>
-		<label class="account-form__field">
+		<label class="field">
 			Description
 			<textarea
-				class="account-form__input"
+				class="input"
 				name="description"
 				maxlength="1000"
 				rows="3"
 			>{ page.Description }</textarea>
-			<span class="account-form__hint">Optional.</span>
+			<span class="field__hint">Optional.</span>
 		</label>
-		<button class="account-form__submit" type="submit">Create list</button>
+		<button class="button" type="submit">Create list</button>
 	</form>
 }

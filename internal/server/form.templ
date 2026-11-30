@@ -1,0 +1,9 @@
+package server
+
+// formError shows message as an error notice above the form or the list that a failed action belongs to. Screen
+// readers read it when the page loads.
+templ formError(message string) {
+	<p class="notice notice--error" role="alert">
+		{ message }
+	</p>
+}

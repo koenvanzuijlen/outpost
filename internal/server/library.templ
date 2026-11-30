@@ -10,12 +10,12 @@ templ libraryView(page libraryPage) {
 		<h1>Library</h1>
 		<a href="/">Back to home</a>
 		<div class="list-controls">
-			<ul class="status-filter">
+			<ul class="badge-group">
 				for _, toggle := range page.StatusToggles {
 					<li>
 						<a
 							href={ toggle.Href }
-							class={ "status-filter__toggle",templ.KV("status-filter__toggle--inactive", !toggle.Active && len(page.Statuses) > 0) }
+							class={ "badge-toggle", templ.KV("badge-toggle--inactive", !toggle.Active && len(page.Statuses) > 0) }
 							if toggle.Active {
 								aria-current="true"
 							}
@@ -32,9 +32,9 @@ templ libraryView(page libraryPage) {
 				for _, status := range page.Statuses {
 					<input type="hidden" name="status" value={ string(status) }/>
 				}
-				<label class="sort-form__field">
+				<label class="field field--inline">
 					Sort by
-					<select class="sort-form__select" name="sort" data-auto-submit>
+					<select class="input input--small" name="sort" data-auto-submit>
 						for _, sortOption := range page.SortOptions {
 							<option value={ string(sortOption.Value) } selected?={ sortOption.Value == page.Sort }>{ sortOption.Label }</option>
 						}
@@ -42,16 +42,16 @@ templ libraryView(page libraryPage) {
 				</label>
 				@sortOrderToggle(page.Order, page.OrderToggleURL)
 				<noscript>
-					<button class="sort-form__apply" type="submit">Apply</button>
+					<button class="button" type="submit">Apply</button>
 				</noscript>
 			</form>
 			if !page.Selecting {
-				<a class="list-controls__select" href={ page.SelectToggleURL }>Select</a>
+				<a class="button" href={ page.SelectToggleURL }>Select</a>
 			}
 		</div>
 		if len(page.Games) > 0 {
 			if page.Selecting {
-				<form class="library-edit" method="post" action={ page.EditURL } data-selection>
+				<form class="select-form" method="post" action={ page.EditURL } data-selection>
 					<ul class="game-grid">
 						for _, entry := range page.Games {
 							<li>
@@ -59,17 +59,17 @@ templ libraryView(page libraryPage) {
 							</li>
 						}
 					</ul>
-					<div class="library-edit__bar">
-						<div class="library-edit__selection" data-selection-tools hidden>
-							<p class="library-edit__count" role="status" data-selection-count></p>
-							<button class="library-edit__select" type="button" data-select="all">Select all</button>
-							<button class="library-edit__select" type="button" data-select="none">Select none</button>
+					<div class="card select-form__bar">
+						<div class="select-form__selection" data-selection-tools hidden>
+							<p class="select-form__count" role="status" data-selection-count></p>
+							<button class="button" type="button" data-select="all">Select all</button>
+							<button class="button" type="button" data-select="none">Select none</button>
 						</div>
 						@gameStatusPicker(page.EditStatuses, "")
 						if len(page.GameLists) > 0 {
-							<label class="library-edit__list">
+							<label class="field field--large">
 								Add to list
-								<select class="library-edit__list-select" name="list_id">
+								<select class="input" name="list_id">
 									<option value="">No list</option>
 									for _, list := range page.GameLists {
 										<option value={ strconv.FormatInt(list.ID, 10) }>{ list.Name }</option>
@@ -77,9 +77,9 @@ templ libraryView(page libraryPage) {
 								</select>
 							</label>
 						}
-						<div class="library-edit__actions">
-							<button class="library-edit__apply" type="submit">Apply</button>
-							<a class="library-edit__cancel" href={ page.SelectToggleURL }>Cancel</a>
+						<div class="select-form__actions">
+							<button class="button" type="submit">Apply</button>
+							<a class="select-form__cancel" href={ page.SelectToggleURL }>Cancel</a>
 						</div>
 					</div>
 				</form>

@@ -25,9 +25,9 @@ templ gameListView(page gameListPage) {
 				if page.Selecting {
 					<input type="hidden" name="select" value="true"/>
 				}
-				<label class="sort-form__field">
+				<label class="field field--inline">
 					Sort by
-					<select class="sort-form__select" name="sort" data-auto-submit>
+					<select class="input input--small" name="sort" data-auto-submit>
 						for _, sortOption := range page.SortOptions {
 							<option value={ string(sortOption.Value) } selected?={ sortOption.Value == page.Sort }>{ sortOption.Label }</option>
 						}
@@ -35,17 +35,17 @@ templ gameListView(page gameListPage) {
 				</label>
 				@sortOrderToggle(page.Order, page.OrderToggleURL)
 				<noscript>
-					<button class="sort-form__apply" type="submit">Apply</button>
+					<button class="button" type="submit">Apply</button>
 				</noscript>
 			</form>
 			if !page.Selecting && len(page.Games) > 0 {
-				<a class="list-controls__select" href={ page.SelectToggleURL }>Select</a>
+				<a class="button" href={ page.SelectToggleURL }>Select</a>
 			}
 		</div>
 		if len(page.Games) == 0 {
 			<p>This list is empty. Add a game on its game page.</p>
 		} else if page.Selecting {
-			<form class="game-list-edit" method="post" action={ page.RemoveURL } data-selection>
+			<form class="select-form" method="post" action={ page.RemoveURL } data-selection>
 				<ul class="game-grid">
 					for _, entry := range page.Games {
 						<li>
@@ -53,18 +53,18 @@ templ gameListView(page gameListPage) {
 						</li>
 					}
 				</ul>
-				<div class="game-list-edit__bar">
-					<div class="game-list-edit__selection" data-selection-tools hidden>
-						<p class="game-list-edit__count" role="status" data-selection-count></p>
-						<button class="game-list-edit__select" type="button" data-select="all">Select all</button>
-						<button class="game-list-edit__select" type="button" data-select="none">Select none</button>
+				<div class="card select-form__bar">
+					<div class="select-form__selection" data-selection-tools hidden>
+						<p class="select-form__count" role="status" data-selection-count></p>
+						<button class="button" type="button" data-select="all">Select all</button>
+						<button class="button" type="button" data-select="none">Select none</button>
 					</div>
-					<div class="game-list-edit__actions">
-						<details class="game-list-edit__remove">
-							<summary>Remove from list</summary>
-							<button type="submit">Really remove</button>
+					<div class="select-form__actions">
+						<details class="confirm confirm--inline">
+							<summary class="action-link confirm__toggle">Remove from list</summary>
+							<button class="button button--danger" type="submit">Really remove</button>
 						</details>
-						<a class="game-list-edit__cancel" href={ page.SelectToggleURL }>Cancel</a>
+						<a class="select-form__cancel" href={ page.SelectToggleURL }>Cancel</a>
 					</div>
 				</div>
 			</form>
@@ -84,17 +84,17 @@ templ gameListView(page gameListPage) {
 // and "Delete list" opens the confirm that deletes the list. One action is open at a time. The edit form is open when
 // it shows an error.
 templ gameListActions(page gameListPage) {
-	<div class="game-list__actions">
-		<details class="game-list__edit" name="game-list-actions" open?={ page.EditError != "" }>
-			<summary>Edit list</summary>
-			<form class="account-form" method="post" action={ gameListURL(page.List.ID) }>
+	<div class="action-row">
+		<details class="action-row__panel" name="game-list-actions" open?={ page.EditError != "" }>
+			<summary class="action-link">Edit list</summary>
+			<form class="stacked-form" method="post" action={ gameListURL(page.List.ID) }>
 				if page.EditError != "" {
-					@accountFormError(page.EditError)
+					@formError(page.EditError)
 				}
-				<label class="account-form__field">
+				<label class="field">
 					Name
 					<input
-						class="account-form__input"
+						class="input"
 						type="text"
 						name="name"
 						required
@@ -103,24 +103,24 @@ templ gameListActions(page gameListPage) {
 						value={ page.Name }
 					/>
 				</label>
-				<label class="account-form__field">
+				<label class="field">
 					Description
 					<textarea
-						class="account-form__input"
+						class="input"
 						name="description"
 						maxlength="1000"
 						rows="3"
 					>{ page.Description }</textarea>
-					<span class="account-form__hint">Optional.</span>
+					<span class="field__hint">Optional.</span>
 				</label>
-				<button class="account-form__submit" type="submit">Save list</button>
+				<button class="button" type="submit">Save list</button>
 			</form>
 		</details>
-		<details class="game-list__delete" name="game-list-actions">
-			<summary>Delete list</summary>
-			<form method="post" action={ gameListURL(page.List.ID) + "/delete" }>
+		<details class="action-row__panel action-row__panel--end" name="game-list-actions">
+			<summary class="action-link">Delete list</summary>
+			<form class="action-row__confirm" method="post" action={ gameListURL(page.List.ID) + "/delete" }>
 				<p>Deletes the list. The games stay in your library and on your wishlist.</p>
-				<button type="submit">Really delete</button>
+				<button class="button button--danger" type="submit">Really delete</button>
 			</form>
 		</details>
 	</div>
@@ -138,7 +138,7 @@ templ gameListEntry(page gameListPage, entry dbgen.ListGameListEntriesRow) {
 			</summary>
 			<form method="post" action={ gameURL(entry.Game.IgdbID) + "/lists/" + strconv.FormatInt(page.List.ID, 10) + "/remove" }>
 				<input type="hidden" name="next" value={ page.ReturnURL }/>
-				<button type="submit">Really remove</button>
+				<button class="button button--danger" type="submit">Really remove</button>
 			</form>
 		</details>
 	</div>

@@ -4,19 +4,19 @@ package server
 // page.Error shows above the fields after a failed attempt.
 templ setupView(page setupPage) {
 	@layout("") {
-		<section class="account-page">
+		<section class="centered-column">
 			<h1>Set up Outpost</h1>
-			<p class="account-page__intro">
+			<p class="text-muted">
 				Create the admin account. Your library and wishlist stay with this account.
 			</p>
-			<form class="account-form" method="post">
+			<form class="stacked-form" method="post">
 				if page.Error != "" {
-					@accountFormError(page.Error)
+					@formError(page.Error)
 				}
-				<label class="account-form__field">
+				<label class="field">
 					Username
 					<input
-						class="account-form__input"
+						class="input"
 						type="text"
 						name="username"
 						autocomplete="username"
@@ -24,12 +24,12 @@ templ setupView(page setupPage) {
 						autofocus
 						required
 					/>
-					<span class="account-form__hint">{ usernameRule }</span>
+					<span class="field__hint">{ usernameRule }</span>
 				</label>
-				<label class="account-form__field">
+				<label class="field">
 					Password
 					<input
-						class="account-form__input"
+						class="input"
 						type="password"
 						name="password"
 						autocomplete="new-password"
@@ -37,10 +37,10 @@ templ setupView(page setupPage) {
 						required
 					/>
 				</label>
-				<label class="account-form__field">
+				<label class="field">
 					Repeat password
 					<input
-						class="account-form__input"
+						class="input"
 						type="password"
 						name="password_confirm"
 						autocomplete="new-password"
@@ -48,7 +48,7 @@ templ setupView(page setupPage) {
 						required
 					/>
 				</label>
-				<button class="account-form__submit" type="submit">
+				<button class="button" type="submit">
 					Create account
 				</button>
 			</form>
@@ -60,17 +60,17 @@ templ setupView(page setupPage) {
 // sign-in. page.Error shows above the fields after a failed attempt.
 templ signInView(page signInPage) {
 	@layout("") {
-		<section class="account-page">
+		<section class="centered-column">
 			<h1>Sign in</h1>
-			<form class="account-form" method="post">
+			<form class="stacked-form" method="post">
 				<input type="hidden" name="next" value={ page.Next }/>
 				if page.Error != "" {
-					@accountFormError(page.Error)
+					@formError(page.Error)
 				}
-				<label class="account-form__field">
+				<label class="field">
 					Username
 					<input
-						class="account-form__input"
+						class="input"
 						type="text"
 						name="username"
 						autocomplete="username"
@@ -79,27 +79,20 @@ templ signInView(page signInPage) {
 						required
 					/>
 				</label>
-				<label class="account-form__field">
+				<label class="field">
 					Password
 					<input
-						class="account-form__input"
+						class="input"
 						type="password"
 						name="password"
 						autocomplete="current-password"
 						required
 					/>
 				</label>
-				<button class="account-form__submit" type="submit">
+				<button class="button" type="submit">
 					Sign in
 				</button>
 			</form>
 		</section>
 	}
-}
-
-// accountFormError shows message above the fields of an account form. Screen readers read it when the page loads.
-templ accountFormError(message string) {
-	<p class="account-form__error" role="alert">
-		{ message }
-	</p>
 }
