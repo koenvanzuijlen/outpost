@@ -44,9 +44,9 @@ templ gameListCard(summary database.GameListSummary) {
 // gameListCreateForm is the form that creates a list with a name and a description. It is prefilled with the values
 // of a failed attempt and shows its message.
 templ gameListCreateForm(page gameListsPage) {
-	<form class="account-form" method="post" action="/lists">
+	<form class="stacked-form" method="post" action="/lists">
 		if page.Error != "" {
-			@accountFormError(page.Error)
+			@formError(page.Error)
 		}
 		<label class="field">
 			Name

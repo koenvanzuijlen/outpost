@@ -49,8 +49,8 @@ templ searchView(page searchPage) {
 								if game.Summary != "" {
 									<p class="search-result__summary">{ game.Summary }</p>
 								}
-								<div class="add-forms search-result__actions">
-									<form class="add-form" method="post" action={ url + "/library" }>
+								<div class="inline-forms search-result__actions">
+									<form class="inline-form" method="post" action={ url + "/library" }>
 										<label class="field">
 											Owned on
 											<select class="input" name="platform_id">
@@ -62,11 +62,11 @@ templ searchView(page searchPage) {
 										</label>
 										<button class="button" type="submit">Add to library</button>
 									</form>
-									<form class="add-form" method="post" action={ url + "/wishlist" }>
+									<form class="inline-form" method="post" action={ url + "/wishlist" }>
 										<button class="button" type="submit">Add to wishlist</button>
 									</form>
 									if len(page.GameLists) > 0 {
-										<form class="add-form" method="post" action={ url + "/lists" }>
+										<form class="inline-form" method="post" action={ url + "/lists" }>
 											<input type="hidden" name="next" value={ page.ReturnURL + "#" + searchResultID(game.ID) }/>
 											<label class="field">
 												List

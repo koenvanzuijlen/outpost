@@ -8,19 +8,19 @@ templ settingsPreferencesView(page settingsPreferencesPage) {
 	@settingsLayout("/settings/preferences") {
 		<h1>Preferences</h1>
 		if page.Saved != "" {
-			<p class="settings__saved" role="status">{ page.Saved }</p>
+			<p class="notice" role="status">{ page.Saved }</p>
 		}
 		@settingsSection("Theme") {
-			<form class="account-form" method="post" action="/settings/preferences/theme">
+			<form class="stacked-form" method="post" action="/settings/preferences/theme">
 				if page.ThemeError != "" {
-					@accountFormError(page.ThemeError)
+					@formError(page.ThemeError)
 				}
-				<fieldset class="account-form__choices">
+				<fieldset class="choice-group">
 					<legend class="legend">Theme</legend>
 					for _, theme := range database.Themes {
-						<label class="account-form__choice">
+						<label class="choice-group__option">
 							<input
-								class="account-form__radio"
+								class="choice-group__radio"
 								type="radio"
 								name="theme"
 								value={ string(theme) }
@@ -34,9 +34,9 @@ templ settingsPreferencesView(page settingsPreferencesPage) {
 			</form>
 		}
 		@settingsSection("Time zone") {
-			<form class="account-form" method="post" action="/settings/preferences/time-zone">
+			<form class="stacked-form" method="post" action="/settings/preferences/time-zone">
 				if page.TimeZoneError != "" {
-					@accountFormError(page.TimeZoneError)
+					@formError(page.TimeZoneError)
 				}
 				<label class="field">
 					Time zone

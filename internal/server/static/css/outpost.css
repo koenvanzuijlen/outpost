@@ -431,6 +431,67 @@
     color: var(--color-danger-text);
   }
 
+  /* A notice is a message at the top of a page or a form. The accent border marks a saved change. */
+  .notice {
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--color-accent);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+  }
+
+  .notice--error {
+    border-color: var(--color-danger);
+    background: var(--color-danger-bg);
+    color: var(--color-danger);
+  }
+
+  /* A stacked form shows its fields one below the other. The submit button keeps its own width. */
+  .stacked-form {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .stacked-form > .button {
+    justify-self: start;
+  }
+
+  /* An inline form shows its fields in a row that wraps on a narrow screen. Each field shows its label text above its
+     control, and the controls line up at the bottom with the submit button. */
+  .inline-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem;
+  }
+
+  /* Inline forms that share a row, such as "Add to library" and "Add to wishlist". The column gap is wider than the gap
+     inside a form, so each form reads as a separate action. */
+  .inline-forms {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem 1.5rem;
+  }
+
+  /* A choice group is a fieldset with one radio button per line, each inside its label, such as the theme. */
+  .choice-group {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .choice-group__option {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+  }
+
+  .choice-group__radio {
+    margin: 0;
+    accent-color: var(--color-accent);
+    cursor: pointer;
+  }
+
   /* The border is on the form, so the input and the button look like one control. */
   .search-form {
     display: flex;
@@ -1421,7 +1482,7 @@
     display: none;
   }
 
-  .game-playthrough__edit > .game-playthrough-form {
+  .game-playthrough__form {
     margin-block-start: 0.5rem;
   }
 
@@ -1462,25 +1523,6 @@
     cursor: pointer;
   }
 
-  /* The fields wrap on a narrow screen. Each field shows its label text above its control, and the controls line up at
-     the bottom with the submit button. The forms that add a game or a copy have the same layout. */
-  .game-playthrough-form,
-  .add-form {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: 0.75rem;
-  }
-
-  /* Forms that share a row, such as "Add to library" and "Add to wishlist". The column gap is wider than the gap inside
-     a form, so each form reads as a separate action. */
-  .add-forms {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: 0.75rem 1.5rem;
-  }
-
   /* A narrow column in the center of the page for the setup and sign-in forms. */
   .account-page {
     display: grid;
@@ -1492,44 +1534,6 @@
 
   .account-page__intro {
     color: var(--color-text-muted);
-  }
-
-  /* The fields stack, and each field shows its label text above its control. */
-  .account-form {
-    display: grid;
-    gap: 1rem;
-  }
-
-  .account-form > .button {
-    justify-self: start;
-  }
-
-  .account-form__error {
-    padding: 0.5rem 0.75rem;
-    border: 1px solid var(--color-danger);
-    border-radius: 0.5rem;
-    background: var(--color-danger-bg);
-    color: var(--color-danger);
-  }
-
-  /* The legend looks like the label text of a field. A rendered legend is not a grid item, so the gap of the fieldset
-     does not apply to it: its margin sets the distance to the choices. */
-  .account-form__choices {
-    display: grid;
-    gap: 0.5rem;
-  }
-
-  .account-form__choice {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    cursor: pointer;
-  }
-
-  .account-form__radio {
-    margin: 0;
-    accent-color: var(--color-accent);
-    cursor: pointer;
   }
 
   /* The settings page has wider sections than the sign-in page. This rule comes after .account-page, so its width
@@ -1544,13 +1548,6 @@
     padding: 1.5rem;
     border: 1px solid var(--color-border);
     border-radius: 0.75rem;
-    background: var(--color-surface);
-  }
-
-  .settings__saved {
-    padding: 0.5rem 0.75rem;
-    border: 1px solid var(--color-accent);
-    border-radius: 0.5rem;
     background: var(--color-surface);
   }
 

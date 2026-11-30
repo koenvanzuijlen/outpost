@@ -6,12 +6,12 @@ templ settingsAccountView(page settingsAccountPage) {
 	@settingsLayout("/settings/account") {
 		<h1>Account</h1>
 		if page.Saved != "" {
-			<p class="settings__saved" role="status">{ page.Saved }</p>
+			<p class="notice" role="status">{ page.Saved }</p>
 		}
 		@settingsSection("Username") {
-			<form class="account-form" method="post" action="/settings/account/username">
+			<form class="stacked-form" method="post" action="/settings/account/username">
 				if page.UsernameError != "" {
-					@accountFormError(page.UsernameError)
+					@formError(page.UsernameError)
 				}
 				<label class="field">
 					Username
@@ -22,9 +22,9 @@ templ settingsAccountView(page settingsAccountPage) {
 			</form>
 		}
 		@settingsSection("Password") {
-			<form class="account-form" method="post" action="/settings/account/password">
+			<form class="stacked-form" method="post" action="/settings/account/password">
 				if page.PasswordError != "" {
-					@accountFormError(page.PasswordError)
+					@formError(page.PasswordError)
 				}
 				<label class="field">
 					Current password

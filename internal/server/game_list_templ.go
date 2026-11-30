@@ -314,7 +314,7 @@ func gameListActions(page gameListPage) templ.Component {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 33, "><summary>Edit list</summary><form class=\"account-form\" method=\"post\" action=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 33, "><summary>Edit list</summary><form class=\"stacked-form\" method=\"post\" action=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -332,7 +332,7 @@ func gameListActions(page gameListPage) templ.Component {
 			return templ_7745c5c3_Err
 		}
 		if page.EditError != "" {
-			templ_7745c5c3_Err = accountFormError(page.EditError).Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = formError(page.EditError).Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

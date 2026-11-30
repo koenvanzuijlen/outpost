@@ -68,8 +68,8 @@ templ gameInfo(page gamePage) {
 templ gameLibraryState(page gamePage) {
 	{{ url := gameURL(page.Details.Game.IgdbID) }}
 	if page.CanAddToLibrary {
-		<div class="add-forms">
-			<form class="add-form" method="post" action={ url + "/library" }>
+		<div class="inline-forms">
+			<form class="inline-form" method="post" action={ url + "/library" }>
 				<label class="field">
 					Owned on
 					<select class="input" name="platform_id">
@@ -82,13 +82,13 @@ templ gameLibraryState(page gamePage) {
 				<button class="button" type="submit">Add to library</button>
 			</form>
 			if page.CanAddToWishlist {
-				<form class="add-form" method="post" action={ url + "/wishlist" }>
+				<form class="inline-form" method="post" action={ url + "/wishlist" }>
 					<button class="button" type="submit">Add to wishlist</button>
 				</form>
 			}
 		</div>
 	} else if page.CanAddDLC {
-		<form class="add-form" method="post" action={ url + "/library" }>
+		<form class="inline-form" method="post" action={ url + "/library" }>
 			<button class="button" type="submit">Add to library</button>
 		</form>
 	}
@@ -180,7 +180,7 @@ templ gameCopies(page gamePage) {
 			}
 			if page.Details.Parent == nil && !wishlisted && len(page.CopyPlatformOptions) > 0 {
 				<h3>Add a copy</h3>
-				<form class="add-form" method="post" action={ url + "/copies" }>
+				<form class="inline-form" method="post" action={ url + "/copies" }>
 					<label class="field">
 						Owned on
 						<select class="input" name="platform_id">
@@ -268,7 +268,7 @@ templ gamePlaythroughs(page gamePage) {
 			<p>No playthroughs yet.</p>
 		}
 		<h3>Start a playthrough</h3>
-		<form class="game-playthrough-form" method="post" action={ gameURL(page.Details.Game.IgdbID) + "/playthroughs" }>
+		<form class="inline-form" method="post" action={ gameURL(page.Details.Game.IgdbID) + "/playthroughs" }>
 			<label class="field">
 				Name
 				<input class="input" type="text" name="name"/>
@@ -334,7 +334,7 @@ templ gamePlaythrough(page gamePage, entry dbgen.ListPlaythroughsForUserGameIDRo
 			@icon("x")
 			<span class="visually-hidden">Edit playthrough</span>
 		</summary>
-		<form class="game-playthrough-form" method="post" action={ url }>
+		<form class="inline-form game-playthrough__form" method="post" action={ url }>
 			<label class="field">
 				Name
 				<input class="input" type="text" name="name" value={ derefOrZero(entry.Playthrough.Name) }/>
@@ -434,7 +434,7 @@ templ gameListsSection(page gamePage) {
 			</ul>
 		}
 		if len(page.GameListOptions) > 0 {
-			<form class="add-form" method="post" action={ gameURL(page.Details.Game.IgdbID) + "/lists" }>
+			<form class="inline-form" method="post" action={ gameURL(page.Details.Game.IgdbID) + "/lists" }>
 				<label class="field">
 					List
 					<select class="input" name="list_id">

@@ -9,9 +9,9 @@ templ setupView(page setupPage) {
 			<p class="account-page__intro">
 				Create the admin account. Your library and wishlist stay with this account.
 			</p>
-			<form class="account-form" method="post">
+			<form class="stacked-form" method="post">
 				if page.Error != "" {
-					@accountFormError(page.Error)
+					@formError(page.Error)
 				}
 				<label class="field">
 					Username
@@ -62,10 +62,10 @@ templ signInView(page signInPage) {
 	@layout("") {
 		<section class="account-page">
 			<h1>Sign in</h1>
-			<form class="account-form" method="post">
+			<form class="stacked-form" method="post">
 				<input type="hidden" name="next" value={ page.Next }/>
 				if page.Error != "" {
-					@accountFormError(page.Error)
+					@formError(page.Error)
 				}
 				<label class="field">
 					Username
@@ -95,11 +95,4 @@ templ signInView(page signInPage) {
 			</form>
 		</section>
 	}
-}
-
-// accountFormError shows message above the fields of an account form. Screen readers read it when the page loads.
-templ accountFormError(message string) {
-	<p class="account-form__error" role="alert">
-		{ message }
-	</p>
 }

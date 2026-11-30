@@ -19,7 +19,7 @@ templ adminUsersView(page adminUsersPage) {
 	@adminLayout("/admin/users") {
 		<h1>Users</h1>
 		if page.Error != "" {
-			@accountFormError(page.Error)
+			@formError(page.Error)
 		}
 		<ul class="admin-users">
 			for _, user := range page.Users {
@@ -53,7 +53,7 @@ templ adminUser(user database.User, self bool) {
 		<div class="admin-user__actions">
 			<details class="admin-user__action" name={ group }>
 				<summary>Rename</summary>
-				<form class="account-form" method="post" action={ base + "/username" }>
+				<form class="stacked-form" method="post" action={ base + "/username" }>
 					<label class="field">
 						Username
 						<input class="input" type="text" name="username" autocomplete="off" required value={ user.Username }/>
@@ -73,7 +73,7 @@ templ adminUser(user database.User, self bool) {
 				</form>
 				<details class="admin-user__action" name={ group }>
 					<summary>Reset password</summary>
-					<form class="account-form" method="post" action={ base + "/password" }>
+					<form class="stacked-form" method="post" action={ base + "/password" }>
 						<label class="field">
 							New password
 							<input class="input" type="password" name="password" autocomplete="new-password" required minlength="12"/>
@@ -96,7 +96,7 @@ templ adminUser(user database.User, self bool) {
 // adminUserCreateForm is the form that creates a user with a username, a password and a role. It is prefilled with
 // the values of a failed attempt, except the password.
 templ adminUserCreateForm(page adminUsersPage) {
-	<form class="account-form" method="post" action="/admin/users">
+	<form class="stacked-form" method="post" action="/admin/users">
 		<label class="field">
 			Username
 			<input class="input" type="text" name="username" autocomplete="off" required value={ page.NewUsername }/>

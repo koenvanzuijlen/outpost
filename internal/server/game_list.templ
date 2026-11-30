@@ -87,9 +87,9 @@ templ gameListActions(page gameListPage) {
 	<div class="game-list__actions">
 		<details class="game-list__edit" name="game-list-actions" open?={ page.EditError != "" }>
 			<summary>Edit list</summary>
-			<form class="account-form" method="post" action={ gameListURL(page.List.ID) }>
+			<form class="stacked-form" method="post" action={ gameListURL(page.List.ID) }>
 				if page.EditError != "" {
-					@accountFormError(page.EditError)
+					@formError(page.EditError)
 				}
 				<label class="field">
 					Name
