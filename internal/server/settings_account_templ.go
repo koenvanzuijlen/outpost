@@ -115,7 +115,7 @@ func settingsAccountView(page settingsAccountPage) templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "</span></label> <button class=\"account-form__submit\" type=\"submit\">Save username</button></form>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "</span></label> <button class=\"button\" type=\"submit\">Save username</button></form>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -147,7 +147,7 @@ func settingsAccountView(page settingsAccountPage) templ.Component {
 						return templ_7745c5c3_Err
 					}
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "<label class=\"field\">Current password <input class=\"input\" type=\"password\" name=\"current_password\" autocomplete=\"current-password\" required></label> <label class=\"field\">New password <input class=\"input\" type=\"password\" name=\"new_password\" autocomplete=\"new-password\" required minlength=\"12\"></label> <label class=\"field\">Repeat new password <input class=\"input\" type=\"password\" name=\"new_password_confirm\" autocomplete=\"new-password\" required minlength=\"12\"></label> <button class=\"account-form__submit\" type=\"submit\">Change password</button></form>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "<label class=\"field\">Current password <input class=\"input\" type=\"password\" name=\"current_password\" autocomplete=\"current-password\" required></label> <label class=\"field\">New password <input class=\"input\" type=\"password\" name=\"new_password\" autocomplete=\"new-password\" required minlength=\"12\"></label> <label class=\"field\">Repeat new password <input class=\"input\" type=\"password\" name=\"new_password_confirm\" autocomplete=\"new-password\" required minlength=\"12\"></label> <button class=\"button\" type=\"submit\">Change password</button></form>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}

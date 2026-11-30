@@ -35,11 +35,11 @@ templ gameListView(page gameListPage) {
 				</label>
 				@sortOrderToggle(page.Order, page.OrderToggleURL)
 				<noscript>
-					<button class="sort-form__apply" type="submit">Apply</button>
+					<button class="button" type="submit">Apply</button>
 				</noscript>
 			</form>
 			if !page.Selecting && len(page.Games) > 0 {
-				<a class="list-controls__select" href={ page.SelectToggleURL }>Select</a>
+				<a class="button" href={ page.SelectToggleURL }>Select</a>
 			}
 		</div>
 		if len(page.Games) == 0 {
@@ -56,13 +56,13 @@ templ gameListView(page gameListPage) {
 				<div class="game-list-edit__bar">
 					<div class="game-list-edit__selection" data-selection-tools hidden>
 						<p class="game-list-edit__count" role="status" data-selection-count></p>
-						<button class="game-list-edit__select" type="button" data-select="all">Select all</button>
-						<button class="game-list-edit__select" type="button" data-select="none">Select none</button>
+						<button class="button" type="button" data-select="all">Select all</button>
+						<button class="button" type="button" data-select="none">Select none</button>
 					</div>
 					<div class="game-list-edit__actions">
 						<details class="game-list-edit__remove">
 							<summary>Remove from list</summary>
-							<button type="submit">Really remove</button>
+							<button class="button button--danger" type="submit">Really remove</button>
 						</details>
 						<a class="game-list-edit__cancel" href={ page.SelectToggleURL }>Cancel</a>
 					</div>
@@ -113,14 +113,14 @@ templ gameListActions(page gameListPage) {
 					>{ page.Description }</textarea>
 					<span class="field__hint">Optional.</span>
 				</label>
-				<button class="account-form__submit" type="submit">Save list</button>
+				<button class="button" type="submit">Save list</button>
 			</form>
 		</details>
 		<details class="game-list__delete" name="game-list-actions">
 			<summary>Delete list</summary>
 			<form method="post" action={ gameListURL(page.List.ID) + "/delete" }>
 				<p>Deletes the list. The games stay in your library and on your wishlist.</p>
-				<button type="submit">Really delete</button>
+				<button class="button button--danger" type="submit">Really delete</button>
 			</form>
 		</details>
 	</div>
@@ -138,7 +138,7 @@ templ gameListEntry(page gameListPage, entry dbgen.ListGameListEntriesRow) {
 			</summary>
 			<form method="post" action={ gameURL(entry.Game.IgdbID) + "/lists/" + strconv.FormatInt(page.List.ID, 10) + "/remove" }>
 				<input type="hidden" name="next" value={ page.ReturnURL }/>
-				<button type="submit">Really remove</button>
+				<button class="button button--danger" type="submit">Really remove</button>
 			</form>
 		</details>
 	</div>

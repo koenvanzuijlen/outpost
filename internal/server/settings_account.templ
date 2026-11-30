@@ -18,7 +18,7 @@ templ settingsAccountView(page settingsAccountPage) {
 					<input class="input" type="text" name="username" autocomplete="username" value={ page.Username } required/>
 					<span class="field__hint">{ usernameRule }</span>
 				</label>
-				<button class="account-form__submit" type="submit">Save username</button>
+				<button class="button" type="submit">Save username</button>
 			</form>
 		}
 		@settingsSection("Password") {
@@ -38,7 +38,7 @@ templ settingsAccountView(page settingsAccountPage) {
 					Repeat new password
 					<input class="input" type="password" name="new_password_confirm" autocomplete="new-password" required minlength="12"/>
 				</label>
-				<button class="account-form__submit" type="submit">Change password</button>
+				<button class="button" type="submit">Change password</button>
 			</form>
 		}
 	}

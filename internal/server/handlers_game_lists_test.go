@@ -627,7 +627,7 @@ func TestHandleGameListSelectMode(t *testing.T) {
 			name: "normal mode",
 			path: "/lists/1",
 			want: []string{
-				`<a class="list-controls__select" href="/lists/1?order=desc&amp;select=true&amp;sort=added">Select</a>`,
+				`<a class="button" href="/lists/1?order=desc&amp;select=true&amp;sort=added">Select</a>`,
 				`href="/games/1942"`,
 			},
 			unwanted: []string{`class="game-list-edit"`, `name="igdb_id"`},
@@ -642,7 +642,7 @@ func TestHandleGameListSelectMode(t *testing.T) {
 				`<a class="game-list-edit__cancel" href="/lists/1?order=asc&amp;sort=title">Cancel</a>`,
 				`data-selection-tools hidden`,
 			},
-			unwanted: []string{`href="/games/1942"`, `class="list-controls__select"`},
+			unwanted: []string{`href="/games/1942"`, `>Select</a>`},
 		},
 	}
 
@@ -676,7 +676,7 @@ func TestHandleGameListSelectModeEmpty(t *testing.T) {
 	if w.Code != http.StatusOK {
 		t.Fatalf("GET /lists/1 status = %d, want %d", w.Code, http.StatusOK)
 	}
-	assertBodyNotContains(t, w, `class="list-controls__select"`)
+	assertBodyNotContains(t, w, `>Select</a>`)
 
 	w = getPage(t, server, "/lists/1?select=true")
 	if w.Code != http.StatusOK {

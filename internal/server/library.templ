@@ -42,11 +42,11 @@ templ libraryView(page libraryPage) {
 				</label>
 				@sortOrderToggle(page.Order, page.OrderToggleURL)
 				<noscript>
-					<button class="sort-form__apply" type="submit">Apply</button>
+					<button class="button" type="submit">Apply</button>
 				</noscript>
 			</form>
 			if !page.Selecting {
-				<a class="list-controls__select" href={ page.SelectToggleURL }>Select</a>
+				<a class="button" href={ page.SelectToggleURL }>Select</a>
 			}
 		</div>
 		if len(page.Games) > 0 {
@@ -62,8 +62,8 @@ templ libraryView(page libraryPage) {
 					<div class="library-edit__bar">
 						<div class="library-edit__selection" data-selection-tools hidden>
 							<p class="library-edit__count" role="status" data-selection-count></p>
-							<button class="library-edit__select" type="button" data-select="all">Select all</button>
-							<button class="library-edit__select" type="button" data-select="none">Select none</button>
+							<button class="button" type="button" data-select="all">Select all</button>
+							<button class="button" type="button" data-select="none">Select none</button>
 						</div>
 						@gameStatusPicker(page.EditStatuses, "")
 						if len(page.GameLists) > 0 {
@@ -78,7 +78,7 @@ templ libraryView(page libraryPage) {
 							</label>
 						}
 						<div class="library-edit__actions">
-							<button class="library-edit__apply" type="submit">Apply</button>
+							<button class="button" type="submit">Apply</button>
 							<a class="library-edit__cancel" href={ page.SelectToggleURL }>Cancel</a>
 						</div>
 					</div>

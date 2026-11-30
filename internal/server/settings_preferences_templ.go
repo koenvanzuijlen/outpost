@@ -137,7 +137,7 @@ func settingsPreferencesView(page settingsPreferencesPage) templ.Component {
 						return templ_7745c5c3_Err
 					}
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "</fieldset><button class=\"account-form__submit\" type=\"submit\">Save theme</button></form>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "</fieldset><button class=\"button\" type=\"submit\">Save theme</button></form>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -223,7 +223,7 @@ func settingsPreferencesView(page settingsPreferencesPage) templ.Component {
 						return templ_7745c5c3_Err
 					}
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "</span></label> <datalist id=\"time-zones\" data-time-zones></datalist> <button class=\"account-form__submit\" type=\"submit\">Save time zone</button></form>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "</span></label> <datalist id=\"time-zones\" data-time-zones></datalist> <button class=\"button\" type=\"submit\">Save time zone</button></form>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}

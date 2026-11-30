@@ -360,7 +360,7 @@ func TestHandleLibrarySelectMode(t *testing.T) {
 			name: "normal mode",
 			path: "/library",
 			want: []string{
-				`<a class="list-controls__select" href="/library?order=asc&amp;select=true&amp;sort=title">Select</a>`,
+				`<a class="button" href="/library?order=asc&amp;select=true&amp;sort=title">Select</a>`,
 				`href="/games/1942"`,
 			},
 			wantNot: []string{`class="library-edit"`, `name="igdb_id"`},
@@ -379,7 +379,7 @@ func TestHandleLibrarySelectMode(t *testing.T) {
 				// Without JavaScript, the selection tools stay hidden.
 				`data-selection-tools hidden`,
 			},
-			wantNot: []string{`href="/games/194662"`, `class="list-controls__select"`},
+			wantNot: []string{`href="/games/194662"`, `>Select</a>`},
 		},
 	}
 

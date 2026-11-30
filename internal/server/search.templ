@@ -60,10 +60,10 @@ templ searchView(page searchPage) {
 												<option value="">Not owned</option>
 											</select>
 										</label>
-										<button class="add-form__submit" type="submit">Add to library</button>
+										<button class="button" type="submit">Add to library</button>
 									</form>
 									<form class="add-form" method="post" action={ url + "/wishlist" }>
-										<button class="add-form__submit" type="submit">Add to wishlist</button>
+										<button class="button" type="submit">Add to wishlist</button>
 									</form>
 									if len(page.GameLists) > 0 {
 										<form class="add-form" method="post" action={ url + "/lists" }>
@@ -76,7 +76,7 @@ templ searchView(page searchPage) {
 													}
 												</select>
 											</label>
-											<button class="add-form__submit" type="submit">Add to list</button>
+											<button class="button" type="submit">Add to list</button>
 										</form>
 									}
 								</div>

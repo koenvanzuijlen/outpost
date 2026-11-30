@@ -393,6 +393,44 @@
     font-weight: 500;
   }
 
+  /* A button with accent text in the box of an input. A link with this class looks the same. */
+  .button {
+    padding: 0.375rem 0.75rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    color: var(--color-accent);
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .button:hover {
+    background: var(--color-bg);
+    color: var(--color-accent-hover);
+  }
+
+  /* An icon button has a larger icon and less padding at the sides. */
+  .button--icon {
+    display: flex;
+    align-items: center;
+    padding: 0 0.625rem;
+    font-size: 1.25rem;
+  }
+
+  /* A danger button destroys data, so it is red. It fills with red on hover. */
+  .button--danger {
+    border-color: var(--color-danger);
+    background: var(--color-danger-bg);
+    color: var(--color-danger);
+  }
+
+  .button--danger:hover {
+    border-color: var(--color-danger-hover);
+    background: var(--color-danger-hover);
+    color: var(--color-danger-text);
+  }
+
   /* The border is on the form, so the input and the button look like one control. */
   .search-form {
     display: flex;
@@ -585,64 +623,9 @@
     margin-inline-start: auto;
   }
 
-  /* The select, the order toggle and the apply button share the border and the radius of the search form. The
-     controls of other forms use the same box. */
-  .sort-order-toggle,
-  .sort-form__apply,
-  .list-controls__select,
-  .library-edit__apply,
-  .library-edit__select,
-  .game-list-edit__select,
-  .game-details__save,
-  .game-playthrough-form__submit,
-  .add-form__submit,
-  .account-form__submit {
-    border: 1px solid var(--color-border-strong);
-    border-radius: 0.5rem;
-    background: var(--color-surface);
-  }
-
   /* The toggle stretches to the height of the select, so both controls line up. */
   .sort-order-toggle {
-    display: flex;
     align-self: stretch;
-    align-items: center;
-    padding: 0 0.625rem;
-    color: var(--color-accent);
-    font-size: 1.25rem;
-  }
-
-  .sort-order-toggle:hover {
-    background: var(--color-bg);
-    color: var(--color-accent-hover);
-  }
-
-  .sort-form__apply,
-  .list-controls__select,
-  .library-edit__apply,
-  .library-edit__select,
-  .game-list-edit__select,
-  .game-details__save,
-  .game-playthrough-form__submit,
-  .add-form__submit,
-  .account-form__submit {
-    padding: 0.375rem 0.75rem;
-    color: var(--color-accent);
-    font-weight: 500;
-    cursor: pointer;
-  }
-
-  .sort-form__apply:hover,
-  .list-controls__select:hover,
-  .library-edit__apply:hover,
-  .library-edit__select:hover,
-  .game-list-edit__select:hover,
-  .game-details__save:hover,
-  .game-playthrough-form__submit:hover,
-  .add-form__submit:hover,
-  .account-form__submit:hover {
-    background: var(--color-bg);
-    color: var(--color-accent-hover);
   }
 
   .page {
@@ -979,11 +962,6 @@
     .game-card__rating {
       opacity: 1;
     }
-  }
-
-  /* The Select link looks like the buttons of the list controls. */
-  .list-controls__select {
-    text-decoration: none;
   }
 
   /* A selectable card is a label: the whole card checks the box. */
@@ -1386,37 +1364,6 @@
     margin-top: 0.5rem;
   }
 
-  /* The confirm button destroys data, so it is red. It fills with red on hover. */
-  .game-copy__remove button,
-  .game-playthrough__delete button,
-  .game-remove button,
-  .admin-user__delete button,
-  .game-list__delete button,
-  .game-list-links__remove button,
-  .game-list-entry__remove button,
-  .game-list-edit__remove button {
-    padding: 0.375rem 0.75rem;
-    border: 1px solid var(--color-danger);
-    border-radius: 0.5rem;
-    background: var(--color-danger-bg);
-    color: var(--color-danger);
-    font-weight: 500;
-    cursor: pointer;
-  }
-
-  .game-copy__remove button:hover,
-  .game-playthrough__delete button:hover,
-  .game-remove button:hover,
-  .admin-user__delete button:hover,
-  .game-list__delete button:hover,
-  .game-list-links__remove button:hover,
-  .game-list-entry__remove button:hover,
-  .game-list-edit__remove button:hover {
-    border-color: var(--color-danger-hover);
-    background: var(--color-danger-hover);
-    color: var(--color-danger-text);
-  }
-
   /* All children are in the first column. The edit toggle is in the second column of the first row, so the pencil is at
      the top right. A child with a fixed column goes to the next free row, so the other children stack in order. */
   .game-playthrough {
@@ -1553,7 +1500,7 @@
     gap: 1rem;
   }
 
-  .account-form__submit {
+  .account-form > .button {
     justify-self: start;
   }
 
