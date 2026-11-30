@@ -1,5 +1,27 @@
 # Changelog
 
+## [1.2.0](https://github.com/koenvanzuijlen/outpost/compare/v1.1.0...v1.2.0) (2026-11-30)
+
+
+### Features
+
+* add a dark theme and a theme setting in the preferences ([#62](https://github.com/koenvanzuijlen/outpost/issues/62)) ([c61e62c](https://github.com/koenvanzuijlen/outpost/commit/c61e62c21dcd593874686b0c0de3f1bf3b36bc29))
+* **library:** add the status uninterested ([#61](https://github.com/koenvanzuijlen/outpost/issues/61)) ([2aa6c4a](https://github.com/koenvanzuijlen/outpost/commit/2aa6c4acaa073e11f2c6ad053bc6e48cf1818203))
+* **library:** change the status of several games at once ([#59](https://github.com/koenvanzuijlen/outpost/issues/59)) ([634e993](https://github.com/koenvanzuijlen/outpost/commit/634e9936c7c6802fd41f39b51d50d60bc99718de))
+* **lists:** add a game to a list from the search results ([#69](https://github.com/koenvanzuijlen/outpost/issues/69)) ([69c0d0d](https://github.com/koenvanzuijlen/outpost/commit/69c0d0dee2e94666bf4503530bab9515356f5936))
+* **lists:** add several library games to a list ([#67](https://github.com/koenvanzuijlen/outpost/issues/67)) ([d54a9be](https://github.com/koenvanzuijlen/outpost/commit/d54a9be7fb2b5b9e53f551ba2c88d57e3ee2421d))
+* **lists:** add the lists to the JSON export ([#70](https://github.com/koenvanzuijlen/outpost/issues/70)) ([3fc3f0b](https://github.com/koenvanzuijlen/outpost/commit/3fc3f0bd12dd808d46756391c5ef85730a15dfc5))
+* **lists:** group games in lists ([#66](https://github.com/koenvanzuijlen/outpost/issues/66)) ([f4a67b2](https://github.com/koenvanzuijlen/outpost/commit/f4a67b288955094569f117d29d013ae5c6b35ea8))
+* **lists:** remove several games from a list ([#68](https://github.com/koenvanzuijlen/outpost/issues/68)) ([3ab404d](https://github.com/koenvanzuijlen/outpost/commit/3ab404d770b264ac6ddf16d269d23aca60e9e256))
+* replace the icon with a tent between pines ([#63](https://github.com/koenvanzuijlen/outpost/issues/63)) ([e40a021](https://github.com/koenvanzuijlen/outpost/commit/e40a0215244f9381a100f26fca156b41e20f15b1))
+* **search:** rank the search results by rating count and show them in pages ([#73](https://github.com/koenvanzuijlen/outpost/issues/73)) ([e4efed3](https://github.com/koenvanzuijlen/outpost/commit/e4efed3ea595c15515e00f8f1577f86e26e580db))
+* **search:** show compact add buttons and the library state on the search results ([#74](https://github.com/koenvanzuijlen/outpost/issues/74)) ([3f958e6](https://github.com/koenvanzuijlen/outpost/commit/3f958e689347870df2cc400d1875831a5fda31cb))
+
+
+### Dependencies
+
+* bump the go-dependencies group across 1 directory with 2 updates ([#71](https://github.com/koenvanzuijlen/outpost/issues/71)) ([a04660a](https://github.com/koenvanzuijlen/outpost/commit/a04660a7e0a2bc1948c0eaad5affe10193984bfd))
+
 ## [1.1.0](https://github.com/koenvanzuijlen/outpost/compare/v1.0.0...v1.1.0) (2026-11-25)
 
 
