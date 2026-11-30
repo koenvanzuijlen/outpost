@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/koenvanzuijlen/outpost/internal/igdb"
@@ -178,6 +179,34 @@ func TestHandleSearchGameLists(t *testing.T) {
 			}
 			for _, unwanted := range tt.unwanted {
 				assertBodyNotContains(t, w, unwanted)
+			}
+		})
+	}
+}
+
+// TestHandleSearchNext checks that every add form of a result sends the search page with the anchor of the result as
+// next: the library form, the wishlist form and, when the user has lists, the list form.
+func TestHandleSearchNext(t *testing.T) {
+	const next = `name="next" value="/search?q=witcher#result-194662"`
+	tests := []struct {
+		name  string
+		lists []string
+		want  int
+	}{
+		{"with a list", []string{"RPGs"}, 3},
+		{"without lists", nil, 2},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			server := newTestServer(t)
+			server.igdbClient = &fakeIGDB{searchResults: loadIGDBGames(t, "games_search.json")}
+			for _, name := range tt.lists {
+				createTestGameList(t, server, name)
+			}
+
+			w := getPage(t, server, "/search?q=witcher")
+			if got := strings.Count(collapseSpace(w.Body.String()), next); got != tt.want {
+				t.Errorf("count of %s = %d, want %d", next, got, tt.want)
 			}
 		})
 	}

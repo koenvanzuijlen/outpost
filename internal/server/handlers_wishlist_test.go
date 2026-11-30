@@ -122,6 +122,32 @@ func TestHandleAddToWishlist(t *testing.T) {
 	assertLocation(t, w, "/games/1942")
 }
 
+// TestHandleAddToWishlistNext checks that adding to the wishlist redirects to form value next when it is a local path,
+// to the home page when it is not, and to the game page without next.
+func TestHandleAddToWishlistNext(t *testing.T) {
+	tests := []struct {
+		name     string
+		body     string
+		location string
+	}{
+		{"no next", "", "/games/1942"},
+		{"search page", "next=%2Fsearch%3Fq%3Dwitcher%23result-1942", "/search?q=witcher#result-1942"},
+		{"other site", "next=https%3A%2F%2Fexample.com", "/"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			server := newTestServer(t)
+			server.igdbClient = &fakeIGDB{game: loadIGDBGames(t, "game_by_id.json")[0]}
+			w := postForm(t, server, "/games/1942/wishlist", tt.body)
+
+			if w.Code != http.StatusSeeOther {
+				t.Errorf("status = %d, want %d", w.Code, http.StatusSeeOther)
+			}
+			assertLocation(t, w, tt.location)
+		})
+	}
+}
+
 func TestHandleWishlistsGames(t *testing.T) {
 	server := newTestServer(t)
 	wishlistTestGame(t, server)

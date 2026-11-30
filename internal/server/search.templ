@@ -15,8 +15,8 @@ templ searchForm(query string) {
 // searchView renders the search page: a heading, then a hint, the results, "no results", or an error, depending on
 // page.State. The results are the result count, an ordered list of one page of results and, for more than one page,
 // the pager. Each result shows the cover, the title with a link to the game page, the year, the summary, and the
-// forms to add the game to the library, the wishlist or one of the lists of the user. The search box in the menu bar
-// shows page.Query.
+// forms to add the game to the library, the wishlist or one of the lists of the user. Each form returns to the result.
+// The search box in the menu bar shows page.Query.
 templ searchView(page searchPage) {
 	@layout(page.Query) {
 		<h1>Search</h1>
@@ -53,6 +53,7 @@ templ searchView(page searchPage) {
 								}
 								<div class="inline-forms search-result__actions">
 									<form class="inline-form" method="post" action={ url + "/library" }>
+										<input type="hidden" name="next" value={ page.ReturnURL + "#" + searchResultID(game.ID) }/>
 										<label class="field">
 											Owned on
 											<select class="input" name="platform_id">
@@ -65,6 +66,7 @@ templ searchView(page searchPage) {
 										<button class="button" type="submit">Add to library</button>
 									</form>
 									<form class="inline-form" method="post" action={ url + "/wishlist" }>
+										<input type="hidden" name="next" value={ page.ReturnURL + "#" + searchResultID(game.ID) }/>
 										<button class="button" type="submit">Add to wishlist</button>
 									</form>
 									if len(page.GameLists) > 0 {
