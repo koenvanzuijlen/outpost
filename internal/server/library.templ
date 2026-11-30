@@ -32,9 +32,9 @@ templ libraryView(page libraryPage) {
 				for _, status := range page.Statuses {
 					<input type="hidden" name="status" value={ string(status) }/>
 				}
-				<label class="sort-form__field">
+				<label class="field field--inline">
 					Sort by
-					<select class="sort-form__select" name="sort" data-auto-submit>
+					<select class="input input--small" name="sort" data-auto-submit>
 						for _, sortOption := range page.SortOptions {
 							<option value={ string(sortOption.Value) } selected?={ sortOption.Value == page.Sort }>{ sortOption.Label }</option>
 						}
@@ -67,9 +67,9 @@ templ libraryView(page libraryPage) {
 						</div>
 						@gameStatusPicker(page.EditStatuses, "")
 						if len(page.GameLists) > 0 {
-							<label class="library-edit__list">
+							<label class="field field--large">
 								Add to list
-								<select class="library-edit__list-select" name="list_id">
+								<select class="input" name="list_id">
 									<option value="">No list</option>
 									for _, list := range page.GameLists {
 										<option value={ strconv.FormatInt(list.ID, 10) }>{ list.Name }</option>

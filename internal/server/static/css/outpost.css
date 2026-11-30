@@ -326,6 +326,73 @@
     height: 100%;
   }
 
+  /* A field is a label with its label text above its control. The label sets the style of the label text; the control
+     resets it. */
+  .field {
+    display: grid;
+    gap: 0.25rem;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+    font-weight: 500;
+  }
+
+  /* A large field has label text at body size, such as the notes on the game page and "Add to list" in the select
+     bar. */
+  .field--large {
+    gap: 0.5rem;
+    color: var(--color-text);
+    font-size: 1rem;
+  }
+
+  /* An inline field shows its label text before its control, such as "Sort by". */
+  .field--inline {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .field__hint {
+    font-weight: 400;
+  }
+
+  /* A legend is the label text of a group of controls. A rendered legend is not a grid or flex item, so the gap of its
+     fieldset does not apply: its margin sets the distance to the controls. */
+  .legend {
+    margin-block-end: 0.25rem;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+    font-weight: 500;
+  }
+
+  .legend--large {
+    margin-block-end: 0.5rem;
+    color: var(--color-text);
+    font-size: 1rem;
+  }
+
+  /* A text input, a select or a textarea. The minimum height gives a select the height of a button. The control resets
+     the text style that it inherits from its field. */
+  .input {
+    min-block-size: var(--control-block-size);
+    padding: 0.375rem 0.5rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-size: 1rem;
+    font-weight: 400;
+  }
+
+  .input:hover {
+    border-color: var(--color-text-muted);
+  }
+
+  /* A small input keeps the text style of its inline field, such as the sort select. */
+  .input--small {
+    font-size: var(--font-size-small);
+    font-weight: 500;
+  }
+
   /* The border is on the form, so the input and the button look like one control. */
   .search-form {
     display: flex;
@@ -486,12 +553,6 @@
     gap: 0.5rem;
   }
 
-  .status-picker__legend,
-  .rating-input__legend {
-    margin-block-end: 0.5rem;
-    font-weight: 500;
-  }
-
   /* The label is the click target and the badge inside it sets the look. The relative position keeps the hidden
      radio inside the label, so the page does not scroll when the radio gets focus. */
   .status-picker__option {
@@ -524,18 +585,8 @@
     margin-inline-start: auto;
   }
 
-  .sort-form__field {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    color: var(--color-text-muted);
-    font-size: 0.875rem;
-    font-weight: 500;
-  }
-
   /* The select, the order toggle and the apply button share the border and the radius of the search form. The
      controls of other forms use the same box. */
-  .sort-form__select,
   .sort-order-toggle,
   .sort-form__apply,
   .list-controls__select,
@@ -543,37 +594,12 @@
   .library-edit__select,
   .game-list-edit__select,
   .game-details__save,
-  .game-playthrough-form__input,
   .game-playthrough-form__submit,
-  .add-form__input,
-  .library-edit__list-select,
   .add-form__submit,
-  .account-form__input,
   .account-form__submit {
     border: 1px solid var(--color-border-strong);
     border-radius: 0.5rem;
     background: var(--color-surface);
-  }
-
-  /* Browsers ignore line-height on a select, so a select is lower than a button with the same padding. The minimum
-     height is the height of a button with 1rem text: one line, the padding and the border. */
-  .sort-form__select,
-  .game-playthrough-form__input,
-  .add-form__input,
-  .library-edit__list-select,
-  .account-form__input {
-    min-block-size: calc(1.5rem + 0.75rem + 2px);
-    padding: 0.375rem 0.5rem;
-    color: var(--color-text);
-    cursor: pointer;
-  }
-
-  .sort-form__select:hover,
-  .game-playthrough-form__input:hover,
-  .add-form__input:hover,
-  .library-edit__list-select:hover,
-  .account-form__input:hover {
-    border-color: var(--color-text-muted);
   }
 
   /* The toggle stretches to the height of the select, so both controls line up. */
@@ -749,10 +775,6 @@
     display: flex;
     align-items: center;
     font-size: 1.5rem;
-  }
-
-  .rating-input__legend {
-    font-size: 1rem;
   }
 
   /* The labels are positioned, so the hidden radios stay inside them and the page does not scroll on focus. */
@@ -1099,13 +1121,6 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* The label text is above the select, like the legend above the status buttons. */
-  .library-edit__list {
-    display: grid;
-    gap: 0.5rem;
-    font-weight: 500;
-  }
-
   /* The auto margin keeps Apply and Cancel on the right, also on their own row. */
   .library-edit__actions,
   .game-list-edit__actions {
@@ -1192,31 +1207,20 @@
     gap: 1.25rem;
   }
 
-  /* The notes have the same maximum width as the copies. */
+  /* The notes have the width of the column of the copies. */
   .game-details__notes {
-    display: grid;
     justify-self: stretch;
-    gap: 0.5rem;
-    max-inline-size: 40rem;
-    font-weight: 500;
+    max-inline-size: var(--width-game-column);
   }
 
-  /* The textarea has the border and radius of the other controls. field-sizing makes it grow with the text, between
-     the minimum and the maximum height; without support, it keeps the minimum height and the user can resize it. */
+  /* field-sizing makes the textarea grow with the text, between the minimum and the maximum height. Without support,
+     it keeps the minimum height and the user can resize it. */
   .game-details__notes-input {
     inline-size: 100%;
     min-block-size: 10rem;
     max-block-size: 30rem;
     padding: 0.5rem 0.75rem;
-    border: 1px solid var(--color-border-strong);
-    border-radius: 0.5rem;
-    background: var(--color-surface);
-    font-weight: 400;
     field-sizing: content;
-  }
-
-  .game-details__notes-input:hover {
-    border-color: var(--color-text-muted);
   }
 
   /* The minimum height keeps the empty status line, so the page does not move when the text appears. */
@@ -1530,23 +1534,6 @@
     gap: 0.75rem 1.5rem;
   }
 
-  .game-playthrough-form__field,
-  .add-form__field {
-    display: grid;
-    gap: 0.25rem;
-    color: var(--color-text-muted);
-    font-size: 0.875rem;
-    font-weight: 500;
-  }
-
-  /* The control resets the text style that it inherits from the label. */
-  .game-playthrough-form__input,
-  .add-form__input,
-  .library-edit__list-select {
-    font-size: 1rem;
-    font-weight: 400;
-  }
-
   /* A narrow column in the center of the page for the setup and sign-in forms. */
   .account-page {
     display: grid;
@@ -1566,25 +1553,6 @@
     gap: 1rem;
   }
 
-  .account-form__field {
-    display: grid;
-    gap: 0.25rem;
-    color: var(--color-text-muted);
-    font-size: 0.875rem;
-    font-weight: 500;
-  }
-
-  /* The control resets the text style that it inherits from the label. A text field shows the text cursor. */
-  .account-form__input {
-    font-size: 1rem;
-    font-weight: 400;
-    cursor: text;
-  }
-
-  .account-form__hint {
-    font-weight: 400;
-  }
-
   .account-form__submit {
     justify-self: start;
   }
@@ -1602,13 +1570,6 @@
   .account-form__choices {
     display: grid;
     gap: 0.5rem;
-  }
-
-  .account-form__legend {
-    margin-block-end: 0.25rem;
-    color: var(--color-text-muted);
-    font-size: 0.875rem;
-    font-weight: 500;
   }
 
   .account-form__choice {
@@ -1648,11 +1609,6 @@
 
   .settings__link {
     justify-self: start;
-  }
-
-  /* A select is a choice, not a text field, so it shows the pointer instead of the text cursor of the input rule. */
-  select.account-form__input {
-    cursor: pointer;
   }
 
   .admin {

@@ -34,7 +34,7 @@ templ gameStatusBadgeWithLabel(status database.GameStatus, label string, compact
 // is checked. Each button looks like a status badge, and an unchecked button is grey.
 templ gameStatusPicker(statuses []database.GameStatus, current database.GameStatus) {
 	<fieldset class="status-picker">
-		<legend class="status-picker__legend">Status</legend>
+		<legend class="legend legend--large">Status</legend>
 		for _, status := range statuses {
 			<label class="status-picker__option">
 				<input class="visually-hidden" type="radio" name="status" value={ string(status) } checked?={ status == current }/>

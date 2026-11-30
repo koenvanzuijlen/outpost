@@ -51,9 +51,9 @@ templ searchView(page searchPage) {
 								}
 								<div class="add-forms search-result__actions">
 									<form class="add-form" method="post" action={ url + "/library" }>
-										<label class="add-form__field">
+										<label class="field">
 											Owned on
-											<select class="add-form__input" name="platform_id">
+											<select class="input" name="platform_id">
 												for _, platform := range game.Platforms {
 													<option value={ strconv.Itoa(platform.ID) }>{ platform.Name }</option>
 												}
@@ -68,9 +68,9 @@ templ searchView(page searchPage) {
 									if len(page.GameLists) > 0 {
 										<form class="add-form" method="post" action={ url + "/lists" }>
 											<input type="hidden" name="next" value={ page.ReturnURL + "#" + searchResultID(game.ID) }/>
-											<label class="add-form__field">
+											<label class="field">
 												List
-												<select class="add-form__input" name="list_id">
+												<select class="input" name="list_id">
 													for _, list := range page.GameLists {
 														<option value={ strconv.FormatInt(list.ID, 10) }>{ list.Name }</option>
 													}

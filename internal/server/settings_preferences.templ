@@ -16,7 +16,7 @@ templ settingsPreferencesView(page settingsPreferencesPage) {
 					@accountFormError(page.ThemeError)
 				}
 				<fieldset class="account-form__choices">
-					<legend class="account-form__legend">Theme</legend>
+					<legend class="legend">Theme</legend>
 					for _, theme := range database.Themes {
 						<label class="account-form__choice">
 							<input
@@ -38,10 +38,10 @@ templ settingsPreferencesView(page settingsPreferencesPage) {
 				if page.TimeZoneError != "" {
 					@accountFormError(page.TimeZoneError)
 				}
-				<label class="account-form__field">
+				<label class="field">
 					Time zone
 					<input
-						class="account-form__input"
+						class="input"
 						type="text"
 						name="time_zone"
 						list="time-zones"
@@ -49,7 +49,7 @@ templ settingsPreferencesView(page settingsPreferencesPage) {
 						value={ page.TimeZone }
 						placeholder={ page.ServerTimeZone }
 					/>
-					<span class="account-form__hint">
+					<span class="field__hint">
 						if page.ServerTimeZone != "" {
 							Leave empty to use the server time zone ({ page.ServerTimeZone }).
 						} else {

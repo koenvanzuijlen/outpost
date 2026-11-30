@@ -13,10 +13,10 @@ templ setupView(page setupPage) {
 				if page.Error != "" {
 					@accountFormError(page.Error)
 				}
-				<label class="account-form__field">
+				<label class="field">
 					Username
 					<input
-						class="account-form__input"
+						class="input"
 						type="text"
 						name="username"
 						autocomplete="username"
@@ -24,12 +24,12 @@ templ setupView(page setupPage) {
 						autofocus
 						required
 					/>
-					<span class="account-form__hint">{ usernameRule }</span>
+					<span class="field__hint">{ usernameRule }</span>
 				</label>
-				<label class="account-form__field">
+				<label class="field">
 					Password
 					<input
-						class="account-form__input"
+						class="input"
 						type="password"
 						name="password"
 						autocomplete="new-password"
@@ -37,10 +37,10 @@ templ setupView(page setupPage) {
 						required
 					/>
 				</label>
-				<label class="account-form__field">
+				<label class="field">
 					Repeat password
 					<input
-						class="account-form__input"
+						class="input"
 						type="password"
 						name="password_confirm"
 						autocomplete="new-password"
@@ -67,10 +67,10 @@ templ signInView(page signInPage) {
 				if page.Error != "" {
 					@accountFormError(page.Error)
 				}
-				<label class="account-form__field">
+				<label class="field">
 					Username
 					<input
-						class="account-form__input"
+						class="input"
 						type="text"
 						name="username"
 						autocomplete="username"
@@ -79,10 +79,10 @@ templ signInView(page signInPage) {
 						required
 					/>
 				</label>
-				<label class="account-form__field">
+				<label class="field">
 					Password
 					<input
-						class="account-form__input"
+						class="input"
 						type="password"
 						name="password"
 						autocomplete="current-password"

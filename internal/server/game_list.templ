@@ -25,9 +25,9 @@ templ gameListView(page gameListPage) {
 				if page.Selecting {
 					<input type="hidden" name="select" value="true"/>
 				}
-				<label class="sort-form__field">
+				<label class="field field--inline">
 					Sort by
-					<select class="sort-form__select" name="sort" data-auto-submit>
+					<select class="input input--small" name="sort" data-auto-submit>
 						for _, sortOption := range page.SortOptions {
 							<option value={ string(sortOption.Value) } selected?={ sortOption.Value == page.Sort }>{ sortOption.Label }</option>
 						}
@@ -91,10 +91,10 @@ templ gameListActions(page gameListPage) {
 				if page.EditError != "" {
 					@accountFormError(page.EditError)
 				}
-				<label class="account-form__field">
+				<label class="field">
 					Name
 					<input
-						class="account-form__input"
+						class="input"
 						type="text"
 						name="name"
 						required
@@ -103,15 +103,15 @@ templ gameListActions(page gameListPage) {
 						value={ page.Name }
 					/>
 				</label>
-				<label class="account-form__field">
+				<label class="field">
 					Description
 					<textarea
-						class="account-form__input"
+						class="input"
 						name="description"
 						maxlength="1000"
 						rows="3"
 					>{ page.Description }</textarea>
-					<span class="account-form__hint">Optional.</span>
+					<span class="field__hint">Optional.</span>
 				</label>
 				<button class="account-form__submit" type="submit">Save list</button>
 			</form>

@@ -70,9 +70,9 @@ templ gameLibraryState(page gamePage) {
 	if page.CanAddToLibrary {
 		<div class="add-forms">
 			<form class="add-form" method="post" action={ url + "/library" }>
-				<label class="add-form__field">
+				<label class="field">
 					Owned on
-					<select class="add-form__input" name="platform_id">
+					<select class="input" name="platform_id">
 						for _, platform := range page.Details.Platforms {
 							<option value={ strconv.Itoa(int(platform.IgdbID)) }>{ platform.Name }</option>
 						}
@@ -181,9 +181,9 @@ templ gameCopies(page gamePage) {
 			if page.Details.Parent == nil && !wishlisted && len(page.CopyPlatformOptions) > 0 {
 				<h3>Add a copy</h3>
 				<form class="add-form" method="post" action={ url + "/copies" }>
-					<label class="add-form__field">
+					<label class="field">
 						Owned on
-						<select class="add-form__input" name="platform_id">
+						<select class="input" name="platform_id">
 							for _, platform := range page.CopyPlatformOptions {
 								<option value={ strconv.Itoa(int(platform.IgdbID)) }>{ platform.Name }</option>
 							}
@@ -232,9 +232,9 @@ templ gameLibrary(page gamePage) {
 		<form class="game-details" method="post" action={ gameURL(page.Details.Game.IgdbID) + "/details" } data-auto-save>
 			@gameStatusPicker(page.Statuses, page.CurrentStatus)
 			@ratingInput(page.CurrentRating)
-			<label class="game-details__notes">
+			<label class="field field--large game-details__notes">
 				Notes
-				<textarea class="game-details__notes-input" name="notes" maxlength={ page.MaxNotesLength }>{ derefOrZero(page.Details.UserGame.Notes) }</textarea>
+				<textarea class="input game-details__notes-input" name="notes" maxlength={ page.MaxNotesLength }>{ derefOrZero(page.Details.UserGame.Notes) }</textarea>
 			</label>
 			<noscript>
 				<button class="game-details__save" type="submit">Save</button>
@@ -269,13 +269,13 @@ templ gamePlaythroughs(page gamePage) {
 		}
 		<h3>Start a playthrough</h3>
 		<form class="game-playthrough-form" method="post" action={ gameURL(page.Details.Game.IgdbID) + "/playthroughs" }>
-			<label class="game-playthrough-form__field">
+			<label class="field">
 				Name
-				<input class="game-playthrough-form__input" type="text" name="name"/>
+				<input class="input" type="text" name="name"/>
 			</label>
-			<label class="game-playthrough-form__field">
+			<label class="field">
 				Platform
-				<select class="game-playthrough-form__input" name="platform">
+				<select class="input" name="platform">
 					<option value="">No platform</option>
 					for _, platform := range page.Details.OwnedPlatforms {
 						<option value={ strconv.Itoa(int(platform.IgdbID)) }>{ platform.Name }</option>
@@ -335,33 +335,33 @@ templ gamePlaythrough(page gamePage, entry dbgen.ListPlaythroughsForUserGameIDRo
 			<span class="visually-hidden">Edit playthrough</span>
 		</summary>
 		<form class="game-playthrough-form" method="post" action={ url }>
-			<label class="game-playthrough-form__field">
+			<label class="field">
 				Name
-				<input class="game-playthrough-form__input" type="text" name="name" value={ derefOrZero(entry.Playthrough.Name) }/>
+				<input class="input" type="text" name="name" value={ derefOrZero(entry.Playthrough.Name) }/>
 			</label>
-			<label class="game-playthrough-form__field">
+			<label class="field">
 				Platform
-				<select class="game-playthrough-form__input" name="platform">
+				<select class="input" name="platform">
 					<option value="" selected?={ derefOrZero(entry.Playthrough.PlatformID) == 0 }>No platform</option>
 					for _, platform := range playthroughPlatformOptions(page.Details.OwnedPlatforms, entry) {
 						<option value={ strconv.FormatInt(platform.IgdbID, 10) } selected?={ platform.ID == derefOrZero(entry.Playthrough.PlatformID) }>{ platform.Name }</option>
 					}
 				</select>
 			</label>
-			<label class="game-playthrough-form__field">
+			<label class="field">
 				Started
 				<input
-					class="game-playthrough-form__input"
+					class="input"
 					type="date"
 					name="started_at"
 					value={ dateInputValue(entry.Playthrough.StartedAt) }
 				/>
 			</label>
 			if entry.Playthrough.Outcome != string(database.PlaythroughOutcomePlaying) {
-				<label class="game-playthrough-form__field">
+				<label class="field">
 					Finished
 					<input
-						class="game-playthrough-form__input"
+						class="input"
 						type="date"
 						name="finished_at"
 						value={ dateInputValue(entry.Playthrough.FinishedAt) }
@@ -435,9 +435,9 @@ templ gameListsSection(page gamePage) {
 		}
 		if len(page.GameListOptions) > 0 {
 			<form class="add-form" method="post" action={ gameURL(page.Details.Game.IgdbID) + "/lists" }>
-				<label class="add-form__field">
+				<label class="field">
 					List
-					<select class="add-form__input" name="list_id">
+					<select class="input" name="list_id">
 						for _, list := range page.GameListOptions {
 							<option value={ strconv.FormatInt(list.ID, 10) }>{ list.Name }</option>
 						}

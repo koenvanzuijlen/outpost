@@ -54,9 +54,9 @@ templ adminUser(user database.User, self bool) {
 			<details class="admin-user__action" name={ group }>
 				<summary>Rename</summary>
 				<form class="account-form" method="post" action={ base + "/username" }>
-					<label class="account-form__field">
+					<label class="field">
 						Username
-						<input class="account-form__input" type="text" name="username" autocomplete="off" required value={ user.Username }/>
+						<input class="input" type="text" name="username" autocomplete="off" required value={ user.Username }/>
 					</label>
 					<button class="account-form__submit" type="submit">Save</button>
 				</form>
@@ -74,9 +74,9 @@ templ adminUser(user database.User, self bool) {
 				<details class="admin-user__action" name={ group }>
 					<summary>Reset password</summary>
 					<form class="account-form" method="post" action={ base + "/password" }>
-						<label class="account-form__field">
+						<label class="field">
 							New password
-							<input class="account-form__input" type="password" name="password" autocomplete="new-password" required minlength="12"/>
+							<input class="input" type="password" name="password" autocomplete="new-password" required minlength="12"/>
 						</label>
 						<button class="account-form__submit" type="submit">Save password</button>
 					</form>
@@ -97,18 +97,18 @@ templ adminUser(user database.User, self bool) {
 // the values of a failed attempt, except the password.
 templ adminUserCreateForm(page adminUsersPage) {
 	<form class="account-form" method="post" action="/admin/users">
-		<label class="account-form__field">
+		<label class="field">
 			Username
-			<input class="account-form__input" type="text" name="username" autocomplete="off" required value={ page.NewUsername }/>
-			<span class="account-form__hint">{ usernameRule }</span>
+			<input class="input" type="text" name="username" autocomplete="off" required value={ page.NewUsername }/>
+			<span class="field__hint">{ usernameRule }</span>
 		</label>
-		<label class="account-form__field">
+		<label class="field">
 			Password
-			<input class="account-form__input" type="password" name="password" autocomplete="new-password" required minlength="12"/>
+			<input class="input" type="password" name="password" autocomplete="new-password" required minlength="12"/>
 		</label>
-		<label class="account-form__field">
+		<label class="field">
 			Role
-			<select class="account-form__input" name="role">
+			<select class="input" name="role">
 				for _, role := range database.UserRoles {
 					<option value={ string(role) } selected?={ role == page.NewRole }>{ userRoleLabel(role) }</option>
 				}

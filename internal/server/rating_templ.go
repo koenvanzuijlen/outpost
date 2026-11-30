@@ -205,7 +205,7 @@ func ratingInput(current int64) templ.Component {
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "<fieldset class=\"rating-input\"><legend class=\"rating-input__legend\">Rating</legend> <label class=\"rating-input__clear\" title=\"No rating\"><input class=\"visually-hidden\" type=\"radio\" name=\"rating\" value=\"\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "<fieldset class=\"rating-input\"><legend class=\"legend legend--large\">Rating</legend> <label class=\"rating-input__clear\" title=\"No rating\"><input class=\"visually-hidden\" type=\"radio\" name=\"rating\" value=\"\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

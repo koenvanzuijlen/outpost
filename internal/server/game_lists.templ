@@ -48,10 +48,10 @@ templ gameListCreateForm(page gameListsPage) {
 		if page.Error != "" {
 			@accountFormError(page.Error)
 		}
-		<label class="account-form__field">
+		<label class="field">
 			Name
 			<input
-				class="account-form__input"
+				class="input"
 				type="text"
 				name="name"
 				required
@@ -60,15 +60,15 @@ templ gameListCreateForm(page gameListsPage) {
 				value={ page.Name }
 			/>
 		</label>
-		<label class="account-form__field">
+		<label class="field">
 			Description
 			<textarea
-				class="account-form__input"
+				class="input"
 				name="description"
 				maxlength="1000"
 				rows="3"
 			>{ page.Description }</textarea>
-			<span class="account-form__hint">Optional.</span>
+			<span class="field__hint">Optional.</span>
 		</label>
 		<button class="account-form__submit" type="submit">Create list</button>
 	</form>
