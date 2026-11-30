@@ -466,6 +466,7 @@
   .list-controls__select,
   .library-edit__apply,
   .library-edit__select,
+  .game-list-edit__select,
   .game-details__save,
   .game-playthrough-form__input,
   .game-playthrough-form__submit,
@@ -519,6 +520,7 @@
   .list-controls__select,
   .library-edit__apply,
   .library-edit__select,
+  .game-list-edit__select,
   .game-details__save,
   .game-playthrough-form__submit,
   .add-form__submit,
@@ -533,6 +535,7 @@
   .list-controls__select:hover,
   .library-edit__apply:hover,
   .library-edit__select:hover,
+  .game-list-edit__select:hover,
   .game-details__save:hover,
   .game-playthrough-form__submit:hover,
   .add-form__submit:hover,
@@ -998,16 +1001,19 @@
     }
   }
 
-  .library-edit {
+  .library-edit,
+  .game-list-edit {
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
   }
 
-  /* The bar sticks to the bottom of the window while the grid scrolls past it, and stops at the end of the form. The
-     z-index keeps the bar above the positioned overlays of the cards. The items line up at the bottom, so the
-     controls under the status legend and the list label form one line with Apply and Cancel. */
-  .library-edit__bar {
+  /* The select mode bars of the library and of a list page stick to the bottom of the window while the grid scrolls
+     past them, and stop at the end of the form. The z-index keeps the bar above the positioned overlays of the cards.
+     The items line up at the bottom, so the controls under the status legend and the list label form one line with
+     Apply and Cancel. */
+  .library-edit__bar,
+  .game-list-edit__bar {
     position: sticky;
     inset-block-end: 0.75rem;
     z-index: 1;
@@ -1025,7 +1031,8 @@
 
   /* An element with the hidden attribute stays hidden: display on the class would show it. The selection tools take
      the full first row of the bar; the fields and the actions share the next row. */
-  .library-edit__selection:not([hidden]) {
+  .library-edit__selection:not([hidden]),
+  .game-list-edit__selection:not([hidden]) {
     flex-basis: 100%;
     display: flex;
     flex-wrap: wrap;
@@ -1035,7 +1042,8 @@
 
   /* The count has room for "999 selected", and all digits have the same width, so the buttons do not move when the
      count changes. */
-  .library-edit__count {
+  .library-edit__count,
+  .game-list-edit__count {
     min-inline-size: 12ch;
     margin: 0;
     font-weight: 500;
@@ -1050,15 +1058,26 @@
   }
 
   /* The auto margin keeps Apply and Cancel on the right, also on their own row. */
-  .library-edit__actions {
+  .library-edit__actions,
+  .game-list-edit__actions {
     display: flex;
     align-items: center;
     gap: 0.75rem;
     margin-inline-start: auto;
   }
 
-  .library-edit__cancel {
+  .library-edit__cancel,
+  .game-list-edit__cancel {
     color: var(--color-text-muted);
+  }
+
+  /* The browser puts the content of a details element in a block box below the summary. A flex row puts that box next
+     to the summary, so the open confirm shows "Really remove" on the same line as its toggle, and the bar keeps its
+     height. */
+  .game-list-edit__remove {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
   }
 
   /* The section is a flex column, so align-self moves the link to the right edge. */
@@ -1295,7 +1314,8 @@
   .game-remove > summary,
   .admin-user__delete > summary,
   .game-list__delete > summary,
-  .game-list-links__remove > summary {
+  .game-list-links__remove > summary,
+  .game-list-edit__remove > summary {
     display: inline;
     color: var(--color-text-muted);
     font-size: 0.875rem;
@@ -1307,7 +1327,8 @@
   .game-remove > summary:hover,
   .admin-user__delete > summary:hover,
   .game-list__delete > summary:hover,
-  .game-list-links__remove > summary:hover {
+  .game-list-links__remove > summary:hover,
+  .game-list-edit__remove > summary:hover {
     color: var(--color-text);
     text-decoration: underline;
   }
@@ -1332,7 +1353,8 @@
   .admin-user__delete button,
   .game-list__delete button,
   .game-list-links__remove button,
-  .game-list-entry__remove button {
+  .game-list-entry__remove button,
+  .game-list-edit__remove button {
     padding: 0.375rem 0.75rem;
     border: 1px solid var(--color-danger);
     border-radius: 0.5rem;
@@ -1348,7 +1370,8 @@
   .admin-user__delete button:hover,
   .game-list__delete button:hover,
   .game-list-links__remove button:hover,
-  .game-list-entry__remove button:hover {
+  .game-list-entry__remove button:hover,
+  .game-list-edit__remove button:hover {
     border-color: var(--color-danger-hover);
     background: var(--color-danger-hover);
     color: var(--color-danger-text);

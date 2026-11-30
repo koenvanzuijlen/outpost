@@ -7,7 +7,9 @@ import (
 )
 
 // gameListView renders the page of a list: the name, the description, the actions, the sort form and the games of
-// the list as game cards with their status, their rating and a control that removes the game from the list.
+// the list as game cards with their status, their rating and a control that removes the game from the list. In
+// select mode, the games are checkboxes in a form, with the count, "Remove from list" and Cancel in a bar at the
+// bottom of the window.
 templ gameListView(page gameListPage) {
 	@layout("") {
 		<header class="game-list__header">
@@ -20,6 +22,9 @@ templ gameListView(page gameListPage) {
 		@gameListActions(page)
 		<div class="list-controls">
 			<form class="sort-form" method="get" action={ gameListURL(page.List.ID) }>
+				if page.Selecting {
+					<input type="hidden" name="select" value="true"/>
+				}
 				<label class="sort-form__field">
 					Sort by
 					<select class="sort-form__select" name="sort" data-auto-submit>
@@ -33,9 +38,36 @@ templ gameListView(page gameListPage) {
 					<button class="sort-form__apply" type="submit">Apply</button>
 				</noscript>
 			</form>
+			if !page.Selecting && len(page.Games) > 0 {
+				<a class="list-controls__select" href={ page.SelectToggleURL }>Select</a>
+			}
 		</div>
 		if len(page.Games) == 0 {
 			<p>This list is empty. Add a game on its game page.</p>
+		} else if page.Selecting {
+			<form class="game-list-edit" method="post" action={ page.RemoveURL } data-selection>
+				<ul class="game-grid">
+					for _, entry := range page.Games {
+						<li>
+							@gameListSelectCard(entry)
+						</li>
+					}
+				</ul>
+				<div class="game-list-edit__bar">
+					<div class="game-list-edit__selection" data-selection-tools hidden>
+						<p class="game-list-edit__count" role="status" data-selection-count></p>
+						<button class="game-list-edit__select" type="button" data-select="all">Select all</button>
+						<button class="game-list-edit__select" type="button" data-select="none">Select none</button>
+					</div>
+					<div class="game-list-edit__actions">
+						<details class="game-list-edit__remove">
+							<summary>Remove from list</summary>
+							<button type="submit">Really remove</button>
+						</details>
+						<a class="game-list-edit__cancel" href={ page.SelectToggleURL }>Cancel</a>
+					</div>
+				</div>
+			</form>
 		} else {
 			<ul class="game-grid">
 				for _, entry := range page.Games {
@@ -110,4 +142,13 @@ templ gameListEntry(page gameListPage, entry dbgen.ListGameListEntriesRow) {
 			</form>
 		</details>
 	</div>
+}
+
+// gameListSelectCard is the card of a list entry in select mode: a label with a checkbox named igdb_id and the card
+// content with the status of the game. It shows no rating, and is not a link.
+templ gameListSelectCard(entry dbgen.ListGameListEntriesRow) {
+	<label class="game-card game-card--selectable">
+		<input class="game-card__checkbox" type="checkbox" name="igdb_id" value={ strconv.FormatInt(entry.Game.IgdbID, 10) }/>
+		@gameCardContent(entry.Game, database.GameStatus(derefOrZero(entry.Status)), 0)
+	</label>
 }

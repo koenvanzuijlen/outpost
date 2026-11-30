@@ -597,6 +597,78 @@ func TestHandleRemoveGamesFromGameList(t *testing.T) {
 	}
 }
 
+// TestHandleGameListSelectMode checks that the list page links to select mode, and that select mode shows the
+// checkboxes in the remove form, keeps select mode in the sort form, and returns to the same sort on Cancel.
+func TestHandleGameListSelectMode(t *testing.T) {
+	tests := []struct {
+		name     string
+		path     string
+		want     []string
+		unwanted []string
+	}{
+		{
+			name: "normal mode",
+			path: "/lists/1",
+			want: []string{
+				`<a class="list-controls__select" href="/lists/1?order=desc&amp;select=true&amp;sort=added">Select</a>`,
+				`href="/games/1942"`,
+			},
+			unwanted: []string{`class="game-list-edit"`, `name="igdb_id"`},
+		},
+		{
+			name: "select mode",
+			path: "/lists/1?select=true&sort=title",
+			want: []string{
+				`action="/lists/1/remove?order=asc&amp;sort=title"`,
+				`name="igdb_id" value="1942"`,
+				`<input type="hidden" name="select" value="true">`,
+				`<a class="game-list-edit__cancel" href="/lists/1?order=asc&amp;sort=title">Cancel</a>`,
+				`data-selection-tools hidden`,
+			},
+			unwanted: []string{`href="/games/1942"`, `class="list-controls__select"`},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			server := newTestServer(t)
+			listID := createTestGameList(t, server, "RPGs")
+			addToTestGameList(t, server, listID)
+
+			w := getPage(t, server, tt.path)
+			if w.Code != http.StatusOK {
+				t.Fatalf("GET %s status = %d, want %d", tt.path, w.Code, http.StatusOK)
+			}
+			for _, want := range tt.want {
+				assertBodyContains(t, w, want)
+			}
+			for _, unwanted := range tt.unwanted {
+				assertBodyNotContains(t, w, unwanted)
+			}
+		})
+	}
+}
+
+// TestHandleGameListSelectModeEmpty checks that an empty list has no "Select" link, and that select mode of an empty
+// list shows the empty message without the remove form.
+func TestHandleGameListSelectModeEmpty(t *testing.T) {
+	server := newTestServer(t)
+	createTestGameList(t, server, "RPGs")
+
+	w := getPage(t, server, "/lists/1")
+	if w.Code != http.StatusOK {
+		t.Fatalf("GET /lists/1 status = %d, want %d", w.Code, http.StatusOK)
+	}
+	assertBodyNotContains(t, w, `class="list-controls__select"`)
+
+	w = getPage(t, server, "/lists/1?select=true")
+	if w.Code != http.StatusOK {
+		t.Fatalf("GET /lists/1?select=true status = %d, want %d", w.Code, http.StatusOK)
+	}
+	assertBodyContains(t, w, `This list is empty.`)
+	assertBodyNotContains(t, w, `class="game-list-edit"`)
+}
+
 // TestHandleGameListRemoveForm checks that the remove form of a card sends the URL of the page with its sort as next.
 func TestHandleGameListRemoveForm(t *testing.T) {
 	server := newTestServer(t)
