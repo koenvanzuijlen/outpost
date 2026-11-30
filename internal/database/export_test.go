@@ -158,6 +158,67 @@ func TestExportPlaythroughs(t *testing.T) {
 	}
 }
 
+// TestExportGameLists checks that the export holds the lists of the user sorted by name, with the games of each list
+// sorted by title and their dates, and without the lists of other users.
+func TestExportGameLists(t *testing.T) {
+	store := newTestStore(t)
+	ctx := t.Context()
+	t1 := time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC)
+	t2 := t1.Add(time.Hour)
+
+	anna, err := store.CreateUser(ctx, "anna", "hash", UserRoleUser)
+	if err != nil {
+		t.Fatalf("CreateUser() failed: %v", err)
+	}
+	rpgs := createGameList(t, store, 1, "RPGs")
+	if err := store.AddToGameList(ctx, 1, rpgs.ID, newGameParams(200, "B"), t1); err != nil {
+		t.Fatalf("AddToGameList(200) failed: %v", err)
+	}
+	if err := store.AddToGameList(ctx, 1, rpgs.ID, newGameParams(100, "A"), t2); err != nil {
+		t.Fatalf("AddToGameList(100) failed: %v", err)
+	}
+	createGameList(t, store, 1, "co-op")
+	mine := createGameList(t, store, anna.ID, "Mine")
+	if err := store.AddToGameList(ctx, anna.ID, mine.ID, newGameParams(300, "C"), t1); err != nil {
+		t.Fatalf("AddToGameList(300) failed: %v", err)
+	}
+
+	data, err := store.Export(ctx, 1)
+	if err != nil {
+		t.Fatalf("Export() failed: %v", err)
+	}
+	if len(data.Lists) != 2 {
+		t.Fatalf("len(Export() lists) = %d, want 2", len(data.Lists))
+	}
+
+	wants := []struct {
+		name    string
+		igdbIDs []int64
+		addedAt []time.Time
+	}{
+		{"co-op", []int64{}, []time.Time{}},
+		{"RPGs", []int64{100, 200}, []time.Time{t2, t1}},
+	}
+	for i, want := range wants {
+		got := data.Lists[i]
+		if got.List.Name != want.name {
+			t.Errorf("Export() list %d name = %q, want %q", i, got.List.Name, want.name)
+		}
+		ids := make([]int64, 0, len(got.Games))
+		dates := make([]time.Time, 0, len(got.Games))
+		for _, item := range got.Games {
+			ids = append(ids, item.Game.IgdbID)
+			dates = append(dates, item.AddedAt)
+		}
+		if !slices.Equal(ids, want.igdbIDs) {
+			t.Errorf("Export() list %d IGDB IDs = %v, want %v", i, ids, want.igdbIDs)
+		}
+		if !slices.EqualFunc(dates, want.addedAt, time.Time.Equal) {
+			t.Errorf("Export() list %d added at = %v, want %v", i, dates, want.addedAt)
+		}
+	}
+}
+
 // exportTitles returns the titles of games, in order.
 func exportTitles(games []ExportGame) []string {
 	titles := make([]string, 0, len(games))
@@ -167,7 +228,7 @@ func exportTitles(games []ExportGame) []string {
 	return titles
 }
 
-// TestExportAll checks that each user gets the own library and wishlist, and that the users are sorted by username.
+// TestExportAll checks that each user gets the own library, wishlist and lists, and that the users are sorted by username.
 func TestExportAll(t *testing.T) {
 	store := newTestStore(t)
 	ctx := t.Context()
@@ -187,6 +248,7 @@ func TestExportAll(t *testing.T) {
 	if err := store.AddToWishlist(ctx, newGameParams(200, "Anna Game"), anna.ID, now); err != nil {
 		t.Fatalf("AddToWishlist() failed: %v", err)
 	}
+	createGameList(t, store, anna.ID, "Mine")
 
 	got, err := store.ExportAll(ctx)
 	if err != nil {
@@ -200,9 +262,10 @@ func TestExportAll(t *testing.T) {
 		username string
 		library  []string
 		wishlist []string
+		lists    []string
 	}{
-		{"anna", []string{}, []string{"Anna Game"}},
-		{"koen", []string{"Koen Game"}, []string{}},
+		{"anna", []string{}, []string{"Anna Game"}, []string{"Mine"}},
+		{"koen", []string{"Koen Game"}, []string{}, []string{}},
 	}
 	for i, want := range wants {
 		if got[i].User.Username != want.username {
@@ -213,6 +276,13 @@ func TestExportAll(t *testing.T) {
 		}
 		if titles := exportTitles(got[i].Data.Wishlist); !slices.Equal(titles, want.wishlist) {
 			t.Errorf("ExportAll()[%d] wishlist titles = %v, want %v", i, titles, want.wishlist)
+		}
+		names := make([]string, 0, len(got[i].Data.Lists))
+		for _, list := range got[i].Data.Lists {
+			names = append(names, list.List.Name)
+		}
+		if !slices.Equal(names, want.lists) {
+			t.Errorf("ExportAll()[%d] list names = %v, want %v", i, names, want.lists)
 		}
 	}
 }
