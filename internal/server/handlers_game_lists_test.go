@@ -630,7 +630,7 @@ func TestHandleGameListSelectMode(t *testing.T) {
 				`<a class="button" href="/lists/1?order=desc&amp;select=true&amp;sort=added">Select</a>`,
 				`href="/games/1942"`,
 			},
-			unwanted: []string{`class="game-list-edit"`, `name="igdb_id"`},
+			unwanted: []string{`class="select-form"`, `name="igdb_id"`},
 		},
 		{
 			name: "select mode",
@@ -639,7 +639,7 @@ func TestHandleGameListSelectMode(t *testing.T) {
 				`action="/lists/1/remove?order=asc&amp;sort=title"`,
 				`name="igdb_id" value="1942"`,
 				`<input type="hidden" name="select" value="true">`,
-				`<a class="game-list-edit__cancel" href="/lists/1?order=asc&amp;sort=title">Cancel</a>`,
+				`<a class="select-form__cancel" href="/lists/1?order=asc&amp;sort=title">Cancel</a>`,
 				`data-selection-tools hidden`,
 			},
 			unwanted: []string{`href="/games/1942"`, `>Select</a>`},
@@ -683,7 +683,7 @@ func TestHandleGameListSelectModeEmpty(t *testing.T) {
 		t.Fatalf("GET /lists/1?select=true status = %d, want %d", w.Code, http.StatusOK)
 	}
 	assertBodyContains(t, w, `This list is empty.`)
-	assertBodyNotContains(t, w, `class="game-list-edit"`)
+	assertBodyNotContains(t, w, `class="select-form"`)
 }
 
 // TestHandleGameListRemoveForm checks that the remove form of a card sends the URL of the page with its sort as next.

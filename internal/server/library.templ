@@ -51,7 +51,7 @@ templ libraryView(page libraryPage) {
 		</div>
 		if len(page.Games) > 0 {
 			if page.Selecting {
-				<form class="library-edit" method="post" action={ page.EditURL } data-selection>
+				<form class="select-form" method="post" action={ page.EditURL } data-selection>
 					<ul class="game-grid">
 						for _, entry := range page.Games {
 							<li>
@@ -59,9 +59,9 @@ templ libraryView(page libraryPage) {
 							</li>
 						}
 					</ul>
-					<div class="library-edit__bar">
-						<div class="library-edit__selection" data-selection-tools hidden>
-							<p class="library-edit__count" role="status" data-selection-count></p>
+					<div class="card select-form__bar">
+						<div class="select-form__selection" data-selection-tools hidden>
+							<p class="select-form__count" role="status" data-selection-count></p>
 							<button class="button" type="button" data-select="all">Select all</button>
 							<button class="button" type="button" data-select="none">Select none</button>
 						</div>
@@ -77,9 +77,9 @@ templ libraryView(page libraryPage) {
 								</select>
 							</label>
 						}
-						<div class="library-edit__actions">
+						<div class="select-form__actions">
 							<button class="button" type="submit">Apply</button>
-							<a class="library-edit__cancel" href={ page.SelectToggleURL }>Cancel</a>
+							<a class="select-form__cancel" href={ page.SelectToggleURL }>Cancel</a>
 						</div>
 					</div>
 				</form>

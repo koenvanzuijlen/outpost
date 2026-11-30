@@ -45,7 +45,7 @@ templ gameListView(page gameListPage) {
 		if len(page.Games) == 0 {
 			<p>This list is empty. Add a game on its game page.</p>
 		} else if page.Selecting {
-			<form class="game-list-edit" method="post" action={ page.RemoveURL } data-selection>
+			<form class="select-form" method="post" action={ page.RemoveURL } data-selection>
 				<ul class="game-grid">
 					for _, entry := range page.Games {
 						<li>
@@ -53,18 +53,18 @@ templ gameListView(page gameListPage) {
 						</li>
 					}
 				</ul>
-				<div class="game-list-edit__bar">
-					<div class="game-list-edit__selection" data-selection-tools hidden>
-						<p class="game-list-edit__count" role="status" data-selection-count></p>
+				<div class="card select-form__bar">
+					<div class="select-form__selection" data-selection-tools hidden>
+						<p class="select-form__count" role="status" data-selection-count></p>
 						<button class="button" type="button" data-select="all">Select all</button>
 						<button class="button" type="button" data-select="none">Select none</button>
 					</div>
-					<div class="game-list-edit__actions">
+					<div class="select-form__actions">
 						<details class="confirm confirm--inline">
 							<summary class="action-link confirm__toggle">Remove from list</summary>
 							<button class="button button--danger" type="submit">Really remove</button>
 						</details>
-						<a class="game-list-edit__cancel" href={ page.SelectToggleURL }>Cancel</a>
+						<a class="select-form__cancel" href={ page.SelectToggleURL }>Cancel</a>
 					</div>
 				</div>
 			</form>

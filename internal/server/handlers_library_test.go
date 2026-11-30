@@ -363,7 +363,7 @@ func TestHandleLibrarySelectMode(t *testing.T) {
 				`<a class="button" href="/library?order=asc&amp;select=true&amp;sort=title">Select</a>`,
 				`href="/games/1942"`,
 			},
-			wantNot: []string{`class="library-edit"`, `name="igdb_id"`},
+			wantNot: []string{`class="select-form"`, `name="igdb_id"`},
 		},
 		{
 			name: "select mode",
@@ -375,7 +375,7 @@ func TestHandleLibrarySelectMode(t *testing.T) {
 				// The active backlog toggle switches the filter off and stays in select mode.
 				`href="/library?order=asc&amp;select=true&amp;sort=title"`,
 				// Cancel leaves select mode and keeps the filter.
-				`<a class="library-edit__cancel" href="/library?order=asc&amp;sort=title&amp;status=backlog">Cancel</a>`,
+				`<a class="select-form__cancel" href="/library?order=asc&amp;sort=title&amp;status=backlog">Cancel</a>`,
 				// Without JavaScript, the selection tools stay hidden.
 				`data-selection-tools hidden`,
 			},
@@ -406,7 +406,7 @@ func TestHandleLibrarySelectModeEmpty(t *testing.T) {
 	w := getPage(t, server, "/library?select=true")
 
 	assertBodyContains(t, w, "No results.")
-	assertBodyNotContains(t, w, `class="library-edit"`)
+	assertBodyNotContains(t, w, `class="select-form"`)
 }
 
 // userGameOf returns the test user's library or wishlist entry for igdbID. It fails the test if there is none.

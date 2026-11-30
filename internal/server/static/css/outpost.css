@@ -1193,19 +1193,18 @@
     }
   }
 
-  .library-edit,
-  .game-list-edit {
+  /* A select form holds the game grid of a page in select mode and the bar with the selection tools and the actions.
+     The library and a list page use it. */
+  .select-form {
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
   }
 
-  /* The select mode bars of the library and of a list page stick to the bottom of the window while the grid scrolls
-     past them, and stop at the end of the form. The z-index keeps the bar above the positioned overlays of the cards.
-     The items line up at the bottom, so the controls under the status legend and the list label form one line with
-     Apply and Cancel. */
-  .library-edit__bar,
-  .game-list-edit__bar {
+  /* The bar sticks to the bottom of the window while the grid scrolls past it, and stops at the end of the form. The
+     z-index keeps the bar above the positioned overlays of the cards. The items line up at the bottom, so the controls
+     under a legend or a label text form one line with the actions. */
+  .select-form__bar {
     position: sticky;
     inset-block-end: 0.75rem;
     z-index: 1;
@@ -1214,15 +1213,11 @@
     align-items: flex-end;
     gap: 0.75rem 1.5rem;
     padding: 0.75rem 1rem;
-    border: 1px solid var(--color-border);
-    border-radius: 0.5rem;
-    background: var(--color-surface);
     box-shadow: var(--shadow-bar);
   }
 
   /* The selection tools take the full first row of the bar; the fields and the actions share the next row. */
-  .library-edit__selection,
-  .game-list-edit__selection {
+  .select-form__selection {
     flex-basis: 100%;
     display: flex;
     flex-wrap: wrap;
@@ -1232,24 +1227,21 @@
 
   /* The count has room for "999 selected", and all digits have the same width, so the buttons do not move when the
      count changes. */
-  .library-edit__count,
-  .game-list-edit__count {
+  .select-form__count {
     min-inline-size: 12ch;
     font-weight: 500;
     font-variant-numeric: tabular-nums;
   }
 
-  /* The auto margin keeps Apply and Cancel on the right, also on their own row. */
-  .library-edit__actions,
-  .game-list-edit__actions {
+  /* The auto margin keeps the actions on the right, also on their own row. */
+  .select-form__actions {
     display: flex;
     align-items: center;
     gap: 0.75rem;
     margin-inline-start: auto;
   }
 
-  .library-edit__cancel,
-  .game-list-edit__cancel {
+  .select-form__cancel {
     color: var(--color-text-muted);
   }
 
