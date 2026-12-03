@@ -35,14 +35,19 @@ func upsertPlatformParamsFromIGDB(platform igdb.Platform, fetchedAt time.Time) d
 	}
 }
 
+// platformParamsFromIGDB converts IGDB platforms to UpsertPlatform parameters.
+func platformParamsFromIGDB(platforms []igdb.Platform, fetchedAt time.Time) []dbgen.UpsertPlatformParams {
+	result := make([]dbgen.UpsertPlatformParams, len(platforms))
+	for i, platform := range platforms {
+		result[i] = upsertPlatformParamsFromIGDB(platform, fetchedAt)
+	}
+	return result
+}
+
 // dlcFromIGDB converts an IGDB DLC to a database.DLC, including its platforms.
 func dlcFromIGDB(game igdb.Game, fetchedAt time.Time) database.DLC {
-	platforms := make([]dbgen.UpsertPlatformParams, len(game.Platforms))
-	for i, platform := range game.Platforms {
-		platforms[i] = upsertPlatformParamsFromIGDB(platform, fetchedAt)
-	}
 	return database.DLC{
 		Game:      upsertGameParamsFromIGDB(game, fetchedAt),
-		Platforms: platforms,
+		Platforms: platformParamsFromIGDB(game.Platforms, fetchedAt),
 	}
 }

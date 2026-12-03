@@ -799,3 +799,36 @@ func TestLibraryPerUser(t *testing.T) {
 		})
 	}
 }
+
+func TestHandleAddSavesPlatforms(t *testing.T) {
+	tests := []struct {
+		name string
+		path string
+		body func(t *testing.T, server *Server) string
+	}{
+		{"library", "/games/1942/library", func(*testing.T, *Server) string { return "platform_id=6" }},
+		{"wishlist", "/games/1942/wishlist", func(*testing.T, *Server) string { return "" }},
+		{"list", "/games/1942/lists", func(t *testing.T, server *Server) string {
+			return "list_id=" + strconv.FormatInt(createTestGameList(t, server, "RPGs"), 10)
+		}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			server := newTestServer(t)
+			server.igdbClient = &fakeIGDB{game: loadIGDBGame(t, "game_by_id.json")}
+
+			w := postForm(t, server, tt.path, tt.body(t, server))
+			if w.Code != http.StatusSeeOther {
+				t.Fatalf("POST %s status = %d, want %d", tt.path, w.Code, http.StatusSeeOther)
+			}
+
+			details, err := server.store.GetGame(t.Context(), testUserID, 1942)
+			if err != nil {
+				t.Fatalf("GetGame() failed: %v", err)
+			}
+			if len(details.Platforms) != 7 {
+				t.Errorf("POST %s platforms = %d, want %d", tt.path, len(details.Platforms), 7)
+			}
+		})
+	}
+}

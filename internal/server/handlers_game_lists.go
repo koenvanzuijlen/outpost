@@ -280,7 +280,14 @@ func (server *Server) handleAddToGameList(w http.ResponseWriter, r *http.Request
 	}
 
 	now := server.now().UTC()
-	err = server.store.AddToGameList(r.Context(), currentUser(r).ID, *listID, upsertGameParamsFromIGDB(game, now), now)
+	err = server.store.AddToGameList(
+		r.Context(),
+		currentUser(r).ID,
+		*listID,
+		upsertGameParamsFromIGDB(game, now),
+		platformParamsFromIGDB(game.Platforms, now),
+		now,
+	)
 	if err != nil {
 		if errors.Is(err, database.ErrGameListNotFound) {
 			server.renderError(w, r, http.StatusNotFound, "List not found")

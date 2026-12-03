@@ -17,9 +17,15 @@ func (s *Store) ListWishlist(ctx context.Context, userID int64) ([]dbgen.ListWis
 	return s.queries.ListWishlistedUserGames(ctx, userID)
 }
 
-// AddToWishlist adds a game to the user's wishlist, storing the game in the catalog if it isn't there yet. If the game
-// is already in the library or on the wishlist, it returns ErrAlreadyAdded.
-func (s *Store) AddToWishlist(ctx context.Context, game dbgen.UpsertGameParams, userID int64, addedAt time.Time) error {
+// AddToWishlist adds a game to the user's wishlist, and caches the game in the catalog with its release platforms,
+// which replace the stored ones. If the game is already in the library or on the wishlist, it returns ErrAlreadyAdded.
+func (s *Store) AddToWishlist(
+	ctx context.Context,
+	game dbgen.UpsertGameParams,
+	platforms []dbgen.UpsertPlatformParams,
+	userID int64,
+	addedAt time.Time,
+) error {
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
 		return fmt.Errorf("begin tx: %w", err)
@@ -28,9 +34,9 @@ func (s *Store) AddToWishlist(ctx context.Context, game dbgen.UpsertGameParams, 
 
 	q := dbgen.New(tx)
 
-	storedGame, err := q.UpsertGame(ctx, game)
+	storedGame, err := saveGameWithPlatforms(ctx, q, game, platforms)
 	if err != nil {
-		return fmt.Errorf("upsert game: %w", err)
+		return fmt.Errorf("save game: %w", err)
 	}
 
 	insertedRows, err := q.CreateWishlistedUserGame(ctx, dbgen.CreateWishlistedUserGameParams{

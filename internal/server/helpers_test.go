@@ -31,9 +31,17 @@ type fakeIGDB struct {
 	searchErr     error
 	game          igdb.Game
 	gameErr       error
+	gameCalls     int
 	dlcs          []igdb.Game
 	dlcsErr       error
 	dlcsCalls     int
+
+	games          []igdb.Game
+	gamesErr       error
+	gamesIDs       []int // the IDs of the last GamesByIDs call
+	dlcsOfGames    []igdb.Game
+	dlcsOfGamesErr error
+	dlcsOfGamesIDs []int // the parent IDs of the last DLCsOfGames call
 }
 
 // SearchGames returns the configured search results and error.
@@ -41,15 +49,28 @@ func (c *fakeIGDB) SearchGames(_ context.Context, _ string) ([]igdb.Game, error)
 	return c.searchResults, c.searchErr
 }
 
-// GameByID returns the configured game and error, whatever the ID.
+// GameByID counts the call and returns the configured game and error, whatever the ID.
 func (c *fakeIGDB) GameByID(_ context.Context, _ int) (igdb.Game, error) {
+	c.gameCalls++
 	return c.game, c.gameErr
+}
+
+// GamesByIDs records the IDs and returns the configured games and error, whatever the IDs.
+func (c *fakeIGDB) GamesByIDs(_ context.Context, ids []int) ([]igdb.Game, error) {
+	c.gamesIDs = ids
+	return c.games, c.gamesErr
 }
 
 // DLCs counts the call and returns the configured DLC and error, whatever the ID.
 func (c *fakeIGDB) DLCs(_ context.Context, _ int) ([]igdb.Game, error) {
 	c.dlcsCalls++
 	return c.dlcs, c.dlcsErr
+}
+
+// DLCsOfGames records the parent IDs and returns the configured DLC and error, whatever the IDs.
+func (c *fakeIGDB) DLCsOfGames(_ context.Context, parentIDs []int) ([]igdb.Game, error) {
+	c.dlcsOfGamesIDs = parentIDs
+	return c.dlcsOfGames, c.dlcsOfGamesErr
 }
 
 // loadIGDBGames loads a list of IGDB games from a fixture located in the testdata directory.
@@ -366,7 +387,7 @@ func addToTestGameList(t *testing.T, server *Server, listID int64) {
 	t.Helper()
 	now := time.Now().UTC()
 	game := upsertGameParamsFromIGDB(loadIGDBGame(t, "game_by_id.json"), now)
-	if err := server.store.AddToGameList(t.Context(), testUserID, listID, game, now); err != nil {
+	if err := server.store.AddToGameList(t.Context(), testUserID, listID, game, nil, now); err != nil {
 		t.Fatalf("AddToGameList(%d) failed: %v", listID, err)
 	}
 }

@@ -29,8 +29,8 @@ templ gameView(page gamePage) {
 }
 
 // gameInfo is the page header with the IGDB details: the cover on the left, and the title, the parent game of a DLC,
-// the release year, the summary and the release platforms on the right. A game without a cover shows a placeholder
-// icon.
+// the release year, the summary, the release platforms and the time of the last update from IGDB with the button
+// "Refresh" on the right. A game without a cover shows a placeholder icon.
 templ gameInfo(page gamePage) {
 	<header class="game-info">
 		<div class="cover cover--large game-info__cover">
@@ -58,6 +58,16 @@ templ gameInfo(page gamePage) {
 					Released on: { platformNames(page.Details.Platforms) }
 				</p>
 			}
+			<form
+				class="dot-list game-info__updated"
+				method="post"
+				action={ gameURL(page.Details.Game.IgdbID) + "/refresh" }
+			>
+				<span>
+					Updated from IGDB on <time datetime={ page.UpdatedAt.Format(time.RFC3339) }>{ dateTimeLabel(page.UpdatedAt) }</time>
+				</span>
+				<button class="action-link" type="submit">Refresh <span class="visually-hidden">game data</span></button>
+			</form>
 		</div>
 	</header>
 }

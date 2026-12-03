@@ -163,6 +163,38 @@ func (q *Queries) ListDLCGames(ctx context.Context, arg ListDLCGamesParams) ([]L
 	return items, nil
 }
 
+const listGamesIGDBIDs = `-- name: ListGamesIGDBIDs :many
+SELECT
+    igdb_id
+FROM
+    games
+ORDER BY
+    igdb_id
+`
+
+func (q *Queries) ListGamesIGDBIDs(ctx context.Context) ([]int64, error) {
+	rows, err := q.db.QueryContext(ctx, listGamesIGDBIDs)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []int64
+	for rows.Next() {
+		var igdb_id int64
+		if err := rows.Scan(&igdb_id); err != nil {
+			return nil, err
+		}
+		items = append(items, igdb_id)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const markDLCsFetched = `-- name: MarkDLCsFetched :execrows
 UPDATE
     games

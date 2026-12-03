@@ -7,6 +7,14 @@ WHERE
     igdb_id = ?
 LIMIT 1;
 
+-- name: ListGamesIGDBIDs :many
+SELECT
+    igdb_id
+FROM
+    games
+ORDER BY
+    igdb_id;
+
 -- name: GetDLCGame :one
 SELECT
     *

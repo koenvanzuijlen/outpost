@@ -49,7 +49,7 @@ func newTestStore(t *testing.T) *Store {
 // addOwnedGame adds a game to user 1's collection on a default platform. It fails the test if the game cannot be added.
 func addOwnedGame(t *testing.T, store *Store, igdbID int64) {
 	t.Helper()
-	err := store.AddToLibrary(t.Context(), newGameParams(igdbID, "Test Game"), new(newPlatformParams(11, "Xbox")), 1, time.Now().UTC())
+	err := store.AddToLibrary(t.Context(), newGameParams(igdbID, "Test Game"), nil, new(newPlatformParams(11, "Xbox")), 1, time.Now().UTC())
 	if err != nil {
 		t.Fatalf("AddToLibrary() failed: %v", err)
 	}
@@ -128,7 +128,7 @@ func setupDLCOwnership(t *testing.T, store *Store) {
 		{100, newPlatformParams(48, "PS4")},
 	}
 	for _, c := range copies {
-		if err := store.AddToLibrary(ctx, newGameParams(c.igdbID, "Test Game"), &c.platform, 1, time.Now().UTC()); err != nil {
+		if err := store.AddToLibrary(ctx, newGameParams(c.igdbID, "Test Game"), nil, &c.platform, 1, time.Now().UTC()); err != nil {
 			t.Fatalf("AddToLibrary(%d, %s) failed: %v", c.igdbID, c.platform.Name, err)
 		}
 	}

@@ -1396,6 +1396,17 @@
     font-size: var(--font-size-small);
   }
 
+  /* The update line is muted and small, like the platforms. The Refresh button sits on the same line. The dot of the
+     dot list is inside the button; inline-block keeps the hover underline of the button off the dot. */
+  .game-info__updated {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+  }
+
+  .game-info__updated > .action-link::before {
+    display: inline-block;
+  }
+
   /* Each part of the form is on its own row. start keeps the buttons at their own width; the notes stretch. The
      minmax column cannot grow wider than the section. */
   .game-details {

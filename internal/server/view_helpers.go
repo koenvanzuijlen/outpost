@@ -131,6 +131,12 @@ func dateInputValue(t *time.Time) string {
 	return t.Format("2006-01-02")
 }
 
+// dateTimeLabel returns t as a date and a time of day, such as "2 December 2026, 04:00". The caller converts t to the
+// time zone of the reader first.
+func dateTimeLabel(t time.Time) string {
+	return t.Format("2 January 2006, 15:04")
+}
+
 // playthroughAnchor returns the HTML id of the card of a playthrough, for example "playthrough-7". The redirects of the
 // playthrough handlers use the id as the URL fragment.
 func playthroughAnchor(id int64) string {

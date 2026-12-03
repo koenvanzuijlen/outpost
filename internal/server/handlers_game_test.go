@@ -151,18 +151,25 @@ func TestHandleGameWithoutReleaseDate(t *testing.T) {
 
 	w := getTestGamePage(t, server)
 	assertBodyContains(t, w, "The Witcher 3: Wild Hunt")
-	assertBodyNotContains(t, w, "<time")
+	// The update line always has a time element, so the test checks the release year element.
+	assertBodyNotContains(t, w, "game-info__year")
 }
 
-func TestHandleGameCachedIGDBError(t *testing.T) {
+func TestHandleGameCached(t *testing.T) {
 	server := newTestServer(t)
 	fake := &fakeIGDB{game: loadIGDBGame(t, "game_by_id.json")}
 	server.igdbClient = fake
 	getTestGamePage(t, server)
+	if fake.gameCalls != 1 {
+		t.Fatalf("first view: GameByID() calls = %d, want %d", fake.gameCalls, 1)
+	}
 
 	fake.gameErr = errors.New("down")
 	w := getTestGamePage(t, server)
 	assertBodyContains(t, w, "The Witcher 3: Wild Hunt")
+	if fake.gameCalls != 1 {
+		t.Errorf("second view: GameByID() calls = %d, want %d", fake.gameCalls, 1)
+	}
 }
 
 func TestHandleGameUncachedIGDBError(t *testing.T) {
@@ -174,6 +181,100 @@ func TestHandleGameUncachedIGDBError(t *testing.T) {
 	if w.Code != http.StatusInternalServerError {
 		t.Errorf("status = %d, want %d", w.Code, http.StatusInternalServerError)
 	}
+}
+
+func TestHandleRefreshGame(t *testing.T) {
+	tests := []struct {
+		name         string
+		path         string
+		change       func(fake *fakeIGDB)
+		wantStatus   int
+		wantLocation string
+	}{
+		{"invalid ID", "/games/abc/refresh", func(*fakeIGDB) {}, http.StatusBadRequest, ""},
+		{"unknown to IGDB", "/games/1942/refresh", func(f *fakeIGDB) { f.gameErr = igdb.ErrGameNotFound },
+			http.StatusNotFound, ""},
+		{"IGDB fails", "/games/1942/refresh", func(f *fakeIGDB) { f.gameErr = errors.New("down") },
+			http.StatusInternalServerError, ""},
+		{"DLC fail", "/games/1942/refresh", func(f *fakeIGDB) { f.dlcsErr = errors.New("down") },
+			http.StatusInternalServerError, ""},
+		{"success", "/games/1942/refresh", func(*fakeIGDB) {}, http.StatusSeeOther, "/games/1942"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			server := newTestServer(t)
+			fake := addStaleTestGame(t, server)
+			tt.change(fake)
+
+			w := postForm(t, server, tt.path, "")
+			if w.Code != tt.wantStatus {
+				t.Errorf("POST %s status = %d, want %d", tt.path, w.Code, tt.wantStatus)
+			}
+			if got := w.Header().Get("Location"); got != tt.wantLocation {
+				t.Errorf("POST %s Location = %q, want %q", tt.path, got, tt.wantLocation)
+			}
+		})
+	}
+}
+
+func TestHandleRefreshGameSaves(t *testing.T) {
+	server := newTestServer(t)
+	fake := addStaleTestGame(t, server)
+	fake.dlcs = loadIGDBGames(t, "dlcs.json")
+
+	if w := postForm(t, server, "/games/1942/refresh", ""); w.Code != http.StatusSeeOther {
+		t.Fatalf("POST /games/1942/refresh status = %d, want %d", w.Code, http.StatusSeeOther)
+	}
+
+	details := getTestGame(t, server)
+	if details.Game.Title != "The Witcher 3: Wild Hunt" {
+		t.Errorf("refresh title = %v, want %v", details.Game.Title, "The Witcher 3: Wild Hunt")
+	}
+	if !details.Game.FetchedAt.Equal(refreshTime) {
+		t.Errorf("refresh FetchedAt = %v, want %v", details.Game.FetchedAt, refreshTime)
+	}
+	if details.Game.DlcsFetchedAt == nil {
+		t.Fatalf("refresh DlcsFetchedAt = nil, want %v", refreshTime)
+	}
+	if !details.Game.DlcsFetchedAt.Equal(refreshTime) {
+		t.Errorf("refresh DlcsFetchedAt = %v, want %v", *details.Game.DlcsFetchedAt, refreshTime)
+	}
+	if len(details.DLCs) != 8 {
+		t.Errorf("refresh DLCs = %d, want %d", len(details.DLCs), 8)
+	}
+	if fake.dlcsCalls != 1 {
+		t.Errorf("refresh DLCs() calls = %d, want %d", fake.dlcsCalls, 1)
+	}
+}
+
+func TestHandleRefreshGameDLC(t *testing.T) {
+	server := newTestServer(t)
+	fake := addStaleTestGame(t, server)
+	fake.game = loadIGDBGame(t, "game_by_id_dlc.json")
+
+	w := postForm(t, server, "/games/13166/refresh", "")
+	if w.Code != http.StatusSeeOther {
+		t.Fatalf("POST /games/13166/refresh status = %d, want %d", w.Code, http.StatusSeeOther)
+	}
+	assertLocation(t, w, "/games/13166")
+	if fake.dlcsCalls != 0 {
+		t.Errorf("refresh DLCs() calls = %d, want %d", fake.dlcsCalls, 0)
+	}
+}
+
+func TestHandleGameUpdatedAt(t *testing.T) {
+	server := newTestServer(t)
+	addStaleTestGame(t, server)
+	zone := "Europe/Amsterdam"
+	if err := server.store.SetUserTimeZone(t.Context(), testUserID, &zone); err != nil {
+		t.Fatalf("SetUserTimeZone() failed: %v", err)
+	}
+
+	w := getTestGamePage(t, server)
+	// On 1 November 2026 Amsterdam is at UTC+1, so staleTime (04:00 UTC) shows as 05:00.
+	assertBodyContains(t, w,
+		`Updated from IGDB on <time datetime="2026-11-01T05:00:00+01:00">1 November 2026, 05:00</time>`)
+	assertBodyContains(t, w, `action="/games/1942/refresh"`)
 }
 
 func TestHandleGameDLCParentInLibrary(t *testing.T) {
