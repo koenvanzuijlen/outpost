@@ -21,7 +21,7 @@ func (s *Store) SaveGame(
 	defer func() { _ = tx.Rollback() }()
 	q := dbgen.New(tx)
 
-	err = saveGameWithPlatforms(ctx, q, game, platforms)
+	_, err = saveGameWithPlatforms(ctx, q, game, platforms)
 	if err != nil {
 		return fmt.Errorf("upsert game with platforms: %w", err)
 	}
@@ -32,36 +32,36 @@ func (s *Store) SaveGame(
 	return nil
 }
 
-// saveGameWithPlatforms upserts game and replaces its platforms in game_platforms with platforms. It runs on q, so
-// callers can use it inside a transaction.
+// saveGameWithPlatforms upserts game, replaces its platforms in game_platforms with platforms, and returns the stored
+// game. It runs on q, so callers can use it inside a transaction.
 func saveGameWithPlatforms(
 	ctx context.Context,
 	q *dbgen.Queries,
 	game dbgen.UpsertGameParams,
 	platforms []dbgen.UpsertPlatformParams,
-) error {
+) (dbgen.Game, error) {
 	storedGame, err := q.UpsertGame(ctx, game)
 	if err != nil {
-		return fmt.Errorf("upsert game: %w", err)
+		return dbgen.Game{}, fmt.Errorf("upsert game: %w", err)
 	}
 	err = q.DeleteGamePlatforms(ctx, storedGame.ID)
 	if err != nil {
-		return fmt.Errorf("delete game platform: %w", err)
+		return dbgen.Game{}, fmt.Errorf("delete game platform: %w", err)
 	}
 	for _, platform := range platforms {
 		storedPlatform, err := q.UpsertPlatform(ctx, platform)
 		if err != nil {
-			return fmt.Errorf("upsert platform: %w", err)
+			return dbgen.Game{}, fmt.Errorf("upsert platform: %w", err)
 		}
 		err = q.CreateGamePlatform(ctx, dbgen.CreateGamePlatformParams{
 			GameID:     storedGame.ID,
 			PlatformID: storedPlatform.ID,
 		})
 		if err != nil {
-			return fmt.Errorf("create game platform: %w", err)
+			return dbgen.Game{}, fmt.Errorf("create game platform: %w", err)
 		}
 	}
-	return nil
+	return storedGame, nil
 }
 
 // ListCatalogIGDBIDs returns the IGDB IDs of every game in the catalog, from low to high.

@@ -385,7 +385,7 @@ func addToTestGameList(t *testing.T, server *Server, listID int64) {
 	t.Helper()
 	now := time.Now().UTC()
 	game := upsertGameParamsFromIGDB(loadIGDBGame(t, "game_by_id.json"), now)
-	if err := server.store.AddToGameList(t.Context(), testUserID, listID, game, now); err != nil {
+	if err := server.store.AddToGameList(t.Context(), testUserID, listID, game, nil, now); err != nil {
 		t.Fatalf("AddToGameList(%d) failed: %v", listID, err)
 	}
 }

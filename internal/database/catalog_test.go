@@ -99,3 +99,36 @@ func TestListCatalogIGDBIDs(t *testing.T) {
 		})
 	}
 }
+
+func TestAddSavesPlatforms(t *testing.T) {
+	platforms := []dbgen.UpsertPlatformParams{newPlatformParams(6, "PC"), newPlatformParams(48, "PS4")}
+	tests := []struct {
+		name string
+		add  func(t *testing.T, store *Store, now time.Time) error
+	}{
+		{"library", func(t *testing.T, store *Store, now time.Time) error {
+			return store.AddToLibrary(t.Context(), newGameParams(100, "Test Game"), platforms, nil, 1, now)
+		}},
+		{"wishlist", func(t *testing.T, store *Store, now time.Time) error {
+			return store.AddToWishlist(t.Context(), newGameParams(100, "Test Game"), platforms, 1, now)
+		}},
+		{"list", func(t *testing.T, store *Store, now time.Time) error {
+			list, err := store.CreateGameList(t.Context(), 1, GameListDetails{Name: "RPGs"})
+			if err != nil {
+				t.Fatalf("CreateGameList() failed: %v", err)
+			}
+			return store.AddToGameList(t.Context(), 1, list.ID, newGameParams(100, "Test Game"), platforms, now)
+		}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			store := newTestStore(t)
+
+			if err := tt.add(t, store, time.Now().UTC()); err != nil {
+				t.Fatalf("add to %s failed: %v", tt.name, err)
+			}
+
+			assertPlatformIDs(t, getGame(t, store, 100).Platforms, 6, 48)
+		})
+	}
+}

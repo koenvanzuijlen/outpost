@@ -96,7 +96,7 @@ func TestHandleStartPlaythroughValidation(t *testing.T) {
 		body string
 	}{
 		{"non-numeric platform", "platform=abc"},
-		{"unknown platform", "platform=48"},
+		{"unknown platform", "platform=9999"},
 	}
 
 	for _, tt := range tests {
@@ -308,7 +308,7 @@ func TestHandleUpdatePlaythroughValidation(t *testing.T) {
 		{"invalid start date", "started_at=02-01-2026"},
 		{"invalid finish date", "finished_at=not-a-date"},
 		{"finished on playing playthrough", "started_at=2026-01-02&finished_at=2026-03-04"},
-		{"unknown platform", "platform=48"},
+		{"unknown platform", "platform=9999"},
 	}
 
 	for _, tt := range tests {

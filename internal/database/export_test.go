@@ -15,7 +15,7 @@ func setupExport(t *testing.T, store *Store) {
 	if _, err := store.db.ExecContext(ctx, "INSERT INTO users(id, username, password_hash) VALUES (2, 'other', '!')"); err != nil {
 		t.Fatalf("insert user failed: %v", err)
 	}
-	if err := store.AddToLibrary(ctx, newGameParams(300, "Test Game"), nil, 2, time.Now().UTC()); err != nil {
+	if err := store.AddToLibrary(ctx, newGameParams(300, "Test Game"), nil, nil, 2, time.Now().UTC()); err != nil {
 		t.Fatalf("AddToLibrary(300, user 2) failed: %v", err)
 	}
 	setupLibraryDLCs(t, store)
@@ -29,12 +29,12 @@ func setupExport(t *testing.T, store *Store) {
 		t.Fatalf("StartPlaythrough(name) failed: %v", err)
 	}
 
-	if err := store.AddToWishlist(ctx, newGameParams(500, "Wish Game"), 1, time.Now().UTC()); err != nil {
+	if err := store.AddToWishlist(ctx, newGameParams(500, "Wish Game"), nil, 1, time.Now().UTC()); err != nil {
 		t.Fatalf("AddToWishlist() failed: %v", err)
 	}
 
 	pcParams := newPlatformParams(6, "PC")
-	if err := store.AddToLibrary(ctx, newGameParams(600, "Other User Game"), &pcParams, 2, time.Now().UTC()); err != nil {
+	if err := store.AddToLibrary(ctx, newGameParams(600, "Other User Game"), nil, &pcParams, 2, time.Now().UTC()); err != nil {
 		t.Fatalf("AddToLibrary(600) failed: %v", err)
 	}
 }
@@ -171,15 +171,15 @@ func TestExportGameLists(t *testing.T) {
 		t.Fatalf("CreateUser() failed: %v", err)
 	}
 	rpgs := createGameList(t, store, 1, "RPGs")
-	if err := store.AddToGameList(ctx, 1, rpgs.ID, newGameParams(200, "B"), t1); err != nil {
+	if err := store.AddToGameList(ctx, 1, rpgs.ID, newGameParams(200, "B"), nil, t1); err != nil {
 		t.Fatalf("AddToGameList(200) failed: %v", err)
 	}
-	if err := store.AddToGameList(ctx, 1, rpgs.ID, newGameParams(100, "A"), t2); err != nil {
+	if err := store.AddToGameList(ctx, 1, rpgs.ID, newGameParams(100, "A"), nil, t2); err != nil {
 		t.Fatalf("AddToGameList(100) failed: %v", err)
 	}
 	createGameList(t, store, 1, "co-op")
 	mine := createGameList(t, store, anna.ID, "Mine")
-	if err := store.AddToGameList(ctx, anna.ID, mine.ID, newGameParams(300, "C"), t1); err != nil {
+	if err := store.AddToGameList(ctx, anna.ID, mine.ID, newGameParams(300, "C"), nil, t1); err != nil {
 		t.Fatalf("AddToGameList(300) failed: %v", err)
 	}
 
@@ -242,10 +242,10 @@ func TestExportAll(t *testing.T) {
 	if err != nil {
 		t.Fatalf("CreateUser() failed: %v", err)
 	}
-	if err := store.AddToLibrary(ctx, newGameParams(100, "Koen Game"), nil, koen.ID, now); err != nil {
+	if err := store.AddToLibrary(ctx, newGameParams(100, "Koen Game"), nil, nil, koen.ID, now); err != nil {
 		t.Fatalf("AddToLibrary() failed: %v", err)
 	}
-	if err := store.AddToWishlist(ctx, newGameParams(200, "Anna Game"), anna.ID, now); err != nil {
+	if err := store.AddToWishlist(ctx, newGameParams(200, "Anna Game"), nil, anna.ID, now); err != nil {
 		t.Fatalf("AddToWishlist() failed: %v", err)
 	}
 	createGameList(t, store, anna.ID, "Mine")

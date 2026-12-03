@@ -51,7 +51,7 @@ func (s *Store) SaveDLCs(ctx context.Context, parentIGDBID int64, dlcs []DLC, fe
 	q := dbgen.New(tx)
 
 	for _, dlc := range dlcs {
-		err := saveGameWithPlatforms(ctx, q, dlc.Game, dlc.Platforms)
+		_, err := saveGameWithPlatforms(ctx, q, dlc.Game, dlc.Platforms)
 		if err != nil {
 			return fmt.Errorf("upsert game with platforms: %w", err)
 		}

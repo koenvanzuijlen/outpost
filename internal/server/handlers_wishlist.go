@@ -93,7 +93,13 @@ func (server *Server) handleAddToWishlist(w http.ResponseWriter, r *http.Request
 	}
 
 	now := time.Now().UTC()
-	err = server.store.AddToWishlist(r.Context(), upsertGameParamsFromIGDB(game, now), currentUser(r).ID, now)
+	err = server.store.AddToWishlist(
+		r.Context(),
+		upsertGameParamsFromIGDB(game, now),
+		platformParamsFromIGDB(game.Platforms, now),
+		currentUser(r).ID,
+		now,
+	)
 	if err != nil && !errors.Is(err, database.ErrAlreadyAdded) {
 		server.logger.Error("failed to add to wishlist", "error", err)
 		server.renderServerError(w, r)

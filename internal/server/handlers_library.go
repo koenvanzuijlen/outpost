@@ -196,7 +196,14 @@ func (server *Server) handleAddToLibrary(w http.ResponseWriter, r *http.Request)
 			platform = new(upsertPlatformParamsFromIGDB(game.Platforms[i], now))
 		}
 
-		err = server.store.AddToLibrary(r.Context(), upsertGameParamsFromIGDB(game, now), platform, currentUser(r).ID, now)
+		err = server.store.AddToLibrary(
+			r.Context(),
+			upsertGameParamsFromIGDB(game, now),
+			platformParamsFromIGDB(game.Platforms, now),
+			platform,
+			currentUser(r).ID,
+			now,
+		)
 		if err != nil && !errors.Is(err, database.ErrAlreadyOwnedOnPlatform) {
 			server.logger.Error("failed to add to library", "error", err)
 			server.renderServerError(w, r)
