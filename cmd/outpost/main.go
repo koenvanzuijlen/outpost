@@ -11,11 +11,14 @@ import (
 	"os"
 	"os/signal"
 	"strconv"
+	"strings"
+	"sync"
 	"syscall"
 	"time"
 
 	_ "time/tzdata"
 
+	"github.com/adhocore/gronx"
 	"github.com/koenvanzuijlen/outpost/internal/database"
 	"github.com/koenvanzuijlen/outpost/internal/igdb"
 	"github.com/koenvanzuijlen/outpost/internal/server"
@@ -24,6 +27,10 @@ import (
 // version is the release version of Outpost, for example "1.0.0". The build sets it with
 // -ldflags "-X main.version=…". A build without that flag reports "dev".
 var version = "dev"
+
+// defaultRefreshSchedule is the cron expression of the IGDB refresh when IGDB_REFRESH_SCHEDULE is not set: every day at
+// 04:00 in the server time zone.
+const defaultRefreshSchedule = "0 4 * * *"
 
 // main runs the server. With the argument "healthcheck", main checks a running server instead and exits with 1 if the
 // server is not healthy.
@@ -76,10 +83,32 @@ func run(logger *slog.Logger) error {
 		return err
 	}
 
+	refreshSchedule, refreshEnabled, err := parseRefreshSchedule(
+		envOrDefault("IGDB_REFRESH_SCHEDULE", defaultRefreshSchedule),
+	)
+	if err != nil {
+		return err
+	}
+
 	app := server.New(logger, store, client, server.Config{
 		Version:       version,
 		SecureCookies: secureCookies,
 	})
+
+	refreshCtx, cancelRefresh := context.WithCancel(ctx)
+	var refresh sync.WaitGroup
+	defer func() {
+		cancelRefresh()
+		refresh.Wait()
+	}()
+	if refreshEnabled {
+		refresh.Go(func() {
+			app.RunCatalogRefresh(refreshCtx, refreshSchedule)
+		})
+	} else {
+		logger.Info("Game data refresh is off")
+	}
+
 	port := envOrDefault("PORT", "8080")
 	srv := &http.Server{
 		Addr:              ":" + port,
@@ -142,4 +171,17 @@ func envBool(key string, defaultValue bool) (bool, error) {
 		return false, fmt.Errorf("%s must be true or false: %w", key, err)
 	}
 	return b, nil
+}
+
+// parseRefreshSchedule returns the cron expression of the IGDB refresh from value, without leading and trailing spaces.
+// It reports enabled false for the value "off". Returns an error if value is not a cron expression that gronx accepts.
+func parseRefreshSchedule(value string) (schedule string, enabled bool, err error) {
+	value = strings.TrimSpace(value)
+	if value == "off" {
+		return "", false, nil
+	}
+	if !gronx.IsValid(value) {
+		return "", false, fmt.Errorf("IGDB_REFRESH_SCHEDULE must be a cron expression or \"off\", got %q", value)
+	}
+	return value, true, nil
 }

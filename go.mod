@@ -12,6 +12,7 @@ tool (
 
 require (
 	github.com/a-h/templ v0.3.1118
+	github.com/adhocore/gronx v1.20.14
 	github.com/pressly/goose/v3 v3.30.2
 	golang.org/x/crypto v0.59.0
 	modernc.org/sqlite v1.63.0

@@ -1,4 +1,5 @@
-// Package server implements Outpost's HTTP layer: routing, request handlers, and response rendering.
+// Package server implements Outpost's HTTP layer: routing, request handlers, and response rendering. It also runs the
+// scheduled refresh of the game data.
 package server
 
 import (
