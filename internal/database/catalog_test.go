@@ -1,6 +1,7 @@
 package database
 
 import (
+	"slices"
 	"testing"
 	"time"
 
@@ -64,5 +65,37 @@ func TestSaveGameKeepsDLCsFetchedAt(t *testing.T) {
 	}
 	if !details.Game.DlcsFetchedAt.Equal(fetchedAt) {
 		t.Errorf("DlcsFetchedAt = %v, want %v", *details.Game.DlcsFetchedAt, fetchedAt)
+	}
+}
+
+func TestListCatalogIGDBIDs(t *testing.T) {
+	tests := []struct {
+		name  string
+		setup func(t *testing.T, store *Store)
+		want  []int64
+	}{
+		{"empty", func(*testing.T, *Store) {}, nil},
+		{"sorted", func(t *testing.T, store *Store) {
+			for _, id := range []int64{300, 100} {
+				if err := store.SaveGame(t.Context(), newGameParams(id, "Test Game"), nil); err != nil {
+					t.Fatalf("SaveGame() failed: %v", err)
+				}
+			}
+			addOwnedGame(t, store, 200)
+		}, []int64{100, 200, 300}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			store := newTestStore(t)
+			tt.setup(t, store)
+
+			got, err := store.ListCatalogIGDBIDs(t.Context())
+			if err != nil {
+				t.Fatalf("ListCatalogIGDBIDs() failed: %v", err)
+			}
+			if !slices.Equal(got, tt.want) {
+				t.Errorf("ListCatalogIGDBIDs() = %v, want %v", got, tt.want)
+			}
+		})
 	}
 }

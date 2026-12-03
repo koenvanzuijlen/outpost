@@ -34,6 +34,13 @@ type fakeIGDB struct {
 	dlcs          []igdb.Game
 	dlcsErr       error
 	dlcsCalls     int
+
+	games          []igdb.Game
+	gamesErr       error
+	gamesIDs       []int // the IDs of the last GamesByIDs call
+	dlcsOfGames    []igdb.Game
+	dlcsOfGamesErr error
+	dlcsOfGamesIDs []int // the parent IDs of the last DLCsOfGames call
 }
 
 // SearchGames returns the configured search results and error.
@@ -46,10 +53,22 @@ func (c *fakeIGDB) GameByID(_ context.Context, _ int) (igdb.Game, error) {
 	return c.game, c.gameErr
 }
 
+// GamesByIDs records the IDs and returns the configured games and error, whatever the IDs.
+func (c *fakeIGDB) GamesByIDs(_ context.Context, ids []int) ([]igdb.Game, error) {
+	c.gamesIDs = ids
+	return c.games, c.gamesErr
+}
+
 // DLCs counts the call and returns the configured DLC and error, whatever the ID.
 func (c *fakeIGDB) DLCs(_ context.Context, _ int) ([]igdb.Game, error) {
 	c.dlcsCalls++
 	return c.dlcs, c.dlcsErr
+}
+
+// DLCsOfGames records the parent IDs and returns the configured DLC and error, whatever the IDs.
+func (c *fakeIGDB) DLCsOfGames(_ context.Context, parentIDs []int) ([]igdb.Game, error) {
+	c.dlcsOfGamesIDs = parentIDs
+	return c.dlcsOfGames, c.dlcsOfGamesErr
 }
 
 // loadIGDBGames loads a list of IGDB games from a fixture located in the testdata directory.

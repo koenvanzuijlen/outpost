@@ -15,7 +15,9 @@ import (
 type IGDBClient interface {
 	SearchGames(ctx context.Context, query string) ([]igdb.Game, error)
 	GameByID(ctx context.Context, id int) (igdb.Game, error)
+	GamesByIDs(ctx context.Context, ids []int) ([]igdb.Game, error)
 	DLCs(ctx context.Context, parentID int) ([]igdb.Game, error)
+	DLCsOfGames(ctx context.Context, parentIDs []int) ([]igdb.Game, error)
 }
 
 // Config holds the settings of a Server. Version is shown in the footer of every page. SecureCookies sets the Secure

@@ -14,7 +14,7 @@ import (
 // fetchDLCs fetches the DLC of a game from IGDB and caches them in the database. Only the IGDB call is limited to 3
 // seconds, because it blocks the page.
 func (server *Server) fetchDLCs(ctx context.Context, igdbID int64) error {
-	now := time.Now().UTC()
+	now := server.now().UTC()
 
 	igdbCtx, cancel := context.WithTimeout(ctx, 3*time.Second)
 	defer cancel()

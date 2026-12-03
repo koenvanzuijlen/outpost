@@ -70,7 +70,7 @@ type gamePage struct {
 // fetchGame fetches a game from IGDB and caches it in the catalog with its platforms. Only the IGDB call is limited to 3
 // seconds, because it blocks the page. Errors wrap the IGDB error, so callers can check for igdb.ErrGameNotFound.
 func (server *Server) fetchGame(ctx context.Context, igdbID int64) error {
-	now := time.Now().UTC()
+	now := server.now().UTC()
 
 	igdbCtx, cancel := context.WithTimeout(ctx, 3*time.Second)
 	defer cancel()
@@ -79,12 +79,7 @@ func (server *Server) fetchGame(ctx context.Context, igdbID int64) error {
 		return fmt.Errorf("fetch from igdb: %w", err)
 	}
 
-	platforms := make([]dbgen.UpsertPlatformParams, 0, len(game.Platforms))
-	for _, platform := range game.Platforms {
-		platforms = append(platforms, upsertPlatformParamsFromIGDB(platform, now))
-	}
-
-	err = server.store.SaveGame(ctx, upsertGameParamsFromIGDB(game, now), platforms)
+	err = server.store.SaveGame(ctx, upsertGameParamsFromIGDB(game, now), platformParamsFromIGDB(game.Platforms, now))
 	if err != nil {
 		return fmt.Errorf("save game: %w", err)
 	}

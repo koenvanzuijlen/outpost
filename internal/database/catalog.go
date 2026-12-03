@@ -63,3 +63,12 @@ func saveGameWithPlatforms(
 	}
 	return nil
 }
+
+// ListCatalogIGDBIDs returns the IGDB IDs of every game in the catalog, from low to high.
+func (s *Store) ListCatalogIGDBIDs(ctx context.Context) ([]int64, error) {
+	igdbIDs, err := s.queries.ListGamesIGDBIDs(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("list games igdb ids: %w", err)
+	}
+	return igdbIDs, nil
+}
