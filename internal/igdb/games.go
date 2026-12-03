@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -15,6 +16,10 @@ var ErrGameNotFound = errors.New("game not found")
 
 // searchLimit is the most games that SearchGames asks for. IGDB accepts at most 500 games in one request.
 const searchLimit = 500
+
+// batchSize is the most IDs that GamesByIDs and DLCsOfGames put in one request, and the most games that IGDB returns
+// for one request.
+const batchSize = 500
 
 // gameFields defines the default set of fields to request when querying games from the IGDB API.
 const gameFields = "parent_game,name,game_type,cover.url,first_release_date,summary,platforms.name,total_rating_count"
@@ -94,6 +99,22 @@ func (c *Client) GameByID(ctx context.Context, id int) (Game, error) {
 	return games[0], nil
 }
 
+// GamesByIDs returns the games with the given IGDB IDs, in requests of at most batchSize IDs. IGDB IDs without a game
+// are left out of the result, so the result can be shorter than ids. No IDs gives no request and no games. Returns an
+// error if a request fails.
+func (c *Client) GamesByIDs(ctx context.Context, ids []int) ([]Game, error) {
+	var games []Game
+	for chunk := range slices.Chunk(ids, batchSize) {
+		body := fmt.Sprintf(`where id = (%s); fields %s; limit %d;`, idList(chunk), gameFields, batchSize)
+		var page []Game
+		if err := c.query(ctx, "/games", body, &page); err != nil {
+			return nil, fmt.Errorf("query games: %w", err)
+		}
+		games = append(games, page...)
+	}
+	return games, nil
+}
+
 // DLCs returns the DLC of the game with the given IGDB ID (types in DLCGameTypes). A game without DLC gives an empty
 // slice, not an error.
 func (c *Client) DLCs(ctx context.Context, parentID int) ([]Game, error) {
@@ -105,4 +126,34 @@ func (c *Client) DLCs(ctx context.Context, parentID int) ([]Game, error) {
 	}
 
 	return dlcs, nil
+}
+
+// DLCsOfGames returns the DLC (types in DLCGameTypes) of the games with the given IGDB IDs. Each DLC has the IGDB ID of
+// its game in ParentGameID. It asks for at most batchSize parents per request, and pages through the results in pages
+// of batchSize. No IDs gives no request and no DLC. Returns an error if a request fails.
+func (c *Client) DLCsOfGames(ctx context.Context, parentIDs []int) ([]Game, error) {
+	var dlcs []Game
+	for chunk := range slices.Chunk(parentIDs, batchSize) {
+		for offset := 0; ; offset += batchSize {
+			body := fmt.Sprintf(`where parent_game = (%s) & game_type = (%s); fields %s; sort id asc; limit %d; offset %d;`, idList(chunk), gameTypeFilter(DLCGameTypes), gameFields, batchSize, offset)
+			var page []Game
+			if err := c.query(ctx, "/games", body, &page); err != nil {
+				return nil, fmt.Errorf("query DLCs: %w", err)
+			}
+			dlcs = append(dlcs, page...)
+			if len(page) < batchSize {
+				break
+			}
+		}
+	}
+	return dlcs, nil
+}
+
+// idList returns ids as a comma-separated list for an APICalypse filter, for example "1942,13166".
+func idList(ids []int) string {
+	strIDs := make([]string, len(ids))
+	for i, id := range ids {
+		strIDs[i] = strconv.Itoa(id)
+	}
+	return strings.Join(strIDs, ",")
 }
