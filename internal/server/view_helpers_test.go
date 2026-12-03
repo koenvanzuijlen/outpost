@@ -117,6 +117,29 @@ func TestDateInputValue(t *testing.T) {
 	}
 }
 
+func TestDateTimeLabel(t *testing.T) {
+	amsterdam, err := time.LoadLocation("Europe/Amsterdam")
+	if err != nil {
+		t.Fatalf("time.LoadLocation() failed: %v", err)
+	}
+	tests := []struct {
+		name string
+		time time.Time
+		want string
+	}{
+		{"UTC", time.Date(2026, time.December, 2, 4, 5, 0, 0, time.UTC), "2 December 2026, 04:05"},
+		{"Amsterdam", time.Date(2026, time.January, 9, 18, 30, 0, 0, amsterdam), "9 January 2026, 18:30"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := dateTimeLabel(tt.time); got != tt.want {
+				t.Errorf("dateTimeLabel() = %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
+
 // TestRatingScore checks that the score shows half stars and drops the trailing zeros of whole stars.
 func TestRatingScore(t *testing.T) {
 	tests := []struct {
