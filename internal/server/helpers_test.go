@@ -31,6 +31,7 @@ type fakeIGDB struct {
 	searchErr     error
 	game          igdb.Game
 	gameErr       error
+	gameCalls     int
 	dlcs          []igdb.Game
 	dlcsErr       error
 	dlcsCalls     int
@@ -48,8 +49,9 @@ func (c *fakeIGDB) SearchGames(_ context.Context, _ string) ([]igdb.Game, error)
 	return c.searchResults, c.searchErr
 }
 
-// GameByID returns the configured game and error, whatever the ID.
+// GameByID counts the call and returns the configured game and error, whatever the ID.
 func (c *fakeIGDB) GameByID(_ context.Context, _ int) (igdb.Game, error) {
+	c.gameCalls++
 	return c.game, c.gameErr
 }
 

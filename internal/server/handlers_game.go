@@ -86,10 +86,11 @@ func (server *Server) fetchGame(ctx context.Context, igdbID int64) error {
 	return nil
 }
 
-// handleGame renders the game page of any game: from the library, the wishlist, or only the catalog. Every view fetches
-// the game from IGDB and caches it with its platforms; if that fails, the cached data is shown, or 404 (unknown to
-// IGDB) or 500 when there is none. On the first view of a base game it fetches and caches its DLC; if that fails, the
-// error is logged and the page renders without DLC. It also lists the lists of the user for the section "Your lists".
+// handleGame renders the game page of any game: from the library, the wishlist, or only the catalog. It shows the
+// cached game; the scheduled refresh keeps it current. A game that isn't in the catalog is fetched from IGDB and cached
+// first: 404 if IGDB doesn't know it, 500 if IGDB fails. On the first view of a base game it fetches and caches its
+// DLC; if that fails, the error is logged and the page renders without DLC. It also lists the lists of the user for the
+// section "Your lists". It reads path value igdbID.
 func (server *Server) handleGame(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID := currentUser(r).ID
@@ -101,29 +102,28 @@ func (server *Server) handleGame(w http.ResponseWriter, r *http.Request) {
 	}
 
 	details, err := server.store.GetGame(ctx, userID, igdbID)
-	if err != nil && !errors.Is(err, database.ErrGameNotInCatalog) {
-		server.logger.Error("failed to get game", "error", err)
-		server.renderServerError(w, r)
-		return
-	}
-	cached := err == nil
-
-	fetchErr := server.fetchGame(ctx, igdbID)
 	switch {
-	case fetchErr == nil:
+	case err == nil:
+		// Game found in the catalog, proceed.
+	case errors.Is(err, database.ErrGameNotInCatalog):
+		fetchErr := server.fetchGame(ctx, igdbID)
+		if errors.Is(fetchErr, igdb.ErrGameNotFound) {
+			server.renderError(w, r, http.StatusNotFound, "Game not found")
+			return
+		}
+		if fetchErr != nil {
+			server.logger.Error("failed to fetch game", "igdb_id", igdbID, "error", fetchErr)
+			server.renderServerError(w, r)
+			return
+		}
 		details, err = server.store.GetGame(ctx, userID, igdbID)
 		if err != nil {
 			server.logger.Error("failed to get game", "error", err)
 			server.renderServerError(w, r)
 			return
 		}
-	case cached:
-		server.logger.Warn("failed to refresh game, showing cached data", "igdb_id", igdbID, "error", fetchErr)
-	case errors.Is(fetchErr, igdb.ErrGameNotFound):
-		server.renderError(w, r, http.StatusNotFound, "Game not found")
-		return
 	default:
-		server.logger.Error("failed to fetch game", "igdb_id", igdbID, "error", fetchErr)
+		server.logger.Error("failed to get game", "error", err)
 		server.renderServerError(w, r)
 		return
 	}

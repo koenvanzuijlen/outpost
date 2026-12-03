@@ -154,15 +154,21 @@ func TestHandleGameWithoutReleaseDate(t *testing.T) {
 	assertBodyNotContains(t, w, "<time")
 }
 
-func TestHandleGameCachedIGDBError(t *testing.T) {
+func TestHandleGameCached(t *testing.T) {
 	server := newTestServer(t)
 	fake := &fakeIGDB{game: loadIGDBGame(t, "game_by_id.json")}
 	server.igdbClient = fake
 	getTestGamePage(t, server)
+	if fake.gameCalls != 1 {
+		t.Fatalf("first view: GameByID() calls = %d, want %d", fake.gameCalls, 1)
+	}
 
 	fake.gameErr = errors.New("down")
 	w := getTestGamePage(t, server)
 	assertBodyContains(t, w, "The Witcher 3: Wild Hunt")
+	if fake.gameCalls != 1 {
+		t.Errorf("second view: GameByID() calls = %d, want %d", fake.gameCalls, 1)
+	}
 }
 
 func TestHandleGameUncachedIGDBError(t *testing.T) {
