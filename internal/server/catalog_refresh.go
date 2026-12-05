@@ -9,13 +9,18 @@ import (
 	"github.com/koenvanzuijlen/outpost/internal/database"
 )
 
-// RefreshCatalog refreshes every game in the catalog from IGDB, with its platforms, and the DLC list of every base
-// game. A game that IGDB doesn't return keeps its cached data. The first error stops the refresh; the games saved
-// before it keep their new data. Returns an error if the catalog can't be read, an IGDB request fails or a game can't
-// be saved.
+// RefreshCatalog deletes the unused games from the catalog, then refreshes every other game from IGDB, with its
+// platforms, and the DLC list of every base game. A game that IGDB doesn't return keeps its cached data. The first
+// error stops the refresh; the games saved before it keep their new data. Returns an error if the unused games can't
+// be deleted, the catalog can't be read, an IGDB request fails or a game can't be saved.
 func (server *Server) RefreshCatalog(ctx context.Context) error {
 	started := time.Now()
 	fetchedAt := server.now().UTC()
+
+	deleted, err := server.store.DeleteUnusedGames(ctx)
+	if err != nil {
+		return fmt.Errorf("delete unused games: %w", err)
+	}
 
 	catalogIDs, err := server.store.ListCatalogIGDBIDs(ctx)
 	if err != nil {
@@ -66,6 +71,8 @@ func (server *Server) RefreshCatalog(ctx context.Context) error {
 
 	server.logger.Info(
 		"Refreshed game data",
+		"deleted",
+		deleted,
 		"games",
 		len(games),
 		"missing",
