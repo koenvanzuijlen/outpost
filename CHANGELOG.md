@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.3.0](https://github.com/koenvanzuijlen/outpost/compare/v1.2.0...v1.3.0) (2026-12-05)
+
+
+### Features
+
+* **game:** delete unused games from the catalog before each refresh ([#79](https://github.com/koenvanzuijlen/outpost/issues/79)) ([bfed18e](https://github.com/koenvanzuijlen/outpost/commit/bfed18e95980b32bcbeef2092b4d3554fa31789e))
+* **game:** refresh the game data from IGDB on a schedule ([#75](https://github.com/koenvanzuijlen/outpost/issues/75)) ([688ba70](https://github.com/koenvanzuijlen/outpost/commit/688ba70f2cac13ee9e8f692af2ce6093f26b7055))
+
 ## [1.2.0](https://github.com/koenvanzuijlen/outpost/compare/v1.1.0...v1.2.0) (2026-11-30)
 
 
