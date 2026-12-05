@@ -12,10 +12,11 @@ import (
 )
 
 const createGameListItem = `-- name: CreateGameListItem :exec
-INSERT INTO game_list_items(game_list_id, game_id, added_at)
-    VALUES (?, ?, ?)
-ON CONFLICT (game_list_id, game_id)
-    DO NOTHING
+INSERT INTO
+  game_list_items (game_list_id, game_id, added_at)
+VALUES
+  (?, ?, ?)
+ON CONFLICT (game_list_id, game_id) DO NOTHING
 `
 
 type CreateGameListItemParams struct {
@@ -31,21 +32,24 @@ func (q *Queries) CreateGameListItem(ctx context.Context, arg CreateGameListItem
 
 const deleteGameListItems = `-- name: DeleteGameListItems :exec
 DELETE FROM game_list_items
-WHERE game_list_id IN (
-        SELECT
-            gl.id
-        FROM
-            game_lists gl
-        WHERE
-            gl.id = ?1
-            AND gl.user_id = ?2)
-    AND game_id IN (
-        SELECT
-            g.id
-        FROM
-            games g
-        WHERE
-            g.igdb_id IN (/*SLICE:igdb_ids*/?))
+WHERE
+  game_list_id IN (
+    SELECT
+      gl.id
+    FROM
+      game_lists gl
+    WHERE
+      gl.id = ?1
+      AND gl.user_id = ?2
+  )
+  AND game_id IN (
+    SELECT
+      g.id
+    FROM
+      games g
+    WHERE
+      g.igdb_id IN (/*SLICE:igdb_ids*/?)
+  )
 `
 
 type DeleteGameListItemsParams struct {
@@ -73,23 +77,25 @@ func (q *Queries) DeleteGameListItems(ctx context.Context, arg DeleteGameListIte
 
 const listGameListEntries = `-- name: ListGameListEntries :many
 SELECT
-    g.id, g.igdb_id, g.fetched_at, g.dlcs_fetched_at, g.parent_igdb_id, g.title, g.game_type, g.cover_url, g.released_at, g.summary,
-    gli.added_at,
-    ug.status,
-    ug.rating
+  g.id, g.igdb_id, g.fetched_at, g.dlcs_fetched_at, g.parent_igdb_id, g.title, g.game_type, g.cover_url, g.released_at, g.summary,
+  gli.added_at,
+  ug.status,
+  ug.rating
 FROM
-    game_list_items gli
-    JOIN game_lists gl ON gl.id = gli.game_list_id
-    JOIN games g ON g.id = gli.game_id
-    LEFT JOIN user_games ug ON ug.game_id = gli.game_id
-        AND ug.user_id = gl.user_id
-        AND NOT ug.wishlisted
+  game_list_items gli
+  JOIN game_lists gl ON gl.id = gli.game_list_id
+  JOIN games g ON g.id = gli.game_id
+  LEFT JOIN user_games ug ON (
+    ug.game_id = gli.game_id
+    AND ug.user_id = gl.user_id
+    AND NOT ug.wishlisted
+  )
 WHERE
-    gli.game_list_id = ?1
-    AND gl.user_id = ?2
+  gli.game_list_id = ?1
+  AND gl.user_id = ?2
 ORDER BY
-    g.title,
-    g.igdb_id
+  g.title,
+  g.igdb_id
 `
 
 type ListGameListEntriesParams struct {
@@ -143,18 +149,18 @@ func (q *Queries) ListGameListEntries(ctx context.Context, arg ListGameListEntri
 
 const listGameListItemCoversForUser = `-- name: ListGameListItemCoversForUser :many
 SELECT
-    gli.game_list_id,
-    g.cover_url
+  gli.game_list_id,
+  g.cover_url
 FROM
-    game_list_items gli
-    JOIN game_lists gl ON gl.id = gli.game_list_id
-    JOIN games g ON g.id = gli.game_id
+  game_list_items gli
+  JOIN game_lists gl ON gl.id = gli.game_list_id
+  JOIN games g ON g.id = gli.game_id
 WHERE
-    gl.user_id = ?
+  gl.user_id = ?
 ORDER BY
-    gli.added_at DESC,
-    g.title,
-    g.igdb_id
+  gli.added_at DESC,
+  g.title,
+  g.igdb_id
 `
 
 type ListGameListItemCoversForUserRow struct {
@@ -187,18 +193,18 @@ func (q *Queries) ListGameListItemCoversForUser(ctx context.Context, userID int6
 
 const listGameListItemsForUser = `-- name: ListGameListItemsForUser :many
 SELECT
-    gli.game_list_id,
-    gli.added_at,
-    g.id, g.igdb_id, g.fetched_at, g.dlcs_fetched_at, g.parent_igdb_id, g.title, g.game_type, g.cover_url, g.released_at, g.summary
+  gli.game_list_id,
+  gli.added_at,
+  g.id, g.igdb_id, g.fetched_at, g.dlcs_fetched_at, g.parent_igdb_id, g.title, g.game_type, g.cover_url, g.released_at, g.summary
 FROM
-    game_list_items gli
-    JOIN game_lists gl ON gl.id = gli.game_list_id
-    JOIN games g ON g.id = gli.game_id
+  game_list_items gli
+  JOIN game_lists gl ON gl.id = gli.game_list_id
+  JOIN games g ON g.id = gli.game_id
 WHERE
-    gl.user_id = ?
+  gl.user_id = ?
 ORDER BY
-    g.title,
-    g.igdb_id
+  g.title,
+  g.igdb_id
 `
 
 type ListGameListItemsForUserRow struct {

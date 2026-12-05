@@ -11,11 +11,11 @@ import (
 
 const countUsersWithRole = `-- name: CountUsersWithRole :one
 SELECT
-    COUNT(*)
+  COUNT(*)
 FROM
-    users
+  users
 WHERE
-    role = ?
+  role = ?
 `
 
 func (q *Queries) CountUsersWithRole(ctx context.Context, role string) (int64, error) {
@@ -27,7 +27,8 @@ func (q *Queries) CountUsersWithRole(ctx context.Context, role string) (int64, e
 
 const deleteUser = `-- name: DeleteUser :execrows
 DELETE FROM users
-WHERE id = ?
+WHERE
+  id = ?
 `
 
 func (q *Queries) DeleteUser(ctx context.Context, id int64) (int64, error) {
@@ -40,11 +41,11 @@ func (q *Queries) DeleteUser(ctx context.Context, id int64) (int64, error) {
 
 const getUserByID = `-- name: GetUserByID :one
 SELECT
-    id, username, password_hash, role, time_zone, theme
+  id, username, password_hash, role, time_zone, theme
 FROM
-    users
+  users
 WHERE
-    id = ?
+  id = ?
 `
 
 func (q *Queries) GetUserByID(ctx context.Context, id int64) (User, error) {
@@ -63,11 +64,11 @@ func (q *Queries) GetUserByID(ctx context.Context, id int64) (User, error) {
 
 const getUserByUsername = `-- name: GetUserByUsername :one
 SELECT
-    id, username, password_hash, role, time_zone, theme
+  id, username, password_hash, role, time_zone, theme
 FROM
-    users
+  users
 WHERE
-    username = ?
+  username = ?
 `
 
 func (q *Queries) GetUserByUsername(ctx context.Context, username string) (User, error) {
@@ -85,10 +86,12 @@ func (q *Queries) GetUserByUsername(ctx context.Context, username string) (User,
 }
 
 const insertUser = `-- name: InsertUser :one
-INSERT INTO users(username, password_hash, role)
-    VALUES (?, ?, ?)
+INSERT INTO
+  users (username, password_hash, role)
+VALUES
+  (?, ?, ?)
 RETURNING
-    id, username, password_hash, role, time_zone, theme
+  id, username, password_hash, role, time_zone, theme
 `
 
 type InsertUserParams struct {
@@ -113,11 +116,11 @@ func (q *Queries) InsertUser(ctx context.Context, arg InsertUserParams) (User, e
 
 const listUsers = `-- name: ListUsers :many
 SELECT
-    id, username, password_hash, role, time_zone, theme
+  id, username, password_hash, role, time_zone, theme
 FROM
-    users
+  users
 ORDER BY
-    username ASC
+  username ASC
 `
 
 func (q *Queries) ListUsers(ctx context.Context) ([]User, error) {
@@ -151,12 +154,11 @@ func (q *Queries) ListUsers(ctx context.Context) ([]User, error) {
 }
 
 const updatePasswordHash = `-- name: UpdatePasswordHash :execrows
-UPDATE
-    users
+UPDATE users
 SET
-    password_hash = ?
+  password_hash = ?
 WHERE
-    id = ?
+  id = ?
 `
 
 type UpdatePasswordHashParams struct {
@@ -173,14 +175,13 @@ func (q *Queries) UpdatePasswordHash(ctx context.Context, arg UpdatePasswordHash
 }
 
 const updateUserForSetup = `-- name: UpdateUserForSetup :execrows
-UPDATE
-    users
+UPDATE users
 SET
-    username = ?,
-    password_hash = ?,
-    role = ?
+  username = ?,
+  password_hash = ?,
+  role = ?
 WHERE
-    id = ?
+  id = ?
 `
 
 type UpdateUserForSetupParams struct {
@@ -204,12 +205,11 @@ func (q *Queries) UpdateUserForSetup(ctx context.Context, arg UpdateUserForSetup
 }
 
 const updateUserRole = `-- name: UpdateUserRole :execrows
-UPDATE
-    users
+UPDATE users
 SET
-    role = ?
+  role = ?
 WHERE
-    id = ?
+  id = ?
 `
 
 type UpdateUserRoleParams struct {
@@ -226,12 +226,11 @@ func (q *Queries) UpdateUserRole(ctx context.Context, arg UpdateUserRoleParams) 
 }
 
 const updateUserTheme = `-- name: UpdateUserTheme :execrows
-UPDATE
-    users
+UPDATE users
 SET
-    theme = ?
+  theme = ?
 WHERE
-    id = ?
+  id = ?
 `
 
 type UpdateUserThemeParams struct {
@@ -248,12 +247,11 @@ func (q *Queries) UpdateUserTheme(ctx context.Context, arg UpdateUserThemeParams
 }
 
 const updateUserTimeZone = `-- name: UpdateUserTimeZone :execrows
-UPDATE
-    users
+UPDATE users
 SET
-    time_zone = ?
+  time_zone = ?
 WHERE
-    id = ?
+  id = ?
 `
 
 type UpdateUserTimeZoneParams struct {
@@ -270,12 +268,11 @@ func (q *Queries) UpdateUserTimeZone(ctx context.Context, arg UpdateUserTimeZone
 }
 
 const updateUsername = `-- name: UpdateUsername :execrows
-UPDATE
-    users
+UPDATE users
 SET
-    username = ?
+  username = ?
 WHERE
-    id = ?
+  id = ?
 `
 
 type UpdateUsernameParams struct {

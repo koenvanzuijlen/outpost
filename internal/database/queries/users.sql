@@ -1,92 +1,88 @@
 -- name: GetUserByID :one
 SELECT
-    *
+  *
 FROM
-    users
+  users
 WHERE
-    id = ?;
+  id = ?;
 
 -- name: GetUserByUsername :one
 SELECT
-    *
+  *
 FROM
-    users
+  users
 WHERE
-    username = ?;
+  username = ?;
 
 -- name: CountUsersWithRole :one
 SELECT
-    COUNT(*)
+  COUNT(*)
 FROM
-    users
+  users
 WHERE
-    role = ?;
+  role = ?;
 
 -- name: ListUsers :many
 SELECT
-    *
+  *
 FROM
-    users
+  users
 ORDER BY
-    username ASC;
+  username ASC;
 
 -- name: InsertUser :one
-INSERT INTO users(username, password_hash, role)
-    VALUES (?, ?, ?)
+INSERT INTO
+  users (username, password_hash, role)
+VALUES
+  (?, ?, ?)
 RETURNING
-    *;
+  *;
 
 -- name: UpdateUsername :execrows
-UPDATE
-    users
+UPDATE users
 SET
-    username = ?
+  username = ?
 WHERE
-    id = ?;
+  id = ?;
 
 -- name: UpdatePasswordHash :execrows
-UPDATE
-    users
+UPDATE users
 SET
-    password_hash = ?
+  password_hash = ?
 WHERE
-    id = ?;
+  id = ?;
 
 -- name: UpdateUserRole :execrows
-UPDATE
-    users
+UPDATE users
 SET
-    role = ?
+  role = ?
 WHERE
-    id = ?;
+  id = ?;
 
 -- name: UpdateUserTimeZone :execrows
-UPDATE
-    users
+UPDATE users
 SET
-    time_zone = ?
+  time_zone = ?
 WHERE
-    id = ?;
+  id = ?;
 
 -- name: UpdateUserTheme :execrows
-UPDATE
-    users
+UPDATE users
 SET
-    theme = ?
+  theme = ?
 WHERE
-    id = ?;
+  id = ?;
 
 -- name: UpdateUserForSetup :execrows
-UPDATE
-    users
+UPDATE users
 SET
-    username = ?,
-    password_hash = ?,
-    role = ?
+  username = ?,
+  password_hash = ?,
+  role = ?
 WHERE
-    id = ?;
+  id = ?;
 
 -- name: DeleteUser :execrows
 DELETE FROM users
-WHERE id = ?;
-
+WHERE
+  id = ?;

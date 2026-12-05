@@ -25,18 +25,18 @@ docker build --build-arg VERSION=1.2.3 -t outpost .
 
 ## Tasks
 
-| Task                   | What it does                                        |
-| ---------------------- | --------------------------------------------------- |
-| `mise run test`        | Runs all tests with the race detector.              |
-| `mise run lint`        | Runs golangci-lint.                                 |
-| `mise run vulncheck`   | Checks for known vulnerabilities with govulncheck.  |
-| `mise run gen-sql`     | Generates the query code in `dbgen` with sqlc.      |
-| `mise run gen-templ`   | Generates the Go code of the templ components.      |
-| `mise run gen-icons`   | Copies the Lucide icons in `icons.txt`.             |
-| `mise run templ-fmt`   | Formats the templ files. Requires Prettier.         |
-| `mise run fmt`         | Formats CSS, Markdown, YAML and JSON with Prettier. |
-| `mise run fmt-check`   | Checks the formatting of these files with Prettier. |
-| `mise run migrate-new` | Creates a new migration.                            |
+| Task                   | What it does                                             |
+| ---------------------- | -------------------------------------------------------- |
+| `mise run test`        | Runs all tests with the race detector.                   |
+| `mise run lint`        | Runs golangci-lint.                                      |
+| `mise run vulncheck`   | Checks for known vulnerabilities with govulncheck.       |
+| `mise run gen-sql`     | Generates the query code in `dbgen` with sqlc.           |
+| `mise run gen-templ`   | Generates the Go code of the templ components.           |
+| `mise run gen-icons`   | Copies the Lucide icons in `icons.txt`.                  |
+| `mise run templ-fmt`   | Formats the templ files. Requires Prettier.              |
+| `mise run fmt`         | Formats CSS, Markdown, YAML, JSON and SQL with Prettier. |
+| `mise run fmt-check`   | Checks the formatting of these files with Prettier.      |
+| `mise run migrate-new` | Creates a new migration.                                 |
 
 CI runs the tests, lint, `templ generate`, `templ fmt`, `sqlc diff` and Prettier on every pull request. Run them before you push.
 
@@ -50,6 +50,16 @@ CI runs the tests, lint, `templ generate`, `templ fmt`, `sqlc diff` and Prettier
 ## Migrations
 
 Migrations are in `internal/database/migrations`. A migration on `main` never changes: CI fails a pull request that edits, deletes or renames one. Add a new migration with `mise run migrate-new <name>`. Outpost backs up the database before it runs new migrations.
+
+`mise run fmt` formats new migrations. `.prettierignore` lists the migrations that are older than the SQL formatting, so Prettier does not change them. When an update of Prettier or `prettier-plugin-sql` changes the layout of a migration on `main`, add that migration to `.prettierignore`.
+
+## SQL formatting
+
+Prettier formats the queries and the migrations with `prettier-plugin-sql`. `.prettierrc.json` holds the options. The option `paramTypes` marks `sqlc.arg(…)`, `sqlc.embed(…)` and `sqlc.slice(…)` as parameters, so the formatter does not put a space before the parenthesis. sqlc does not recognize these calls with a space.
+
+Put the conditions of a join with more than one condition in parentheses, so the formatter indents them.
+
+After a change to a query, run `mise run fmt`, then `mise run gen-sql`. sqlc copies the query text into `dbgen`, so a new layout also changes the generated code.
 
 ## Icons
 

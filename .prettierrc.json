@@ -1,1 +1,14 @@
-{}
+{
+  "plugins": ["prettier-plugin-sql"],
+  "overrides": [
+    {
+      "files": "*.sql",
+      "options": {
+        "language": "sqlite",
+        "keywordCase": "upper",
+        "logicalOperatorNewline": "before",
+        "paramTypes": "{positional: true, named: [':', '@', '$'], custom: [{regex: 'sqlc\\\\.[a-z]+\\\\([^)]*\\\\)'}]}"
+      }
+    }
+  ]
+}

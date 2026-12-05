@@ -10,10 +10,12 @@ import (
 )
 
 const createGameList = `-- name: CreateGameList :one
-INSERT INTO game_lists(user_id, name, description)
-    VALUES (?, ?, ?)
+INSERT INTO
+  game_lists (user_id, name, description)
+VALUES
+  (?, ?, ?)
 RETURNING
-    id, user_id, name, description
+  id, user_id, name, description
 `
 
 type CreateGameListParams struct {
@@ -36,8 +38,9 @@ func (q *Queries) CreateGameList(ctx context.Context, arg CreateGameListParams) 
 
 const deleteGameList = `-- name: DeleteGameList :exec
 DELETE FROM game_lists
-WHERE id = ?
-    AND user_id = ?
+WHERE
+  id = ?
+  AND user_id = ?
 `
 
 type DeleteGameListParams struct {
@@ -52,12 +55,12 @@ func (q *Queries) DeleteGameList(ctx context.Context, arg DeleteGameListParams) 
 
 const getGameList = `-- name: GetGameList :one
 SELECT
-    id, user_id, name, description
+  id, user_id, name, description
 FROM
-    game_lists
+  game_lists
 WHERE
-    id = ?
-    AND user_id = ?
+  id = ?
+  AND user_id = ?
 `
 
 type GetGameListParams struct {
@@ -79,17 +82,17 @@ func (q *Queries) GetGameList(ctx context.Context, arg GetGameListParams) (GameL
 
 const listGameListsForGame = `-- name: ListGameListsForGame :many
 SELECT
-    gl.id, gl.user_id, gl.name, gl.description,
-    gli.game_id IS NOT NULL AS has_game
+  gl.id, gl.user_id, gl.name, gl.description,
+  gli.game_id IS NOT NULL AS has_game
 FROM
-    game_lists gl
-    LEFT JOIN game_list_items gli ON gl.id = gli.game_list_id
-        AND gli.game_id = ?1
+  game_lists gl
+  LEFT JOIN game_list_items gli ON gl.id = gli.game_list_id
+  AND gli.game_id = ?1
 WHERE
-    gl.user_id = ?2
+  gl.user_id = ?2
 ORDER BY
-    gl.name,
-    gl.id
+  gl.name,
+  gl.id
 `
 
 type ListGameListsForGameParams struct {
@@ -133,14 +136,14 @@ func (q *Queries) ListGameListsForGame(ctx context.Context, arg ListGameListsFor
 
 const listGameListsForUser = `-- name: ListGameListsForUser :many
 SELECT
-    id, user_id, name, description
+  id, user_id, name, description
 FROM
-    game_lists
+  game_lists
 WHERE
-    user_id = ?
+  user_id = ?
 ORDER BY
-    name,
-    id
+  name,
+  id
 `
 
 func (q *Queries) ListGameListsForUser(ctx context.Context, userID int64) ([]GameList, error) {
@@ -172,14 +175,13 @@ func (q *Queries) ListGameListsForUser(ctx context.Context, userID int64) ([]Gam
 }
 
 const updateGameList = `-- name: UpdateGameList :execrows
-UPDATE
-    game_lists
+UPDATE game_lists
 SET
-    name = ?,
-    description = ?
+  name = ?,
+  description = ?
 WHERE
-    id = ?
-    AND user_id = ?
+  id = ?
+  AND user_id = ?
 `
 
 type UpdateGameListParams struct {

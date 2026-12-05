@@ -11,10 +11,11 @@ import (
 )
 
 const createGamePlatform = `-- name: CreateGamePlatform :exec
-INSERT INTO game_platforms(game_id, platform_id)
-    VALUES (?, ?)
-ON CONFLICT (game_id, platform_id)
-    DO NOTHING
+INSERT INTO
+  game_platforms (game_id, platform_id)
+VALUES
+  (?, ?)
+ON CONFLICT (game_id, platform_id) DO NOTHING
 `
 
 type CreateGamePlatformParams struct {
@@ -29,7 +30,8 @@ func (q *Queries) CreateGamePlatform(ctx context.Context, arg CreateGamePlatform
 
 const deleteGamePlatforms = `-- name: DeleteGamePlatforms :exec
 DELETE FROM game_platforms
-WHERE game_id = ?
+WHERE
+  game_id = ?
 `
 
 func (q *Queries) DeleteGamePlatforms(ctx context.Context, gameID int64) error {
@@ -39,11 +41,11 @@ func (q *Queries) DeleteGamePlatforms(ctx context.Context, gameID int64) error {
 
 const getPlatformByIGDBID = `-- name: GetPlatformByIGDBID :one
 SELECT
-    id, igdb_id, fetched_at, name
+  id, igdb_id, fetched_at, name
 FROM
-    platforms
+  platforms
 WHERE
-    igdb_id = ?
+  igdb_id = ?
 `
 
 func (q *Queries) GetPlatformByIGDBID(ctx context.Context, igdbID int64) (Platform, error) {
@@ -60,14 +62,14 @@ func (q *Queries) GetPlatformByIGDBID(ctx context.Context, igdbID int64) (Platfo
 
 const listPlatformsForGame = `-- name: ListPlatformsForGame :many
 SELECT
-    p.id, p.igdb_id, p.fetched_at, p.name
+  p.id, p.igdb_id, p.fetched_at, p.name
 FROM
-    platforms p
-    JOIN game_platforms gp ON gp.platform_id = p.id
+  platforms p
+  JOIN game_platforms gp ON gp.platform_id = p.id
 WHERE
-    gp.game_id = ?
+  gp.game_id = ?
 ORDER BY
-    p.name
+  p.name
 `
 
 func (q *Queries) ListPlatformsForGame(ctx context.Context, gameID int64) ([]Platform, error) {
@@ -100,17 +102,17 @@ func (q *Queries) ListPlatformsForGame(ctx context.Context, gameID int64) ([]Pla
 
 const listPlatformsForOwnedDLC = `-- name: ListPlatformsForOwnedDLC :many
 SELECT
-    p.id, p.igdb_id, p.fetched_at, p.name
+  p.id, p.igdb_id, p.fetched_at, p.name
 FROM
-    owned_dlc od
-    JOIN owned_copies oc ON oc.id = od.owned_copy_id
-    JOIN user_games ug ON ug.id = oc.user_game_id
-    JOIN platforms p ON p.id = oc.platform_id
+  owned_dlc od
+  JOIN owned_copies oc ON oc.id = od.owned_copy_id
+  JOIN user_games ug ON ug.id = oc.user_game_id
+  JOIN platforms p ON p.id = oc.platform_id
 WHERE
-    od.dlc_game_id = ?
-    AND ug.user_id = ?
+  od.dlc_game_id = ?
+  AND ug.user_id = ?
 ORDER BY
-    p.name
+  p.name
 `
 
 type ListPlatformsForOwnedDLCParams struct {
@@ -148,14 +150,14 @@ func (q *Queries) ListPlatformsForOwnedDLC(ctx context.Context, arg ListPlatform
 
 const listPlatformsForUserGameID = `-- name: ListPlatformsForUserGameID :many
 SELECT
-    p.id, p.igdb_id, p.fetched_at, p.name
+  p.id, p.igdb_id, p.fetched_at, p.name
 FROM
-    platforms p
-    JOIN owned_copies oc ON oc.platform_id = p.id
+  platforms p
+  JOIN owned_copies oc ON oc.platform_id = p.id
 WHERE
-    oc.user_game_id = ?
+  oc.user_game_id = ?
 ORDER BY
-    p.name
+  p.name
 `
 
 func (q *Queries) ListPlatformsForUserGameID(ctx context.Context, userGameID int64) ([]Platform, error) {
@@ -187,14 +189,16 @@ func (q *Queries) ListPlatformsForUserGameID(ctx context.Context, userGameID int
 }
 
 const upsertPlatform = `-- name: UpsertPlatform :one
-INSERT INTO platforms(igdb_id, fetched_at, name)
-    VALUES (?, ?, ?)
-ON CONFLICT (igdb_id)
-    DO UPDATE SET
-        fetched_at = excluded.fetched_at,
-        name = excluded.name
-    RETURNING
-        id, igdb_id, fetched_at, name
+INSERT INTO
+  platforms (igdb_id, fetched_at, name)
+VALUES
+  (?, ?, ?)
+ON CONFLICT (igdb_id) DO UPDATE
+SET
+  fetched_at = excluded.fetched_at,
+  name = excluded.name
+RETURNING
+  id, igdb_id, fetched_at, name
 `
 
 type UpsertPlatformParams struct {

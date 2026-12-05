@@ -10,10 +10,12 @@ import (
 )
 
 const createOwnedCopy = `-- name: CreateOwnedCopy :one
-INSERT INTO owned_copies(user_game_id, platform_id)
-    VALUES (?, ?)
+INSERT INTO
+  owned_copies (user_game_id, platform_id)
+VALUES
+  (?, ?)
 RETURNING
-    id, user_game_id, platform_id
+  id, user_game_id, platform_id
 `
 
 type CreateOwnedCopyParams struct {
@@ -30,14 +32,16 @@ func (q *Queries) CreateOwnedCopy(ctx context.Context, arg CreateOwnedCopyParams
 
 const deleteOwnedCopy = `-- name: DeleteOwnedCopy :execrows
 DELETE FROM owned_copies
-WHERE user_game_id = ?
-    AND platform_id =(
-        SELECT
-            id
-        FROM
-            platforms
-        WHERE
-            igdb_id = ?)
+WHERE
+  user_game_id = ?
+  AND platform_id = (
+    SELECT
+      id
+    FROM
+      platforms
+    WHERE
+      igdb_id = ?
+  )
 `
 
 type DeleteOwnedCopyParams struct {
@@ -55,18 +59,18 @@ func (q *Queries) DeleteOwnedCopy(ctx context.Context, arg DeleteOwnedCopyParams
 
 const listOwnedCopiesForUserID = `-- name: ListOwnedCopiesForUserID :many
 SELECT
-    oc.id,
-    oc.user_game_id,
-    p.id, p.igdb_id, p.fetched_at, p.name
+  oc.id,
+  oc.user_game_id,
+  p.id, p.igdb_id, p.fetched_at, p.name
 FROM
-    owned_copies oc
-    JOIN user_games ug ON ug.id = oc.user_game_id
-    JOIN platforms p ON p.id = oc.platform_id
+  owned_copies oc
+  JOIN user_games ug ON ug.id = oc.user_game_id
+  JOIN platforms p ON p.id = oc.platform_id
 WHERE
-    ug.user_id = ?
+  ug.user_id = ?
 ORDER BY
-    p.name,
-    p.igdb_id
+  p.name,
+  p.igdb_id
 `
 
 type ListOwnedCopiesForUserIDRow struct {
