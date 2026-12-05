@@ -11,6 +11,40 @@ import (
 	"time"
 )
 
+const deleteUnusedGames = `-- name: DeleteUnusedGames :execrows
+DELETE FROM games
+WHERE NOT EXISTS (
+        SELECT
+            1
+        FROM
+            games u
+        WHERE (u.id IN (
+                SELECT
+                    game_id
+                FROM
+                    user_games)
+                OR u.id IN (
+                    SELECT
+                        game_id
+                    FROM
+                        game_list_items)
+                    OR u.id IN (
+                        SELECT
+                            dlc_game_id
+                        FROM
+                            owned_dlc))
+                    AND (u.igdb_id IN (games.igdb_id, games.parent_igdb_id)
+                        OR u.parent_igdb_id IN (games.igdb_id, games.parent_igdb_id)))
+`
+
+func (q *Queries) DeleteUnusedGames(ctx context.Context) (int64, error) {
+	result, err := q.db.ExecContext(ctx, deleteUnusedGames)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
+}
+
 const getDLCGame = `-- name: GetDLCGame :one
 SELECT
     id, igdb_id, fetched_at, dlcs_fetched_at, parent_igdb_id, title, game_type, cover_url, released_at, summary

@@ -100,6 +100,84 @@ func TestListCatalogIGDBIDs(t *testing.T) {
 	}
 }
 
+func TestDeleteUnusedGames(t *testing.T) {
+	ctx := t.Context()
+	store := newTestStore(t)
+	now := time.Now().UTC()
+	released := time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC)
+
+	// 100 is in the library, with DLC 201.
+	addOwnedGame(t, store, 100)
+	if err := store.SaveDLCs(ctx, 100, []DLC{newDLC(201, 100, "DLC of library game", released)}, now); err != nil {
+		t.Fatalf("SaveDLCs(100) failed: %v", err)
+	}
+	// 101 is on the wishlist.
+	if err := store.AddToWishlist(ctx, newGameParams(101, "Wishlisted"), nil, 1, now); err != nil {
+		t.Fatalf("AddToWishlist() failed: %v", err)
+	}
+	// 102 is in a list.
+	list := createGameList(t, store, 1, "Favorites")
+	if err := store.AddToGameList(ctx, 1, list.ID, newGameParams(102, "Listed"), nil, now); err != nil {
+		t.Fatalf("AddToGameList(102) failed: %v", err)
+	}
+	// 103 was only viewed, with DLC 203.
+	if err := store.SaveGame(ctx, newGameParams(103, "Viewed"), nil); err != nil {
+		t.Fatalf("SaveGame(103) failed: %v", err)
+	}
+	if err := store.SaveDLCs(ctx, 103, []DLC{newDLC(203, 103, "DLC of viewed game", released)}, now); err != nil {
+		t.Fatalf("SaveDLCs(103) failed: %v", err)
+	}
+	// DLC 301 of base game 300 is in a list; 302 is the other DLC of 300.
+	if err := store.SaveGame(ctx, newGameParams(300, "Base of listed DLC"), nil); err != nil {
+		t.Fatalf("SaveGame(300) failed: %v", err)
+	}
+	dlc301 := newDLC(301, 300, "Listed DLC", released)
+	dlc302 := newDLC(302, 300, "Other DLC", released)
+	if err := store.SaveDLCs(ctx, 300, []DLC{dlc301, dlc302}, now); err != nil {
+		t.Fatalf("SaveDLCs(300) failed: %v", err)
+	}
+	if err := store.AddToGameList(ctx, 1, list.ID, dlc301.Game, nil, now); err != nil {
+		t.Fatalf("AddToGameList(301) failed: %v", err)
+	}
+
+	deleted, err := store.DeleteUnusedGames(ctx)
+	if err != nil {
+		t.Fatalf("DeleteUnusedGames() failed: %v", err)
+	}
+	if deleted != 2 {
+		t.Errorf("DeleteUnusedGames() = %d, want 2", deleted)
+	}
+
+	got, err := store.ListCatalogIGDBIDs(ctx)
+	if err != nil {
+		t.Fatalf("ListCatalogIGDBIDs() failed: %v", err)
+	}
+	want := []int64{100, 101, 102, 201, 300, 301, 302}
+	if !slices.Equal(got, want) {
+		t.Errorf("ListCatalogIGDBIDs() = %v, want %v", got, want)
+	}
+
+	deleted, err = store.DeleteUnusedGames(ctx)
+	if err != nil {
+		t.Fatalf("DeleteUnusedGames() second call failed: %v", err)
+	}
+	if deleted != 0 {
+		t.Errorf("DeleteUnusedGames() second call = %d, want 0", deleted)
+	}
+}
+
+func TestDeleteUnusedGamesEmpty(t *testing.T) {
+	store := newTestStore(t)
+
+	deleted, err := store.DeleteUnusedGames(t.Context())
+	if err != nil {
+		t.Fatalf("DeleteUnusedGames() failed: %v", err)
+	}
+	if deleted != 0 {
+		t.Errorf("DeleteUnusedGames() = %d, want 0", deleted)
+	}
+}
+
 func TestAddSavesPlatforms(t *testing.T) {
 	platforms := []dbgen.UpsertPlatformParams{newPlatformParams(6, "PC"), newPlatformParams(48, "PS4")}
 	tests := []struct {

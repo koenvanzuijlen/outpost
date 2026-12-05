@@ -15,6 +15,31 @@ FROM
 ORDER BY
     igdb_id;
 
+-- name: DeleteUnusedGames :execrows
+DELETE FROM games
+WHERE NOT EXISTS (
+        SELECT
+            1
+        FROM
+            games u
+        WHERE (u.id IN (
+                SELECT
+                    game_id
+                FROM
+                    user_games)
+                OR u.id IN (
+                    SELECT
+                        game_id
+                    FROM
+                        game_list_items)
+                    OR u.id IN (
+                        SELECT
+                            dlc_game_id
+                        FROM
+                            owned_dlc))
+                    AND (u.igdb_id IN (games.igdb_id, games.parent_igdb_id)
+                        OR u.parent_igdb_id IN (games.igdb_id, games.parent_igdb_id)));
+
 -- name: GetDLCGame :one
 SELECT
     *

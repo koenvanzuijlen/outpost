@@ -418,9 +418,9 @@ func (s *Store) EditLibraryGames(
 //   - A library DLC: its status, rating and playthroughs. Ownership of the DLC on the base game's copies is kept.
 //   - A wishlisted game: only the wishlist entry.
 //
-// Catalog data (games, platforms, cached DLC lists) is never deleted, so adding the game again needs no IGDB call for
-// its DLC. The game stays in the lists of the user. Returns ErrUserGameNotFound if the game isn't in the given list;
-// nothing is removed then.
+// Catalog data (games, platforms, cached DLC lists) stays until the next scheduled refresh deletes the games that
+// nobody uses (DeleteUnusedGames). The game stays in the lists of the user. Returns ErrUserGameNotFound if the game
+// isn't in the given list; nothing is removed then.
 func (s *Store) RemoveUserGame(ctx context.Context, userID, igdbID int64, wishlisted bool) error {
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {

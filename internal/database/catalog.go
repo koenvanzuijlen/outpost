@@ -72,3 +72,14 @@ func (s *Store) ListCatalogIGDBIDs(ctx context.Context) ([]int64, error) {
 	}
 	return igdbIDs, nil
 }
+
+// DeleteUnusedGames deletes the games that nobody uses from the catalog, with their platform links, and returns how
+// many it deleted. A game stays when a user has it in the library, on the wishlist or in a list, or owns it as DLC.
+// The DLC of such a game, its base game and the other DLC of that base game also stay, so their pages stay complete.
+func (s *Store) DeleteUnusedGames(ctx context.Context) (int64, error) {
+	rows, err := s.queries.DeleteUnusedGames(ctx)
+	if err != nil {
+		return 0, fmt.Errorf("delete unused games: %w", err)
+	}
+	return rows, nil
+}
