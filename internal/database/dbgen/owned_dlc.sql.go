@@ -11,10 +11,11 @@ import (
 )
 
 const createOwnedDLC = `-- name: CreateOwnedDLC :exec
-INSERT INTO owned_dlc(owned_copy_id, dlc_game_id)
-    VALUES (?, ?)
-ON CONFLICT
-    DO NOTHING
+INSERT INTO
+  owned_dlc (owned_copy_id, dlc_game_id)
+VALUES
+  (?, ?)
+ON CONFLICT DO NOTHING
 `
 
 type CreateOwnedDLCParams struct {
@@ -29,8 +30,9 @@ func (q *Queries) CreateOwnedDLC(ctx context.Context, arg CreateOwnedDLCParams) 
 
 const deleteOwnedDLC = `-- name: DeleteOwnedDLC :exec
 DELETE FROM owned_dlc
-WHERE owned_copy_id = ?
-    AND dlc_game_id = ?
+WHERE
+  owned_copy_id = ?
+  AND dlc_game_id = ?
 `
 
 type DeleteOwnedDLCParams struct {
@@ -45,19 +47,19 @@ func (q *Queries) DeleteOwnedDLC(ctx context.Context, arg DeleteOwnedDLCParams) 
 
 const getCopyDLC = `-- name: GetCopyDLC :one
 SELECT
-    oc.id AS owned_copy_id,
-    g.id AS dlc_game_id
+  oc.id AS owned_copy_id,
+  g.id AS dlc_game_id
 FROM
-    owned_copies oc
-    JOIN platforms p ON p.id = oc.platform_id
-    JOIN game_platforms gp ON gp.platform_id = oc.platform_id
-    JOIN games g ON g.id = gp.game_id
+  owned_copies oc
+  JOIN platforms p ON p.id = oc.platform_id
+  JOIN game_platforms gp ON gp.platform_id = oc.platform_id
+  JOIN games g ON g.id = gp.game_id
 WHERE
-    oc.user_game_id = ?1
-    AND p.igdb_id = ?2
-    AND g.igdb_id = ?3
-    AND g.parent_igdb_id = ?4
-    AND g.game_type IN (/*SLICE:game_types*/?)
+  oc.user_game_id = ?1
+  AND p.igdb_id = ?2
+  AND g.igdb_id = ?3
+  AND g.parent_igdb_id = ?4
+  AND g.game_type IN (/*SLICE:game_types*/?)
 `
 
 type GetCopyDLCParams struct {
@@ -96,23 +98,25 @@ func (q *Queries) GetCopyDLC(ctx context.Context, arg GetCopyDLCParams) (GetCopy
 
 const listOwnedCopyDLCs = `-- name: ListOwnedCopyDLCs :many
 SELECT
-    p.igdb_id AS platform_igdb_id,
-    g.id, g.igdb_id, g.fetched_at, g.dlcs_fetched_at, g.parent_igdb_id, g.title, g.game_type, g.cover_url, g.released_at, g.summary,
-    od.dlc_game_id IS NOT NULL AS owned
+  p.igdb_id AS platform_igdb_id,
+  g.id, g.igdb_id, g.fetched_at, g.dlcs_fetched_at, g.parent_igdb_id, g.title, g.game_type, g.cover_url, g.released_at, g.summary,
+  od.dlc_game_id IS NOT NULL AS owned
 FROM
-    owned_copies oc
-    JOIN platforms p ON p.id = oc.platform_id
-    JOIN game_platforms gp ON gp.platform_id = oc.platform_id
-    JOIN games g ON g.id = gp.game_id
-    LEFT JOIN owned_dlc od ON od.owned_copy_id = oc.id
-        AND od.dlc_game_id = g.id
+  owned_copies oc
+  JOIN platforms p ON p.id = oc.platform_id
+  JOIN game_platforms gp ON gp.platform_id = oc.platform_id
+  JOIN games g ON g.id = gp.game_id
+  LEFT JOIN owned_dlc od ON (
+    od.owned_copy_id = oc.id
+    AND od.dlc_game_id = g.id
+  )
 WHERE
-    oc.user_game_id = ?
-    AND g.parent_igdb_id = ?
-    AND g.game_type IN (/*SLICE:game_types*/?)
+  oc.user_game_id = ?
+  AND g.parent_igdb_id = ?
+  AND g.game_type IN (/*SLICE:game_types*/?)
 ORDER BY
-    g.released_at ASC NULLS LAST,
-    g.title
+  g.released_at ASC NULLS LAST,
+  g.title
 `
 
 type ListOwnedCopyDLCsParams struct {
@@ -177,18 +181,18 @@ func (q *Queries) ListOwnedCopyDLCs(ctx context.Context, arg ListOwnedCopyDLCsPa
 
 const listOwnedDLCForUserID = `-- name: ListOwnedDLCForUserID :many
 SELECT
-    od.owned_copy_id,
-    g.id, g.igdb_id, g.fetched_at, g.dlcs_fetched_at, g.parent_igdb_id, g.title, g.game_type, g.cover_url, g.released_at, g.summary
+  od.owned_copy_id,
+  g.id, g.igdb_id, g.fetched_at, g.dlcs_fetched_at, g.parent_igdb_id, g.title, g.game_type, g.cover_url, g.released_at, g.summary
 FROM
-    owned_dlc od
-    JOIN owned_copies oc ON oc.id = od.owned_copy_id
-    JOIN user_games ug ON ug.id = oc.user_game_id
-    JOIN games g ON g.id = od.dlc_game_id
+  owned_dlc od
+  JOIN owned_copies oc ON oc.id = od.owned_copy_id
+  JOIN user_games ug ON ug.id = oc.user_game_id
+  JOIN games g ON g.id = od.dlc_game_id
 WHERE
-    ug.user_id = ?
+  ug.user_id = ?
 ORDER BY
-    g.title,
-    g.igdb_id
+  g.title,
+  g.igdb_id
 `
 
 type ListOwnedDLCForUserIDRow struct {

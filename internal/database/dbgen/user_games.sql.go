@@ -12,10 +12,11 @@ import (
 )
 
 const createLibraryUserGame = `-- name: CreateLibraryUserGame :exec
-INSERT INTO user_games(user_id, game_id, status, wishlisted, added_at)
-    VALUES (?, ?, ?, FALSE, ?)
-ON CONFLICT (user_id, game_id)
-    DO NOTHING
+INSERT INTO
+  user_games (user_id, game_id, status, wishlisted, added_at)
+VALUES
+  (?, ?, ?, FALSE, ?)
+ON CONFLICT (user_id, game_id) DO NOTHING
 `
 
 type CreateLibraryUserGameParams struct {
@@ -36,10 +37,11 @@ func (q *Queries) CreateLibraryUserGame(ctx context.Context, arg CreateLibraryUs
 }
 
 const createWishlistedUserGame = `-- name: CreateWishlistedUserGame :execrows
-INSERT INTO user_games(user_id, game_id, status, wishlisted, added_at)
-    VALUES (?, ?, NULL, TRUE, ?)
-ON CONFLICT (user_id, game_id)
-    DO NOTHING
+INSERT INTO
+  user_games (user_id, game_id, status, wishlisted, added_at)
+VALUES
+  (?, ?, NULL, TRUE, ?)
+ON CONFLICT (user_id, game_id) DO NOTHING
 `
 
 type CreateWishlistedUserGameParams struct {
@@ -58,15 +60,17 @@ func (q *Queries) CreateWishlistedUserGame(ctx context.Context, arg CreateWishli
 
 const deleteLibraryDLCs = `-- name: DeleteLibraryDLCs :exec
 DELETE FROM user_games
-WHERE user_id = ?1
-    AND game_id IN (
-        SELECT
-            id
-        FROM
-            games
-        WHERE
-            parent_igdb_id = ?2
-            AND game_type IN (/*SLICE:dlc_game_types*/?))
+WHERE
+  user_id = ?1
+  AND game_id IN (
+    SELECT
+      id
+    FROM
+      games
+    WHERE
+      parent_igdb_id = ?2
+      AND game_type IN (/*SLICE:dlc_game_types*/?)
+  )
 `
 
 type DeleteLibraryDLCsParams struct {
@@ -94,7 +98,8 @@ func (q *Queries) DeleteLibraryDLCs(ctx context.Context, arg DeleteLibraryDLCsPa
 
 const deleteUserGame = `-- name: DeleteUserGame :exec
 DELETE FROM user_games
-WHERE id = ?
+WHERE
+  id = ?
 `
 
 func (q *Queries) DeleteUserGame(ctx context.Context, id int64) error {
@@ -104,7 +109,8 @@ func (q *Queries) DeleteUserGame(ctx context.Context, id int64) error {
 
 const deleteUserGamesForUser = `-- name: DeleteUserGamesForUser :exec
 DELETE FROM user_games
-WHERE user_id = ?
+WHERE
+  user_id = ?
 `
 
 func (q *Queries) DeleteUserGamesForUser(ctx context.Context, userID int64) error {
@@ -114,12 +120,12 @@ func (q *Queries) DeleteUserGamesForUser(ctx context.Context, userID int64) erro
 
 const getUserGame = `-- name: GetUserGame :one
 SELECT
-    id, user_id, game_id, status, rating, wishlisted, notes, added_at
+  id, user_id, game_id, status, rating, wishlisted, notes, added_at
 FROM
-    user_games
+  user_games
 WHERE
-    user_id = ?
-    AND game_id = ?
+  user_id = ?
+  AND game_id = ?
 `
 
 type GetUserGameParams struct {
@@ -145,14 +151,14 @@ func (q *Queries) GetUserGame(ctx context.Context, arg GetUserGameParams) (UserG
 
 const getUserGameByIGDBID = `-- name: GetUserGameByIGDBID :one
 SELECT
-    ug.id, ug.user_id, ug.game_id, ug.status, ug.rating, ug.wishlisted, ug.notes, ug.added_at,
-    g.id, g.igdb_id, g.fetched_at, g.dlcs_fetched_at, g.parent_igdb_id, g.title, g.game_type, g.cover_url, g.released_at, g.summary
+  ug.id, ug.user_id, ug.game_id, ug.status, ug.rating, ug.wishlisted, ug.notes, ug.added_at,
+  g.id, g.igdb_id, g.fetched_at, g.dlcs_fetched_at, g.parent_igdb_id, g.title, g.game_type, g.cover_url, g.released_at, g.summary
 FROM
-    user_games ug
-    JOIN games g ON ug.game_id = g.id
+  user_games ug
+  JOIN games g ON ug.game_id = g.id
 WHERE
-    ug.user_id = ?
-    AND g.igdb_id = ?
+  ug.user_id = ?
+  AND g.igdb_id = ?
 `
 
 type GetUserGameByIGDBIDParams struct {
@@ -193,26 +199,27 @@ func (q *Queries) GetUserGameByIGDBID(ctx context.Context, arg GetUserGameByIGDB
 
 const listLibraryDLCs = `-- name: ListLibraryDLCs :many
 SELECT
-    ug.id, ug.user_id, ug.game_id, ug.status, ug.rating, ug.wishlisted, ug.notes, ug.added_at,
-    g.id, g.igdb_id, g.fetched_at, g.dlcs_fetched_at, g.parent_igdb_id, g.title, g.game_type, g.cover_url, g.released_at, g.summary,
-    p.name AS platform_name
+  ug.id, ug.user_id, ug.game_id, ug.status, ug.rating, ug.wishlisted, ug.notes, ug.added_at,
+  g.id, g.igdb_id, g.fetched_at, g.dlcs_fetched_at, g.parent_igdb_id, g.title, g.game_type, g.cover_url, g.released_at, g.summary,
+  p.name AS platform_name
 FROM
-    user_games ug
-    JOIN games g ON g.id = ug.game_id
-    LEFT JOIN owned_dlc od ON od.dlc_game_id = g.id
-        AND od.owned_copy_id IN (
-            SELECT
-                oc.id
-            FROM
-                owned_copies oc
-            JOIN user_games base ON base.id = oc.user_game_id
-        WHERE
-            base.user_id = ug.user_id)
-    LEFT JOIN owned_copies oc ON oc.id = od.owned_copy_id
-    LEFT JOIN platforms p ON p.id = oc.platform_id
+  user_games ug
+  JOIN games g ON g.id = ug.game_id
+  LEFT JOIN owned_dlc od ON od.dlc_game_id = g.id
+  AND od.owned_copy_id IN (
+    SELECT
+      oc.id
+    FROM
+      owned_copies oc
+      JOIN user_games base ON base.id = oc.user_game_id
+    WHERE
+      base.user_id = ug.user_id
+  )
+  LEFT JOIN owned_copies oc ON oc.id = od.owned_copy_id
+  LEFT JOIN platforms p ON p.id = oc.platform_id
 WHERE
-    ug.user_id = ?1
-    AND g.game_type IN (/*SLICE:game_types*/?)
+  ug.user_id = ?1
+  AND g.game_type IN (/*SLICE:game_types*/?)
 `
 
 type ListLibraryDLCsParams struct {
@@ -282,18 +289,18 @@ func (q *Queries) ListLibraryDLCs(ctx context.Context, arg ListLibraryDLCsParams
 
 const listLibraryGames = `-- name: ListLibraryGames :many
 SELECT
-    ug.id, ug.user_id, ug.game_id, ug.status, ug.rating, ug.wishlisted, ug.notes, ug.added_at,
-    g.id, g.igdb_id, g.fetched_at, g.dlcs_fetched_at, g.parent_igdb_id, g.title, g.game_type, g.cover_url, g.released_at, g.summary,
-    p.name AS platform_name
+  ug.id, ug.user_id, ug.game_id, ug.status, ug.rating, ug.wishlisted, ug.notes, ug.added_at,
+  g.id, g.igdb_id, g.fetched_at, g.dlcs_fetched_at, g.parent_igdb_id, g.title, g.game_type, g.cover_url, g.released_at, g.summary,
+  p.name AS platform_name
 FROM
-    user_games ug
-    JOIN games g ON g.id = ug.game_id
-    LEFT JOIN owned_copies oc ON oc.user_game_id = ug.id
-    LEFT JOIN platforms p ON p.id = oc.platform_id
+  user_games ug
+  JOIN games g ON g.id = ug.game_id
+  LEFT JOIN owned_copies oc ON oc.user_game_id = ug.id
+  LEFT JOIN platforms p ON p.id = oc.platform_id
 WHERE
-    ug.user_id = ?1
-    AND NOT ug.wishlisted
-    AND g.game_type NOT IN (/*SLICE:dlc_game_types*/?)
+  ug.user_id = ?1
+  AND NOT ug.wishlisted
+  AND g.game_type NOT IN (/*SLICE:dlc_game_types*/?)
 `
 
 type ListLibraryGamesParams struct {
@@ -363,16 +370,16 @@ func (q *Queries) ListLibraryGames(ctx context.Context, arg ListLibraryGamesPara
 
 const listLibraryUserGamesGameIDs = `-- name: ListLibraryUserGamesGameIDs :many
 SELECT
-    ug.game_id
+  ug.game_id
 FROM
-    user_games ug
-    JOIN games g ON ug.game_id = g.id
+  user_games ug
+  JOIN games g ON ug.game_id = g.id
 WHERE
-    ug.user_id = ?1
-    AND NOT ug.wishlisted
-    AND g.igdb_id IN (/*SLICE:igdb_ids*/?)
+  ug.user_id = ?1
+  AND NOT ug.wishlisted
+  AND g.igdb_id IN (/*SLICE:igdb_ids*/?)
 ORDER BY
-    ug.game_id
+  ug.game_id
 `
 
 type ListLibraryUserGamesGameIDsParams struct {
@@ -416,16 +423,16 @@ func (q *Queries) ListLibraryUserGamesGameIDs(ctx context.Context, arg ListLibra
 
 const listUserGamesByIGDBIDs = `-- name: ListUserGamesByIGDBIDs :many
 SELECT
-    g.igdb_id,
-    ug.status,
-    ug.rating,
-    ug.wishlisted
+  g.igdb_id,
+  ug.status,
+  ug.rating,
+  ug.wishlisted
 FROM
-    user_games ug
-    JOIN games g ON ug.game_id = g.id
+  user_games ug
+  JOIN games g ON ug.game_id = g.id
 WHERE
-    ug.user_id = ?1
-    AND g.igdb_id IN (/*SLICE:igdb_ids*/?)
+  ug.user_id = ?1
+  AND g.igdb_id IN (/*SLICE:igdb_ids*/?)
 `
 
 type ListUserGamesByIGDBIDsParams struct {
@@ -481,16 +488,16 @@ func (q *Queries) ListUserGamesByIGDBIDs(ctx context.Context, arg ListUserGamesB
 
 const listUserGamesForUserID = `-- name: ListUserGamesForUserID :many
 SELECT
-    ug.id, ug.user_id, ug.game_id, ug.status, ug.rating, ug.wishlisted, ug.notes, ug.added_at,
-    g.id, g.igdb_id, g.fetched_at, g.dlcs_fetched_at, g.parent_igdb_id, g.title, g.game_type, g.cover_url, g.released_at, g.summary
+  ug.id, ug.user_id, ug.game_id, ug.status, ug.rating, ug.wishlisted, ug.notes, ug.added_at,
+  g.id, g.igdb_id, g.fetched_at, g.dlcs_fetched_at, g.parent_igdb_id, g.title, g.game_type, g.cover_url, g.released_at, g.summary
 FROM
-    user_games ug
-    JOIN games g ON ug.game_id = g.id
+  user_games ug
+  JOIN games g ON ug.game_id = g.id
 WHERE
-    ug.user_id = ?
+  ug.user_id = ?
 ORDER BY
-    g.title,
-    g.igdb_id
+  g.title,
+  g.igdb_id
 `
 
 type ListUserGamesForUserIDRow struct {
@@ -542,16 +549,16 @@ func (q *Queries) ListUserGamesForUserID(ctx context.Context, userID int64) ([]L
 
 const listWishlistedUserGames = `-- name: ListWishlistedUserGames :many
 SELECT
-    ug.id, ug.user_id, ug.game_id, ug.status, ug.rating, ug.wishlisted, ug.notes, ug.added_at,
-    g.id, g.igdb_id, g.fetched_at, g.dlcs_fetched_at, g.parent_igdb_id, g.title, g.game_type, g.cover_url, g.released_at, g.summary
+  ug.id, ug.user_id, ug.game_id, ug.status, ug.rating, ug.wishlisted, ug.notes, ug.added_at,
+  g.id, g.igdb_id, g.fetched_at, g.dlcs_fetched_at, g.parent_igdb_id, g.title, g.game_type, g.cover_url, g.released_at, g.summary
 FROM
-    user_games ug
-    JOIN games g ON ug.game_id = g.id
+  user_games ug
+  JOIN games g ON ug.game_id = g.id
 WHERE
-    ug.user_id = ?
-    AND ug.wishlisted = TRUE
+  ug.user_id = ?
+  AND ug.wishlisted = TRUE
 ORDER BY
-    g.released_at ASC NULLS LAST
+  g.released_at ASC NULLS LAST
 `
 
 type ListWishlistedUserGamesRow struct {
@@ -602,20 +609,20 @@ func (q *Queries) ListWishlistedUserGames(ctx context.Context, userID int64) ([]
 }
 
 const updateLibraryUserGamesStatus = `-- name: UpdateLibraryUserGamesStatus :exec
-UPDATE
-    user_games
+UPDATE user_games
 SET
-    status = ?1
+  status = ?1
 WHERE
-    user_id = ?2
-    AND NOT wishlisted
-    AND game_id IN (
-        SELECT
-            id
-        FROM
-            games
-        WHERE
-            igdb_id IN (/*SLICE:igdb_ids*/?))
+  user_id = ?2
+  AND NOT wishlisted
+  AND game_id IN (
+    SELECT
+      id
+    FROM
+      games
+    WHERE
+      igdb_id IN (/*SLICE:igdb_ids*/?)
+  )
 `
 
 type UpdateLibraryUserGamesStatusParams struct {
@@ -642,22 +649,22 @@ func (q *Queries) UpdateLibraryUserGamesStatus(ctx context.Context, arg UpdateLi
 }
 
 const updateUserGameDetails = `-- name: UpdateUserGameDetails :execrows
-UPDATE
-    user_games
+UPDATE user_games
 SET
-    status = ?,
-    rating = ?,
-    notes = ?
+  status = ?,
+  rating = ?,
+  notes = ?
 WHERE
-    user_id = ?
-    AND game_id =(
-        SELECT
-            id
-        FROM
-            games
-        WHERE
-            igdb_id = ?)
-    AND NOT wishlisted
+  user_id = ?
+  AND game_id = (
+    SELECT
+      id
+    FROM
+      games
+    WHERE
+      igdb_id = ?
+  )
+  AND NOT wishlisted
 `
 
 type UpdateUserGameDetailsParams struct {
@@ -683,12 +690,11 @@ func (q *Queries) UpdateUserGameDetails(ctx context.Context, arg UpdateUserGameD
 }
 
 const updateUserGameStatus = `-- name: UpdateUserGameStatus :exec
-UPDATE
-    user_games
+UPDATE user_games
 SET
-    status = ?
+  status = ?
 WHERE
-    id = ?
+  id = ?
 `
 
 type UpdateUserGameStatusParams struct {
@@ -702,14 +708,16 @@ func (q *Queries) UpdateUserGameStatus(ctx context.Context, arg UpdateUserGameSt
 }
 
 const upsertLibraryUserGame = `-- name: UpsertLibraryUserGame :one
-INSERT INTO user_games(user_id, game_id, status, wishlisted, added_at)
-    VALUES (?, ?, ?, FALSE, ?)
-ON CONFLICT (user_id, game_id)
-    DO UPDATE SET
-        status = COALESCE(user_games.status, excluded.status),
-        wishlisted = FALSE
-    RETURNING
-        id, user_id, game_id, status, rating, wishlisted, notes, added_at
+INSERT INTO
+  user_games (user_id, game_id, status, wishlisted, added_at)
+VALUES
+  (?, ?, ?, FALSE, ?)
+ON CONFLICT (user_id, game_id) DO UPDATE
+SET
+  status = COALESCE(user_games.status, excluded.status),
+  wishlisted = FALSE
+RETURNING
+  id, user_id, game_id, status, rating, wishlisted, notes, added_at
 `
 
 type UpsertLibraryUserGameParams struct {

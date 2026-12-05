@@ -3,6 +3,7 @@
   "private": true,
   "devDependencies": {
     "lucide-static": "1.82.0",
-    "prettier": "3.10.1"
+    "prettier": "3.10.1",
+    "prettier-plugin-sql": "0.20.0"
   }
 }

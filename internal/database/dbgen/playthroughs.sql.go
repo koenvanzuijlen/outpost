@@ -12,12 +12,12 @@ import (
 
 const countPlayingPlaythroughs = `-- name: CountPlayingPlaythroughs :one
 SELECT
-    COUNT(*)
+  COUNT(*)
 FROM
-    playthroughs
+  playthroughs
 WHERE
-    user_game_id = ?
-    AND outcome = 'playing'
+  user_game_id = ?
+  AND outcome = 'playing'
 `
 
 func (q *Queries) CountPlayingPlaythroughs(ctx context.Context, userGameID int64) (int64, error) {
@@ -28,10 +28,18 @@ func (q *Queries) CountPlayingPlaythroughs(ctx context.Context, userGameID int64
 }
 
 const createPlaythrough = `-- name: CreatePlaythrough :one
-INSERT INTO playthroughs(user_game_id, platform_id, name, started_at, outcome)
-    VALUES (?, ?, ?, ?, 'playing')
+INSERT INTO
+  playthroughs (
+    user_game_id,
+    platform_id,
+    name,
+    started_at,
+    outcome
+  )
+VALUES
+  (?, ?, ?, ?, 'playing')
 RETURNING
-    id, user_game_id, platform_id, name, outcome, started_at, finished_at
+  id, user_game_id, platform_id, name, outcome, started_at, finished_at
 `
 
 type CreatePlaythroughParams struct {
@@ -63,8 +71,9 @@ func (q *Queries) CreatePlaythrough(ctx context.Context, arg CreatePlaythroughPa
 
 const deletePlaythrough = `-- name: DeletePlaythrough :execrows
 DELETE FROM playthroughs
-WHERE id = ?
-    AND user_game_id = ?
+WHERE
+  id = ?
+  AND user_game_id = ?
 `
 
 type DeletePlaythroughParams struct {
@@ -82,12 +91,12 @@ func (q *Queries) DeletePlaythrough(ctx context.Context, arg DeletePlaythroughPa
 
 const getPlaythrough = `-- name: GetPlaythrough :one
 SELECT
-    id, user_game_id, platform_id, name, outcome, started_at, finished_at
+  id, user_game_id, platform_id, name, outcome, started_at, finished_at
 FROM
-    playthroughs
+  playthroughs
 WHERE
-    id = ?
-    AND user_game_id = ?
+  id = ?
+  AND user_game_id = ?
 `
 
 type GetPlaythroughParams struct {
@@ -112,14 +121,14 @@ func (q *Queries) GetPlaythrough(ctx context.Context, arg GetPlaythroughParams) 
 
 const listPlaythroughDates = `-- name: ListPlaythroughDates :many
 SELECT
-    pt.user_game_id,
-    pt.started_at,
-    pt.finished_at
+  pt.user_game_id,
+  pt.started_at,
+  pt.finished_at
 FROM
-    playthroughs pt
-    JOIN user_games ug ON pt.user_game_id = ug.id
+  playthroughs pt
+  JOIN user_games ug ON pt.user_game_id = ug.id
 WHERE
-    ug.user_id = ?
+  ug.user_id = ?
 `
 
 type ListPlaythroughDatesRow struct {
@@ -153,17 +162,17 @@ func (q *Queries) ListPlaythroughDates(ctx context.Context, userID int64) ([]Lis
 
 const listPlaythroughsForUserGameID = `-- name: ListPlaythroughsForUserGameID :many
 SELECT
-    pt.id, pt.user_game_id, pt.platform_id, pt.name, pt.outcome, pt.started_at, pt.finished_at,
-    p.name AS platform_name,
-    p.igdb_id AS platform_igdb_id
+  pt.id, pt.user_game_id, pt.platform_id, pt.name, pt.outcome, pt.started_at, pt.finished_at,
+  p.name AS platform_name,
+  p.igdb_id AS platform_igdb_id
 FROM
-    playthroughs pt
-    LEFT JOIN platforms p ON pt.platform_id = p.id
+  playthroughs pt
+  LEFT JOIN platforms p ON pt.platform_id = p.id
 WHERE
-    pt.user_game_id = ?
+  pt.user_game_id = ?
 ORDER BY
-    pt.started_at DESC,
-    pt.id DESC
+  pt.started_at DESC,
+  pt.id DESC
 `
 
 type ListPlaythroughsForUserGameIDRow struct {
@@ -207,18 +216,18 @@ func (q *Queries) ListPlaythroughsForUserGameID(ctx context.Context, userGameID 
 
 const listPlaythroughsForUserID = `-- name: ListPlaythroughsForUserID :many
 SELECT
-    pt.id, pt.user_game_id, pt.platform_id, pt.name, pt.outcome, pt.started_at, pt.finished_at,
-    p.name AS platform_name,
-    p.igdb_id AS platform_igdb_id
+  pt.id, pt.user_game_id, pt.platform_id, pt.name, pt.outcome, pt.started_at, pt.finished_at,
+  p.name AS platform_name,
+  p.igdb_id AS platform_igdb_id
 FROM
-    playthroughs pt
-    JOIN user_games ug ON ug.id = pt.user_game_id
-    LEFT JOIN platforms p ON pt.platform_id = p.id
+  playthroughs pt
+  JOIN user_games ug ON ug.id = pt.user_game_id
+  LEFT JOIN platforms p ON pt.platform_id = p.id
 WHERE
-    ug.user_id = ?
+  ug.user_id = ?
 ORDER BY
-    pt.started_at ASC NULLS LAST,
-    pt.id
+  pt.started_at ASC NULLS LAST,
+  pt.id
 `
 
 type ListPlaythroughsForUserIDRow struct {
@@ -261,15 +270,14 @@ func (q *Queries) ListPlaythroughsForUserID(ctx context.Context, userID int64) (
 }
 
 const updatePlaythroughDetails = `-- name: UpdatePlaythroughDetails :exec
-UPDATE
-    playthroughs
+UPDATE playthroughs
 SET
-    platform_id = ?,
-    name = ?,
-    started_at = ?,
-    finished_at = ?
+  platform_id = ?,
+  name = ?,
+  started_at = ?,
+  finished_at = ?
 WHERE
-    id = ?
+  id = ?
 `
 
 type UpdatePlaythroughDetailsParams struct {
@@ -292,13 +300,12 @@ func (q *Queries) UpdatePlaythroughDetails(ctx context.Context, arg UpdatePlayth
 }
 
 const updatePlaythroughOutcome = `-- name: UpdatePlaythroughOutcome :exec
-UPDATE
-    playthroughs
+UPDATE playthroughs
 SET
-    outcome = ?,
-    finished_at = ?
+  outcome = ?,
+  finished_at = ?
 WHERE
-    id = ?
+  id = ?
 `
 
 type UpdatePlaythroughOutcomeParams struct {

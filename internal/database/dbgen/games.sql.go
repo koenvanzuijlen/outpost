@@ -13,28 +13,38 @@ import (
 
 const deleteUnusedGames = `-- name: DeleteUnusedGames :execrows
 DELETE FROM games
-WHERE NOT EXISTS (
-        SELECT
-            1
-        FROM
-            games u
-        WHERE (u.id IN (
-                SELECT
-                    game_id
-                FROM
-                    user_games)
-                OR u.id IN (
-                    SELECT
-                        game_id
-                    FROM
-                        game_list_items)
-                    OR u.id IN (
-                        SELECT
-                            dlc_game_id
-                        FROM
-                            owned_dlc))
-                    AND (u.igdb_id IN (games.igdb_id, games.parent_igdb_id)
-                        OR u.parent_igdb_id IN (games.igdb_id, games.parent_igdb_id)))
+WHERE
+  NOT EXISTS (
+    SELECT
+      1
+    FROM
+      games u
+    WHERE
+      (
+        u.id IN (
+          SELECT
+            game_id
+          FROM
+            user_games
+        )
+        OR u.id IN (
+          SELECT
+            game_id
+          FROM
+            game_list_items
+        )
+        OR u.id IN (
+          SELECT
+            dlc_game_id
+          FROM
+            owned_dlc
+        )
+      )
+      AND (
+        u.igdb_id IN (games.igdb_id, games.parent_igdb_id)
+        OR u.parent_igdb_id IN (games.igdb_id, games.parent_igdb_id)
+      )
+  )
 `
 
 func (q *Queries) DeleteUnusedGames(ctx context.Context) (int64, error) {
@@ -47,13 +57,13 @@ func (q *Queries) DeleteUnusedGames(ctx context.Context) (int64, error) {
 
 const getDLCGame = `-- name: GetDLCGame :one
 SELECT
-    id, igdb_id, fetched_at, dlcs_fetched_at, parent_igdb_id, title, game_type, cover_url, released_at, summary
+  id, igdb_id, fetched_at, dlcs_fetched_at, parent_igdb_id, title, game_type, cover_url, released_at, summary
 FROM
-    games
+  games
 WHERE
-    igdb_id = ?1
-    AND parent_igdb_id = ?2
-    AND game_type IN (/*SLICE:game_types*/?)
+  igdb_id = ?1
+  AND parent_igdb_id = ?2
+  AND game_type IN (/*SLICE:game_types*/?)
 `
 
 type GetDLCGameParams struct {
@@ -94,12 +104,13 @@ func (q *Queries) GetDLCGame(ctx context.Context, arg GetDLCGameParams) (Game, e
 
 const getGameByIGDBID = `-- name: GetGameByIGDBID :one
 SELECT
-    id, igdb_id, fetched_at, dlcs_fetched_at, parent_igdb_id, title, game_type, cover_url, released_at, summary
+  id, igdb_id, fetched_at, dlcs_fetched_at, parent_igdb_id, title, game_type, cover_url, released_at, summary
 FROM
-    games
+  games
 WHERE
-    igdb_id = ?
-LIMIT 1
+  igdb_id = ?
+LIMIT
+  1
 `
 
 func (q *Queries) GetGameByIGDBID(ctx context.Context, igdbID int64) (Game, error) {
@@ -122,19 +133,19 @@ func (q *Queries) GetGameByIGDBID(ctx context.Context, igdbID int64) (Game, erro
 
 const listDLCGames = `-- name: ListDLCGames :many
 SELECT
-    g.id, g.igdb_id, g.fetched_at, g.dlcs_fetched_at, g.parent_igdb_id, g.title, g.game_type, g.cover_url, g.released_at, g.summary,
-    ug.id IS NOT NULL AS in_library,
-    ug.status
+  g.id, g.igdb_id, g.fetched_at, g.dlcs_fetched_at, g.parent_igdb_id, g.title, g.game_type, g.cover_url, g.released_at, g.summary,
+  ug.id IS NOT NULL AS in_library,
+  ug.status
 FROM
-    games g
-    LEFT JOIN user_games ug ON g.id = ug.game_id
-        AND ug.user_id = ?1
+  games g
+  LEFT JOIN user_games ug ON g.id = ug.game_id
+  AND ug.user_id = ?1
 WHERE
-    g.parent_igdb_id = ?2
-    AND g.game_type IN (/*SLICE:game_types*/?)
+  g.parent_igdb_id = ?2
+  AND g.game_type IN (/*SLICE:game_types*/?)
 ORDER BY
-    g.released_at DESC NULLS LAST,
-    g.title
+  g.released_at DESC NULLS LAST,
+  g.title
 `
 
 type ListDLCGamesParams struct {
@@ -199,11 +210,11 @@ func (q *Queries) ListDLCGames(ctx context.Context, arg ListDLCGamesParams) ([]L
 
 const listGamesIGDBIDs = `-- name: ListGamesIGDBIDs :many
 SELECT
-    igdb_id
+  igdb_id
 FROM
-    games
+  games
 ORDER BY
-    igdb_id
+  igdb_id
 `
 
 func (q *Queries) ListGamesIGDBIDs(ctx context.Context) ([]int64, error) {
@@ -230,12 +241,11 @@ func (q *Queries) ListGamesIGDBIDs(ctx context.Context) ([]int64, error) {
 }
 
 const markDLCsFetched = `-- name: MarkDLCsFetched :execrows
-UPDATE
-    games
+UPDATE games
 SET
-    dlcs_fetched_at = ?
+  dlcs_fetched_at = ?
 WHERE
-    igdb_id = ?
+  igdb_id = ?
 `
 
 type MarkDLCsFetchedParams struct {
@@ -252,19 +262,30 @@ func (q *Queries) MarkDLCsFetched(ctx context.Context, arg MarkDLCsFetchedParams
 }
 
 const upsertGame = `-- name: UpsertGame :one
-INSERT INTO games(igdb_id, fetched_at, parent_igdb_id, title, game_type, cover_url, released_at, summary)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-ON CONFLICT (igdb_id)
-    DO UPDATE SET
-        fetched_at = excluded.fetched_at,
-        parent_igdb_id = excluded.parent_igdb_id,
-        title = excluded.title,
-        game_type = excluded.game_type,
-        cover_url = excluded.cover_url,
-        released_at = excluded.released_at,
-        summary = excluded.summary
-    RETURNING
-        id, igdb_id, fetched_at, dlcs_fetched_at, parent_igdb_id, title, game_type, cover_url, released_at, summary
+INSERT INTO
+  games (
+    igdb_id,
+    fetched_at,
+    parent_igdb_id,
+    title,
+    game_type,
+    cover_url,
+    released_at,
+    summary
+  )
+VALUES
+  (?, ?, ?, ?, ?, ?, ?, ?)
+ON CONFLICT (igdb_id) DO UPDATE
+SET
+  fetched_at = excluded.fetched_at,
+  parent_igdb_id = excluded.parent_igdb_id,
+  title = excluded.title,
+  game_type = excluded.game_type,
+  cover_url = excluded.cover_url,
+  released_at = excluded.released_at,
+  summary = excluded.summary
+RETURNING
+  id, igdb_id, fetched_at, dlcs_fetched_at, parent_igdb_id, title, game_type, cover_url, released_at, summary
 `
 
 type UpsertGameParams struct {

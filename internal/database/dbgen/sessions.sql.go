@@ -12,7 +12,8 @@ import (
 
 const deleteExpiredSessions = `-- name: DeleteExpiredSessions :exec
 DELETE FROM sessions
-WHERE expires_at <= ?
+WHERE
+  expires_at <= ?
 `
 
 func (q *Queries) DeleteExpiredSessions(ctx context.Context, expiresAt time.Time) error {
@@ -22,8 +23,9 @@ func (q *Queries) DeleteExpiredSessions(ctx context.Context, expiresAt time.Time
 
 const deleteOtherSessions = `-- name: DeleteOtherSessions :exec
 DELETE FROM sessions
-WHERE user_id = ?1
-    AND token_hash != ?2
+WHERE
+  user_id = ?1
+  AND token_hash != ?2
 `
 
 type DeleteOtherSessionsParams struct {
@@ -38,7 +40,8 @@ func (q *Queries) DeleteOtherSessions(ctx context.Context, arg DeleteOtherSessio
 
 const deleteSession = `-- name: DeleteSession :exec
 DELETE FROM sessions
-WHERE token_hash = ?
+WHERE
+  token_hash = ?
 `
 
 func (q *Queries) DeleteSession(ctx context.Context, tokenHash string) error {
@@ -48,14 +51,14 @@ func (q *Queries) DeleteSession(ctx context.Context, tokenHash string) error {
 
 const getSessionUser = `-- name: GetSessionUser :one
 SELECT
-    u.id, u.username, u.password_hash, u.role, u.time_zone, u.theme,
-    s.expires_at
+  u.id, u.username, u.password_hash, u.role, u.time_zone, u.theme,
+  s.expires_at
 FROM
-    sessions s
-    JOIN users u ON s.user_id = u.id
+  sessions s
+  JOIN users u ON s.user_id = u.id
 WHERE
-    s.token_hash = ?1
-    AND s.expires_at > ?2
+  s.token_hash = ?1
+  AND s.expires_at > ?2
 `
 
 type GetSessionUserParams struct {
@@ -84,8 +87,10 @@ func (q *Queries) GetSessionUser(ctx context.Context, arg GetSessionUserParams) 
 }
 
 const insertSession = `-- name: InsertSession :exec
-INSERT INTO sessions(token_hash, user_id, created_at, expires_at)
-    VALUES (?, ?, ?, ?)
+INSERT INTO
+  sessions (token_hash, user_id, created_at, expires_at)
+VALUES
+  (?, ?, ?, ?)
 `
 
 type InsertSessionParams struct {
@@ -106,12 +111,11 @@ func (q *Queries) InsertSession(ctx context.Context, arg InsertSessionParams) er
 }
 
 const updateSessionExpiry = `-- name: UpdateSessionExpiry :exec
-UPDATE
-    sessions
+UPDATE sessions
 SET
-    expires_at = ?
+  expires_at = ?
 WHERE
-    token_hash = ?
+  token_hash = ?
 `
 
 type UpdateSessionExpiryParams struct {

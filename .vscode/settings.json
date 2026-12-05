@@ -1,5 +1,5 @@
 {
-  "[css][javascript][json][jsonc][markdown][yaml]": {
+  "[css][javascript][json][jsonc][markdown][sql][yaml]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode",
     "editor.formatOnSave": true
   },
