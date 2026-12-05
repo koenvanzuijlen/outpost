@@ -7,6 +7,7 @@ import (
 	"testing/synctest"
 	"time"
 
+	"github.com/koenvanzuijlen/outpost/internal/database"
 	"github.com/koenvanzuijlen/outpost/internal/database/dbgen"
 	"github.com/koenvanzuijlen/outpost/internal/igdb"
 )
@@ -52,6 +53,28 @@ func TestRefreshCatalogGames(t *testing.T) {
 	}
 	if len(details.Platforms) != 7 {
 		t.Errorf("RefreshCatalog() platforms = %d, want %d", len(details.Platforms), 7)
+	}
+}
+
+func TestRefreshCatalogDeletesUnusedGames(t *testing.T) {
+	ctx := t.Context()
+	server := newTestServer(t)
+	fake := addStaleTestGame(t, server)
+	viewed := dbgen.UpsertGameParams{IgdbID: 1000, FetchedAt: refreshTime, Title: "Viewed", GameType: 0}
+	if err := server.store.SaveGame(ctx, viewed, nil); err != nil {
+		t.Fatalf("SaveGame() failed: %v", err)
+	}
+	fake.games = []igdb.Game{loadIGDBGame(t, "game_by_id.json")}
+
+	if err := server.RefreshCatalog(ctx); err != nil {
+		t.Fatalf("RefreshCatalog() failed: %v", err)
+	}
+
+	if len(fake.gamesIDs) != 1 || fake.gamesIDs[0] != 1942 {
+		t.Errorf("RefreshCatalog() GamesByIDs IDs = %v, want %v", fake.gamesIDs, []int{1942})
+	}
+	if _, err := server.store.GetGame(ctx, testUserID, 1000); !errors.Is(err, database.ErrGameNotInCatalog) {
+		t.Errorf("GetGame(1000) error = %v, want %v", err, database.ErrGameNotInCatalog)
 	}
 }
 
