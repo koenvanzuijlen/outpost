@@ -13,6 +13,7 @@ import templruntime "github.com/a-h/templ/runtime"
 var adminNavItems = []tabNavItem{
 	{Label: "Users", Href: "/admin/users"},
 	{Label: "Export", Href: "/admin/export"},
+	{Label: "Tasks", Href: "/admin/tasks"},
 }
 
 // adminLayout is the page layout of the admin pages: the tab bar with adminNavItems above the page content in

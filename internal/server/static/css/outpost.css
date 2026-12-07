@@ -25,7 +25,9 @@
   p,
   figure,
   ul,
-  ol {
+  ol,
+  dl,
+  dd {
     margin: 0;
   }
 
@@ -1766,7 +1768,7 @@
   }
 
   /* === Account pages ===
-     The settings sections and the users on the admin page. */
+     The settings sections, and the users and the tasks on the admin pages. */
 
   .settings__section {
     display: grid;
@@ -1799,6 +1801,41 @@
   .admin-user__role {
     color: var(--color-text-muted);
     font-size: var(--font-size-small);
+  }
+
+  .admin-tasks {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .admin-task {
+    display: grid;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
+  }
+
+  /* The name and the button share one line, with the button at the right end. On a narrow screen the button wraps
+     below the name. */
+  .admin-task__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+  }
+
+  /* The facts are a grid of two columns: the terms as wide as the longest term, and the values. Each fact is a
+     subgrid row, so its term and value line up with the other facts. */
+  .admin-task__facts {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.25rem 1rem;
+  }
+
+  .admin-task__fact {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
   }
 }
 

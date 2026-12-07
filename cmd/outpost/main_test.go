@@ -40,30 +40,26 @@ func TestParseRefreshSchedule(t *testing.T) {
 	tests := []struct {
 		value        string
 		wantSchedule string
-		wantEnabled  bool
 		wantErr      bool
 	}{
-		{"0 4 * * *", "0 4 * * *", true, false},
-		{"30 3 * * 1", "30 3 * * 1", true, false},
-		{"@daily", "@daily", true, false},
-		{" 0 4 * * * ", "0 4 * * *", true, false},
-		{"off", "", false, false},
-		{"", "", false, true},
-		{"61 4 * * *", "", false, true},
-		{"every day", "", false, true},
+		{"0 4 * * *", "0 4 * * *", false},
+		{"30 3 * * 1", "30 3 * * 1", false},
+		{"@daily", "@daily", false},
+		{" 0 4 * * * ", "0 4 * * *", false},
+		{"off", "", false},
+		{"", "", true},
+		{"61 4 * * *", "", true},
+		{"every day", "", true},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.value, func(t *testing.T) {
-			schedule, enabled, err := parseRefreshSchedule(tt.value)
+			schedule, err := parseRefreshSchedule(tt.value)
 			if (err != nil) != tt.wantErr {
 				t.Fatalf("parseRefreshSchedule(%q) error = %v, want error %v", tt.value, err, tt.wantErr)
 			}
 			if schedule != tt.wantSchedule {
 				t.Errorf("parseRefreshSchedule(%q) schedule = %q, want %q", tt.value, schedule, tt.wantSchedule)
-			}
-			if enabled != tt.wantEnabled {
-				t.Errorf("parseRefreshSchedule(%q) enabled = %v, want %v", tt.value, enabled, tt.wantEnabled)
 			}
 		})
 	}

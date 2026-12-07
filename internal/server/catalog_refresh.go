@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/adhocore/gronx"
 	"github.com/koenvanzuijlen/outpost/internal/database"
 )
 
@@ -86,39 +85,4 @@ func (server *Server) RefreshCatalog(ctx context.Context) error {
 	)
 
 	return nil
-}
-
-// RunCatalogRefresh runs RefreshCatalog at each time of the cron expression schedule, until ctx ends. It logs the error
-// of a failed run; a run that stops because ctx ended is not an error. schedule must be valid for gronx.IsValid.
-func (server *Server) RunCatalogRefresh(ctx context.Context, schedule string) {
-	server.logger.Info("Scheduled game data refresh", "schedule", schedule)
-	err := runOnSchedule(ctx, schedule, server.now, func(ctx context.Context) {
-		err := server.RefreshCatalog(ctx)
-		if err != nil && ctx.Err() == nil {
-			server.logger.Error("failed to refresh game data", "error", err)
-		}
-	})
-	if err != nil {
-		server.logger.Error("stopped game data refresh", "error", err)
-	}
-}
-
-// runOnSchedule calls job at each time of the cron expression schedule, until ctx ends. It computes the next time from
-// now, in the location of the time that now returns, and starts the wait again after job returns, so two calls never
-// overlap. Returns nil when ctx ends, or an error if gronx can't compute the next time.
-func runOnSchedule(ctx context.Context, schedule string, now func() time.Time, job func(context.Context)) error {
-	for {
-		next, err := gronx.NextTickAfter(schedule, now(), false)
-		if err != nil {
-			return fmt.Errorf("next time of %q: %w", schedule, err)
-		}
-		timer := time.NewTimer(next.Sub(now()))
-		select {
-		case <-ctx.Done():
-			timer.Stop()
-			return nil
-		case <-timer.C:
-			job(ctx)
-		}
-	}
 }

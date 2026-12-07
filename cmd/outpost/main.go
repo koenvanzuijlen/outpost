@@ -83,7 +83,7 @@ func run(logger *slog.Logger) error {
 		return err
 	}
 
-	refreshSchedule, refreshEnabled, err := parseRefreshSchedule(
+	refreshSchedule, err := parseRefreshSchedule(
 		envOrDefault("IGDB_REFRESH_SCHEDULE", defaultRefreshSchedule),
 	)
 	if err != nil {
@@ -91,23 +91,20 @@ func run(logger *slog.Logger) error {
 	}
 
 	app := server.New(logger, store, client, server.Config{
-		Version:       version,
-		SecureCookies: secureCookies,
+		Version:         version,
+		SecureCookies:   secureCookies,
+		RefreshSchedule: refreshSchedule,
 	})
 
-	refreshCtx, cancelRefresh := context.WithCancel(ctx)
-	var refresh sync.WaitGroup
+	tasksCtx, cancelTasks := context.WithCancel(ctx)
+	var tasks sync.WaitGroup
 	defer func() {
-		cancelRefresh()
-		refresh.Wait()
+		cancelTasks()
+		tasks.Wait()
 	}()
-	if refreshEnabled {
-		refresh.Go(func() {
-			app.RunCatalogRefresh(refreshCtx, refreshSchedule)
-		})
-	} else {
-		logger.Info("Game data refresh is off")
-	}
+	tasks.Go(func() {
+		app.RunTasks(tasksCtx)
+	})
 
 	port := envOrDefault("PORT", "8080")
 	srv := &http.Server{
@@ -174,14 +171,15 @@ func envBool(key string, defaultValue bool) (bool, error) {
 }
 
 // parseRefreshSchedule returns the cron expression of the IGDB refresh from value, without leading and trailing spaces.
-// It reports enabled false for the value "off". Returns an error if value is not a cron expression that gronx accepts.
-func parseRefreshSchedule(value string) (schedule string, enabled bool, err error) {
+// The value "off" gives an empty expression, which turns the schedule off. Returns an error if value is not a cron
+// expression that gronx accepts.
+func parseRefreshSchedule(value string) (schedule string, err error) {
 	value = strings.TrimSpace(value)
 	if value == "off" {
-		return "", false, nil
+		return "", nil
 	}
 	if !gronx.IsValid(value) {
-		return "", false, fmt.Errorf("IGDB_REFRESH_SCHEDULE must be a cron expression or \"off\", got %q", value)
+		return "", fmt.Errorf("IGDB_REFRESH_SCHEDULE must be a cron expression or \"off\", got %q", value)
 	}
-	return value, true, nil
+	return value, nil
 }
