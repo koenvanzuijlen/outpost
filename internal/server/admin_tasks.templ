@@ -1,0 +1,69 @@
+package server
+
+import "time"
+
+// adminTasksView is the admin page of the background tasks: one card per task with its schedule, next run, last run and
+// the button "Run now". page.Message shows above the list after "Run now".
+templ adminTasksView(page adminTasksPage) {
+	@adminLayout("/admin/tasks") {
+		<h1>Tasks</h1>
+		if page.Message != "" {
+			<p class="notice" role="status">{ page.Message }</p>
+		}
+		<ul class="admin-tasks">
+			for _, row := range page.Tasks {
+				@adminTask(row)
+			}
+		</ul>
+	}
+}
+
+// adminTask is one task on the tasks page. The button "Run now" is disabled while the task runs.
+templ adminTask(row adminTaskRow) {
+	<li class="card card--large admin-task">
+		<div class="admin-task__header">
+			<h2 class="admin-task__name">{ row.Label }</h2>
+			<form method="post" action={ "/admin/tasks/" + row.Name + "/run" }>
+				<button class="button" type="submit" disabled?={ row.Running() }>Run now</button>
+			</form>
+		</div>
+		<p class="admin-task__description text-muted">{ row.Description }</p>
+		<dl class="admin-task__facts">
+			<div class="admin-task__fact">
+				<dt class="admin-task__term text-muted">Schedule</dt>
+				<dd class="admin-task__value">
+					if row.Schedule != "" {
+						<code>{ row.Schedule }</code>
+					} else {
+						Off
+					}
+				</dd>
+			</div>
+			<div class="admin-task__fact">
+				<dt class="admin-task__term text-muted">Next run</dt>
+				<dd class="admin-task__value">
+					if row.NextRun != nil {
+						<time datetime={ row.NextRun.Format(time.RFC3339) }>{ dateTimeLabel(*row.NextRun) }</time>
+					} else {
+						None
+					}
+				</dd>
+			</div>
+			<div class="admin-task__fact">
+				<dt class="admin-task__term text-muted">Last run</dt>
+				<dd class="admin-task__value dot-list">
+					if row.LastRun != nil {
+						<span>{ taskRunStatusLabel(row.LastRun.Status) }</span>
+						<time datetime={ row.LastRun.StartedAt.Format(time.RFC3339) }>{ dateTimeLabel(row.LastRun.StartedAt) }</time>
+						{{ duration := taskRunDuration(*row.LastRun) }}
+						if duration != "" {
+							<span>{ duration }</span>
+						}
+					} else {
+						None yet
+					}
+				</dd>
+			</div>
+		</dl>
+	</li>
+}

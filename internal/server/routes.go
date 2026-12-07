@@ -21,6 +21,7 @@ func (server *Server) routes() {
 	server.mux.Handle("GET /admin/users", server.requireAdmin(server.handleAdminUsers))
 	server.mux.Handle("GET /admin/export", server.requireAdmin(server.handleAdminExport))
 	server.mux.Handle("GET /admin/export.json", server.requireAdmin(server.handleExportAllJSON))
+	server.mux.Handle("GET /admin/tasks", server.requireAdmin(server.handleAdminTasks))
 	server.mux.Handle("GET /static/", server.staticHandler())
 	server.mux.HandleFunc("GET /health", server.handleHealth)
 	server.mux.HandleFunc("GET /", server.handleNotFound)
@@ -57,4 +58,5 @@ func (server *Server) routes() {
 	server.mux.Handle("POST /admin/users/{userID}/role", server.requireAdmin(server.handleSetUserRole))
 	server.mux.Handle("POST /admin/users/{userID}/password", server.requireAdmin(server.handleResetPassword))
 	server.mux.Handle("POST /admin/users/{userID}/delete", server.requireAdmin(server.handleDeleteUser))
+	server.mux.Handle("POST /admin/tasks/{task}/run", server.requireAdmin(server.handleRunTask))
 }
