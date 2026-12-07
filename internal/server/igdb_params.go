@@ -44,9 +44,9 @@ func platformParamsFromIGDB(platforms []igdb.Platform, fetchedAt time.Time) []db
 	return result
 }
 
-// dlcFromIGDB converts an IGDB DLC to a database.DLC, including its platforms.
-func dlcFromIGDB(game igdb.Game, fetchedAt time.Time) database.DLC {
-	return database.DLC{
+// catalogGameFromIGDB converts an IGDB game to the catalog game that a catalog write saves.
+func catalogGameFromIGDB(game igdb.Game, fetchedAt time.Time) database.CatalogGame {
+	return database.CatalogGame{
 		Game:      upsertGameParamsFromIGDB(game, fetchedAt),
 		Platforms: platformParamsFromIGDB(game.Platforms, fetchedAt),
 	}

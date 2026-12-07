@@ -43,7 +43,7 @@ func TestGetGameWithPlaythroughs(t *testing.T) {
 	store := newTestStore(t)
 	platformIGDBID := int64(11)
 
-	err := store.AddToLibrary(ctx, newGameParams(100, "Test Game"), nil, new(newPlatformParams(platformIGDBID, "Xbox")), 1, time.Now().UTC())
+	err := store.AddToLibrary(ctx, CatalogGame{Game: newGameParams(100, "Test Game")}, new(newPlatformParams(platformIGDBID, "Xbox")), 1, time.Now().UTC())
 	if err != nil {
 		t.Fatalf("AddToLibrary() failed: %v", err)
 	}
@@ -90,7 +90,7 @@ func TestGetGameWishlist(t *testing.T) {
 	store := newTestStore(t)
 
 	// Add a game to the user's wishlist before attempting to retrieve it
-	err := store.AddToWishlist(ctx, newGameParams(100, "Test Game"), nil, 1, time.Now().UTC())
+	err := store.AddToWishlist(ctx, CatalogGame{Game: newGameParams(100, "Test Game")}, 1, time.Now().UTC())
 	if err != nil {
 		t.Fatalf("AddToWishlist() failed: %v", err)
 	}
@@ -130,7 +130,7 @@ func TestGetGameCatalogOnly(t *testing.T) {
 		t.Fatalf("UpsertGame() failed: %v", err)
 	}
 	releasedAt := time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC)
-	dlcs := []DLC{
+	dlcs := []CatalogGame{
 		newDLC(201, 100, "DLC A", releasedAt, newPlatformParams(6, "PC")),
 		newDLC(202, 100, "DLC B", releasedAt, newPlatformParams(6, "PC")),
 	}
@@ -308,7 +308,7 @@ func TestUpdateGameDetailsWishlistedGame(t *testing.T) {
 	store := newTestStore(t)
 
 	// Add a game to the user's wishlist only
-	err := store.AddToWishlist(ctx, newGameParams(100, "Test Game"), nil, 1, time.Now().UTC())
+	err := store.AddToWishlist(ctx, CatalogGame{Game: newGameParams(100, "Test Game")}, 1, time.Now().UTC())
 	if err != nil {
 		t.Fatalf("AddToWishlist() failed: %v", err)
 	}
@@ -349,14 +349,14 @@ func TestEditLibraryGames(t *testing.T) {
 	for _, igdbID := range []int64{100, 101, 102} {
 		addOwnedGame(t, store, igdbID)
 	}
-	if err := store.AddToWishlist(ctx, newGameParams(103, "Wishlisted Game"), nil, 1, time.Now().UTC()); err != nil {
+	if err := store.AddToWishlist(ctx, CatalogGame{Game: newGameParams(103, "Wishlisted Game")}, 1, time.Now().UTC()); err != nil {
 		t.Fatalf("AddToWishlist(103) failed: %v", err)
 	}
 	anna, err := store.CreateUser(ctx, "anna", "hash", UserRoleUser)
 	if err != nil {
 		t.Fatalf("CreateUser(anna) failed: %v", err)
 	}
-	if err := store.AddToLibrary(ctx, newGameParams(100, "Test Game"), nil, nil, anna.ID, time.Now().UTC()); err != nil {
+	if err := store.AddToLibrary(ctx, CatalogGame{Game: newGameParams(100, "Test Game")}, nil, anna.ID, time.Now().UTC()); err != nil {
 		t.Fatalf("AddToLibrary(100) for anna failed: %v", err)
 	}
 
@@ -441,14 +441,14 @@ func TestEditLibraryGamesGameList(t *testing.T) {
 	for _, igdbID := range []int64{100, 101, 102} {
 		addOwnedGame(t, store, igdbID)
 	}
-	if err := store.AddToWishlist(ctx, newGameParams(103, "Wishlisted Game"), nil, 1, t1); err != nil {
+	if err := store.AddToWishlist(ctx, CatalogGame{Game: newGameParams(103, "Wishlisted Game")}, 1, t1); err != nil {
 		t.Fatalf("AddToWishlist(103) failed: %v", err)
 	}
 	anna, err := store.CreateUser(ctx, "anna", "hash", UserRoleUser)
 	if err != nil {
 		t.Fatalf("CreateUser(anna) failed: %v", err)
 	}
-	if err := store.AddToLibrary(ctx, newGameParams(104, "Anna Game"), nil, nil, anna.ID, t1); err != nil {
+	if err := store.AddToLibrary(ctx, CatalogGame{Game: newGameParams(104, "Anna Game")}, nil, anna.ID, t1); err != nil {
 		t.Fatalf("AddToLibrary(104) for anna failed: %v", err)
 	}
 	list := createGameList(t, store, 1, "RPGs")
@@ -588,7 +588,7 @@ func TestRemoveUserGameReAdd(t *testing.T) {
 	if err := store.RemoveUserGame(ctx, 1, 100, false); err != nil {
 		t.Fatalf("RemoveUserGame() failed: %v", err)
 	}
-	if err := store.AddToLibrary(ctx, newGameParams(100, "Test Game"), nil, new(newPlatformParams(6, "PC")), 1, time.Now().UTC()); err != nil {
+	if err := store.AddToLibrary(ctx, CatalogGame{Game: newGameParams(100, "Test Game")}, new(newPlatformParams(6, "PC")), 1, time.Now().UTC()); err != nil {
 		t.Fatalf("AddToLibrary() failed: %v", err)
 	}
 
@@ -626,7 +626,7 @@ func TestRemoveUserGameLibraryDLC(t *testing.T) {
 func TestRemoveUserGameWishlisted(t *testing.T) {
 	ctx := t.Context()
 	store := newTestStore(t)
-	if err := store.AddToWishlist(ctx, newGameParams(500, "Wishlisted Game"), nil, 1, time.Now().UTC()); err != nil {
+	if err := store.AddToWishlist(ctx, CatalogGame{Game: newGameParams(500, "Wishlisted Game")}, 1, time.Now().UTC()); err != nil {
 		t.Fatalf("AddToWishlist() failed: %v", err)
 	}
 
@@ -650,7 +650,7 @@ func TestRemoveUserGameKeepsStandaloneExpansion(t *testing.T) {
 
 	standalone := newDLC(501, 100, "Standalone Expansion", time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC)).Game
 	standalone.GameType = int64(igdb.GameTypeStandaloneExpansion)
-	if err := store.AddToLibrary(ctx, standalone, nil, new(newPlatformParams(130, "Switch")), 1, time.Now().UTC()); err != nil {
+	if err := store.AddToLibrary(ctx, CatalogGame{Game: standalone}, new(newPlatformParams(130, "Switch")), 1, time.Now().UTC()); err != nil {
 		t.Fatalf("AddToLibrary() failed: %v", err)
 	}
 
@@ -711,13 +711,13 @@ func TestListLibraryOrder(t *testing.T) {
 	if _, err := store.queries.UpsertGame(ctx, newGameParams(300, "Other Game")); err != nil {
 		t.Fatalf("UpsertGame(300) failed: %v", err)
 	}
-	if err := store.AddToLibrary(ctx, newGameParams(500, "Removed Game"), nil, new(newPlatformParams(11, "Xbox")), 1, time.Now().UTC()); err != nil {
+	if err := store.AddToLibrary(ctx, CatalogGame{Game: newGameParams(500, "Removed Game")}, new(newPlatformParams(11, "Xbox")), 1, time.Now().UTC()); err != nil {
 		t.Fatalf("AddToLibrary(500) failed: %v", err)
 	}
 	if err := store.RemoveOwnedCopy(ctx, 1, 500, 11); err != nil {
 		t.Fatalf("RemoveOwnedCopy(500) failed: %v", err)
 	}
-	if err := store.AddToWishlist(ctx, newGameParams(600, "Wishlisted Game"), nil, 1, time.Now().UTC()); err != nil {
+	if err := store.AddToWishlist(ctx, CatalogGame{Game: newGameParams(600, "Wishlisted Game")}, 1, time.Now().UTC()); err != nil {
 		t.Fatalf("AddToWishlist(600) failed: %v", err)
 	}
 
@@ -763,7 +763,7 @@ func TestListLibraryEntry(t *testing.T) {
 			name: "two platforms",
 			setup: func(t *testing.T, store *Store) {
 				addOwnedGame(t, store, 100)
-				if err := store.AddToLibrary(t.Context(), newGameParams(100, "Test Game"), nil, new(newPlatformParams(6, "PC")), 1, time.Now().UTC()); err != nil {
+				if err := store.AddToLibrary(t.Context(), CatalogGame{Game: newGameParams(100, "Test Game")}, new(newPlatformParams(6, "PC")), 1, time.Now().UTC()); err != nil {
 					t.Fatalf("AddToLibrary(PC) failed: %v", err)
 				}
 			},
@@ -861,10 +861,10 @@ func TestAddToLibraryClearsWishlist(t *testing.T) {
 	store := newTestStore(t)
 	game := newGameParams(100, "Test Game")
 
-	if err := store.AddToWishlist(ctx, game, nil, 1, time.Now().UTC()); err != nil {
+	if err := store.AddToWishlist(ctx, CatalogGame{Game: game}, 1, time.Now().UTC()); err != nil {
 		t.Fatalf("AddToWishlist() failed: %v", err)
 	}
-	if err := store.AddToLibrary(ctx, game, nil, new(newPlatformParams(6, "PC")), 1, time.Now().UTC()); err != nil {
+	if err := store.AddToLibrary(ctx, CatalogGame{Game: game}, new(newPlatformParams(6, "PC")), 1, time.Now().UTC()); err != nil {
 		t.Fatalf("AddToLibrary() failed: %v", err)
 	}
 
@@ -884,11 +884,11 @@ func TestAddToLibraryNotOwned(t *testing.T) {
 	store := newTestStore(t)
 	game := newGameParams(100, "Test Game")
 
-	if err := store.AddToLibrary(ctx, game, nil, nil, 1, time.Now().UTC()); err != nil {
+	if err := store.AddToLibrary(ctx, CatalogGame{Game: game}, nil, 1, time.Now().UTC()); err != nil {
 		t.Fatalf("AddToLibrary() failed: %v", err)
 	}
 	// Adding it again without a platform is a no-op.
-	if err := store.AddToLibrary(ctx, game, nil, nil, 1, time.Now().UTC()); err != nil {
+	if err := store.AddToLibrary(ctx, CatalogGame{Game: game}, nil, 1, time.Now().UTC()); err != nil {
 		t.Fatalf("AddToLibrary() second failed: %v", err)
 	}
 
@@ -915,13 +915,13 @@ func TestAddToLibraryNotOwnedThenOwned(t *testing.T) {
 	store := newTestStore(t)
 	game := newGameParams(100, "Test Game")
 
-	if err := store.AddToLibrary(ctx, game, nil, nil, 1, time.Now().UTC()); err != nil {
+	if err := store.AddToLibrary(ctx, CatalogGame{Game: game}, nil, 1, time.Now().UTC()); err != nil {
 		t.Fatalf("AddToLibrary(nil) failed: %v", err)
 	}
 	if err := store.UpdateGameDetails(ctx, 1, 100, GameDetails{Status: GameStatusCompleted}); err != nil {
 		t.Fatalf("UpdateGameDetails() failed: %v", err)
 	}
-	if err := store.AddToLibrary(ctx, game, nil, new(newPlatformParams(6, "PC")), 1, time.Now().UTC()); err != nil {
+	if err := store.AddToLibrary(ctx, CatalogGame{Game: game}, new(newPlatformParams(6, "PC")), 1, time.Now().UTC()); err != nil {
 		t.Fatalf("AddToLibrary(PC) failed: %v", err)
 	}
 
@@ -940,10 +940,10 @@ func TestAddToLibraryNotOwnedClearsWishlist(t *testing.T) {
 	store := newTestStore(t)
 	game := newGameParams(100, "Test Game")
 
-	if err := store.AddToWishlist(ctx, game, nil, 1, time.Now().UTC()); err != nil {
+	if err := store.AddToWishlist(ctx, CatalogGame{Game: game}, 1, time.Now().UTC()); err != nil {
 		t.Fatalf("AddToWishlist() failed: %v", err)
 	}
-	if err := store.AddToLibrary(ctx, game, nil, nil, 1, time.Now().UTC()); err != nil {
+	if err := store.AddToLibrary(ctx, CatalogGame{Game: game}, nil, 1, time.Now().UTC()); err != nil {
 		t.Fatalf("AddToLibrary() failed: %v", err)
 	}
 
@@ -960,10 +960,10 @@ func TestAddToLibrarySameGameDifferentPlatforms(t *testing.T) {
 	ctx := t.Context()
 	store := newTestStore(t)
 	game := newGameParams(100, "Test Game")
-	if err := store.AddToLibrary(ctx, game, nil, new(newPlatformParams(11, "Xbox")), 1, time.Now().UTC()); err != nil {
+	if err := store.AddToLibrary(ctx, CatalogGame{Game: game}, new(newPlatformParams(11, "Xbox")), 1, time.Now().UTC()); err != nil {
 		t.Fatalf("AddToLibrary() first failed: %v", err)
 	}
-	if err := store.AddToLibrary(ctx, game, nil, new(newPlatformParams(6, "PC")), 1, time.Now().UTC()); err != nil {
+	if err := store.AddToLibrary(ctx, CatalogGame{Game: game}, new(newPlatformParams(6, "PC")), 1, time.Now().UTC()); err != nil {
 		t.Fatalf("AddToLibrary() second failed: %v", err)
 	}
 
@@ -976,10 +976,10 @@ func TestAddToLibraryDifferentGamesSamePlatform(t *testing.T) {
 	store := newTestStore(t)
 	platform := newPlatformParams(6, "PC")
 
-	if err := store.AddToLibrary(ctx, newGameParams(100, "Test Game"), nil, &platform, 1, time.Now().UTC()); err != nil {
+	if err := store.AddToLibrary(ctx, CatalogGame{Game: newGameParams(100, "Test Game")}, &platform, 1, time.Now().UTC()); err != nil {
 		t.Fatalf("AddToLibrary() first failed: %v", err)
 	}
-	if err := store.AddToLibrary(ctx, newGameParams(101, "Test Game 2"), nil, &platform, 1, time.Now().UTC()); err != nil {
+	if err := store.AddToLibrary(ctx, CatalogGame{Game: newGameParams(101, "Test Game 2")}, &platform, 1, time.Now().UTC()); err != nil {
 		t.Fatalf("AddToLibrary() second failed: %v", err)
 	}
 
@@ -994,10 +994,10 @@ func TestAddToLibrarySameGameSamePlatform(t *testing.T) {
 	game := newGameParams(100, "Test Game")
 	platform := newPlatformParams(6, "PC")
 
-	if err := store.AddToLibrary(ctx, game, nil, &platform, 1, time.Now().UTC()); err != nil {
+	if err := store.AddToLibrary(ctx, CatalogGame{Game: game}, &platform, 1, time.Now().UTC()); err != nil {
 		t.Fatalf("AddToLibrary() first failed: %v", err)
 	}
-	if err := store.AddToLibrary(ctx, game, nil, &platform, 1, time.Now().UTC()); !errors.Is(err, ErrAlreadyOwnedOnPlatform) {
+	if err := store.AddToLibrary(ctx, CatalogGame{Game: game}, &platform, 1, time.Now().UTC()); !errors.Is(err, ErrAlreadyOwnedOnPlatform) {
 		t.Fatalf("AddToLibrary() error = %v, want %v", err, ErrAlreadyOwnedOnPlatform)
 	}
 
@@ -1009,7 +1009,7 @@ func TestAddToLibraryPreservesStatus(t *testing.T) {
 	store := newTestStore(t)
 	game := newGameParams(100, "Test Game")
 
-	if err := store.AddToLibrary(ctx, game, nil, new(newPlatformParams(6, "PC")), 1, time.Now().UTC()); err != nil {
+	if err := store.AddToLibrary(ctx, CatalogGame{Game: game}, new(newPlatformParams(6, "PC")), 1, time.Now().UTC()); err != nil {
 		t.Fatalf("AddToLibrary() first failed: %v", err)
 	}
 
@@ -1017,7 +1017,7 @@ func TestAddToLibraryPreservesStatus(t *testing.T) {
 		t.Fatalf("ExecContext() failed: %v", err)
 	}
 
-	if err := store.AddToLibrary(ctx, game, nil, new(newPlatformParams(11, "Xbox")), 1, time.Now().UTC()); err != nil {
+	if err := store.AddToLibrary(ctx, CatalogGame{Game: game}, new(newPlatformParams(11, "Xbox")), 1, time.Now().UTC()); err != nil {
 		t.Fatalf("AddToLibrary() second failed: %v", err)
 	}
 
@@ -1035,14 +1035,14 @@ func TestAddToLibraryUpdatesGameInfo(t *testing.T) {
 	ctx := t.Context()
 	store := newTestStore(t)
 
-	if err := store.AddToLibrary(ctx, newGameParams(100, "Old Title"), nil, new(newPlatformParams(6, "PC")), 1, time.Now().UTC()); err != nil {
+	if err := store.AddToLibrary(ctx, CatalogGame{Game: newGameParams(100, "Old Title")}, new(newPlatformParams(6, "PC")), 1, time.Now().UTC()); err != nil {
 		t.Fatalf("AddToLibrary() first failed: %v", err)
 	}
 
 	cover := "https://example.com/cover.jpg"
 	updated := newGameParams(100, "New Title")
 	updated.CoverUrl = &cover
-	if err := store.AddToLibrary(ctx, updated, nil, new(newPlatformParams(11, "Xbox")), 1, time.Now().UTC()); err != nil {
+	if err := store.AddToLibrary(ctx, CatalogGame{Game: updated}, new(newPlatformParams(11, "Xbox")), 1, time.Now().UTC()); err != nil {
 		t.Fatalf("AddToLibrary() second failed: %v", err)
 	}
 	assertPlatformIDs(t, getGame(t, store, 100).OwnedPlatforms, 6, 11)

@@ -177,15 +177,14 @@ func (s *Store) ListGameListsForGame(ctx context.Context, userID, gameID int64) 
 	return rows, nil
 }
 
-// AddToGameList adds a game to the list of the user with the ID listID, and caches the game in the catalog with its
-// release platforms, which replace the stored ones. A game that is already in the list counts as success and keeps its first date. Returns
+// AddToGameList adds a game to the list of the user with the ID listID, and caches game in the catalog (see
+// saveCatalogGame). A game that is already in the list counts as success and keeps its first date. Returns
 // ErrGameListNotFound if the user has no list with that ID; the catalog is not changed then.
 func (s *Store) AddToGameList(
 	ctx context.Context,
 	userID,
 	listID int64,
-	game dbgen.UpsertGameParams,
-	platforms []dbgen.UpsertPlatformParams,
+	game CatalogGame,
 	addedAt time.Time,
 ) error {
 	tx, err := s.db.BeginTx(ctx, nil)
@@ -203,7 +202,7 @@ func (s *Store) AddToGameList(
 		return fmt.Errorf("get game list: %w", err)
 	}
 
-	storedGame, err := saveGameWithPlatforms(ctx, q, game, platforms)
+	storedGame, err := saveCatalogGame(ctx, q, game)
 	if err != nil {
 		return fmt.Errorf("save game: %w", err)
 	}

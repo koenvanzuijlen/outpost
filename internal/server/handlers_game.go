@@ -80,7 +80,7 @@ func (server *Server) fetchGame(ctx context.Context, igdbID int64) (igdb.Game, e
 		return igdb.Game{}, fmt.Errorf("fetch from igdb: %w", err)
 	}
 
-	err = server.store.SaveGame(ctx, upsertGameParamsFromIGDB(game, now), platformParamsFromIGDB(game.Platforms, now))
+	err = server.store.SaveGame(ctx, catalogGameFromIGDB(game, now))
 	if err != nil {
 		return igdb.Game{}, fmt.Errorf("save game: %w", err)
 	}

@@ -284,8 +284,7 @@ func (server *Server) handleAddToGameList(w http.ResponseWriter, r *http.Request
 		r.Context(),
 		currentUser(r).ID,
 		*listID,
-		upsertGameParamsFromIGDB(game, now),
-		platformParamsFromIGDB(game.Platforms, now),
+		catalogGameFromIGDB(game, now),
 		now,
 	)
 	if err != nil {

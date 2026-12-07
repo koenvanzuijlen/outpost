@@ -30,7 +30,7 @@ func TestSaveDLCs(t *testing.T) {
 	addOwnedGame(t, store, 100)
 
 	base := time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC)
-	dlcs := []DLC{
+	dlcs := []CatalogGame{
 		newDLC(203, 100, "DLC C", base.AddDate(0, 2, 0)),
 		newDLC(201, 100, "DLC A", base),
 		newDLC(202, 100, "DLC B", base.AddDate(0, 1, 0)),
@@ -61,7 +61,7 @@ func TestSaveDLCsPlatforms(t *testing.T) {
 	releasedAt := time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC)
 
 	dlc := newDLC(201, 100, "DLC A", releasedAt, newPlatformParams(6, "PC"), newPlatformParams(48, "PS4"))
-	if err := store.SaveDLCs(ctx, 100, []DLC{dlc}, time.Now().UTC()); err != nil {
+	if err := store.SaveDLCs(ctx, 100, []CatalogGame{dlc}, time.Now().UTC()); err != nil {
 		t.Fatalf("SaveDLCs() failed: %v", err)
 	}
 
@@ -82,11 +82,11 @@ func TestSaveDLCsReplacesPlatforms(t *testing.T) {
 	releasedAt := time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC)
 
 	first := newDLC(201, 100, "DLC A", releasedAt, newPlatformParams(6, "PC"), newPlatformParams(48, "PS4"))
-	if err := store.SaveDLCs(ctx, 100, []DLC{first}, time.Now().UTC()); err != nil {
+	if err := store.SaveDLCs(ctx, 100, []CatalogGame{first}, time.Now().UTC()); err != nil {
 		t.Fatalf("SaveDLCs() first failed: %v", err)
 	}
 	second := newDLC(201, 100, "DLC A", releasedAt, newPlatformParams(6, "PC"))
-	if err := store.SaveDLCs(ctx, 100, []DLC{second}, time.Now().UTC()); err != nil {
+	if err := store.SaveDLCs(ctx, 100, []CatalogGame{second}, time.Now().UTC()); err != nil {
 		t.Fatalf("SaveDLCs() second failed: %v", err)
 	}
 
@@ -119,7 +119,7 @@ func TestSaveDLCsMissingParent(t *testing.T) {
 	releasedAt := time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC)
 
 	dlc := newDLC(201, 100, "DLC A", releasedAt, newPlatformParams(6, "PC"))
-	err := store.SaveDLCs(ctx, 100, []DLC{dlc}, time.Now().UTC())
+	err := store.SaveDLCs(ctx, 100, []CatalogGame{dlc}, time.Now().UTC())
 	if err == nil {
 		t.Fatal("SaveDLCs() error = nil, want an error")
 	}
@@ -143,14 +143,14 @@ func TestSaveDLCsTwice(t *testing.T) {
 	addOwnedGame(t, store, 100)
 	releasedAt := time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC)
 
-	first := []DLC{
+	first := []CatalogGame{
 		newDLC(201, 100, "DLC A", releasedAt),
 		newDLC(202, 100, "DLC B", releasedAt.AddDate(0, 1, 0)),
 	}
 	if err := store.SaveDLCs(ctx, 100, first, time.Now().UTC()); err != nil {
 		t.Fatalf("SaveDLCs() first failed: %v", err)
 	}
-	second := []DLC{
+	second := []CatalogGame{
 		newDLC(201, 100, "DLC A Renamed", releasedAt),
 		newDLC(202, 100, "DLC B", releasedAt.AddDate(0, 1, 0)),
 	}
@@ -177,7 +177,7 @@ func TestSaveDLCsExcludesStandaloneExpansion(t *testing.T) {
 	addOwnedGame(t, store, 100)
 	releasedAt := time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC)
 
-	if err := store.SaveDLCs(ctx, 100, []DLC{newDLC(201, 100, "DLC A", releasedAt)}, time.Now().UTC()); err != nil {
+	if err := store.SaveDLCs(ctx, 100, []CatalogGame{newDLC(201, 100, "DLC A", releasedAt)}, time.Now().UTC()); err != nil {
 		t.Fatalf("SaveDLCs() failed: %v", err)
 	}
 	standalone := newDLC(300, 100, "Standalone Expansion", releasedAt).Game
@@ -200,13 +200,13 @@ func TestGetGameCopyDLCs(t *testing.T) {
 	store := newTestStore(t)
 	game := newGameParams(100, "Test Game")
 	for _, platform := range []dbgen.UpsertPlatformParams{newPlatformParams(6, "PC"), newPlatformParams(48, "PS4"), newPlatformParams(130, "Switch")} {
-		if err := store.AddToLibrary(ctx, game, nil, &platform, 1, time.Now().UTC()); err != nil {
+		if err := store.AddToLibrary(ctx, CatalogGame{Game: game}, &platform, 1, time.Now().UTC()); err != nil {
 			t.Fatalf("AddToLibrary(%s) failed: %v", platform.Name, err)
 		}
 	}
 
 	releasedAt := time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC)
-	dlcs := []DLC{
+	dlcs := []CatalogGame{
 		newDLC(201, 100, "DLC A", releasedAt, newPlatformParams(6, "PC"), newPlatformParams(48, "PS4")),
 		newDLC(202, 100, "DLC B", releasedAt.AddDate(0, 1, 0), newPlatformParams(6, "PC")),
 	}
@@ -320,7 +320,7 @@ func TestSetDLCOwnedUserGameNotFound(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			store := newTestStore(t)
 			setupDLCOwnership(t, store)
-			if err := store.AddToWishlist(t.Context(), newGameParams(500, "Wishlisted Game"), nil, 1, time.Now().UTC()); err != nil {
+			if err := store.AddToWishlist(t.Context(), CatalogGame{Game: newGameParams(500, "Wishlisted Game")}, 1, time.Now().UTC()); err != nil {
 				t.Fatalf("AddToWishlist() failed: %v", err)
 			}
 
@@ -422,7 +422,7 @@ func TestAddDLCToLibraryUserGameNotFound(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			store := newTestStore(t)
 			setupDLCOwnership(t, store)
-			if err := store.AddToWishlist(t.Context(), newGameParams(500, "Wishlisted Game"), nil, 1, time.Now().UTC()); err != nil {
+			if err := store.AddToWishlist(t.Context(), CatalogGame{Game: newGameParams(500, "Wishlisted Game")}, 1, time.Now().UTC()); err != nil {
 				t.Fatalf("AddToWishlist() failed: %v", err)
 			}
 
@@ -474,7 +474,7 @@ func TestGetGameStandaloneExpansion(t *testing.T) {
 
 	standalone := newDLC(501, 100, "Standalone Expansion", time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC)).Game
 	standalone.GameType = int64(igdb.GameTypeStandaloneExpansion)
-	if err := store.AddToLibrary(ctx, standalone, nil, new(newPlatformParams(130, "Switch")), 1, time.Now().UTC()); err != nil {
+	if err := store.AddToLibrary(ctx, CatalogGame{Game: standalone}, new(newPlatformParams(130, "Switch")), 1, time.Now().UTC()); err != nil {
 		t.Fatalf("AddToLibrary() failed: %v", err)
 	}
 
@@ -499,11 +499,11 @@ func TestGetGameDLCParentWishlisted(t *testing.T) {
 	ctx := t.Context()
 	store := newTestStore(t)
 
-	if err := store.AddToWishlist(ctx, newGameParams(100, "Test Game"), nil, 1, time.Now().UTC()); err != nil {
+	if err := store.AddToWishlist(ctx, CatalogGame{Game: newGameParams(100, "Test Game")}, 1, time.Now().UTC()); err != nil {
 		t.Fatalf("AddToWishlist() failed: %v", err)
 	}
 	dlc := newDLC(201, 100, "Test DLC", time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC)).Game
-	if err := store.SaveGame(ctx, dlc, nil); err != nil {
+	if err := store.SaveGame(ctx, CatalogGame{Game: dlc}); err != nil {
 		t.Fatalf("SaveGame() failed: %v", err)
 	}
 
@@ -520,7 +520,7 @@ func TestGetGameDLCParentNotInCatalog(t *testing.T) {
 	store := newTestStore(t)
 
 	dlc := newDLC(201, 100, "Orphan DLC", time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC)).Game
-	if err := store.SaveGame(t.Context(), dlc, nil); err != nil {
+	if err := store.SaveGame(t.Context(), CatalogGame{Game: dlc}); err != nil {
 		t.Fatalf("SaveGame() failed: %v", err)
 	}
 
@@ -541,7 +541,7 @@ func TestAddToLibraryKeepsDLCsFetchedAt(t *testing.T) {
 	if err := store.SaveDLCs(ctx, 100, nil, time.Now().UTC()); err != nil {
 		t.Fatalf("SaveDLCs() failed: %v", err)
 	}
-	if err := store.AddToLibrary(ctx, newGameParams(100, "Test Game"), nil, new(newPlatformParams(6, "PC")), 1, time.Now().UTC()); err != nil {
+	if err := store.AddToLibrary(ctx, CatalogGame{Game: newGameParams(100, "Test Game")}, new(newPlatformParams(6, "PC")), 1, time.Now().UTC()); err != nil {
 		t.Fatalf("AddToLibrary() failed: %v", err)
 	}
 

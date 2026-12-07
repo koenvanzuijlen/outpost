@@ -235,7 +235,7 @@ func addToGameList(
 	addedAt time.Time,
 ) {
 	t.Helper()
-	if err := store.AddToGameList(t.Context(), userID, listID, game, nil, addedAt); err != nil {
+	if err := store.AddToGameList(t.Context(), userID, listID, CatalogGame{Game: game}, addedAt); err != nil {
 		t.Fatalf("AddToGameList(%d, %d) error = %v", listID, game.IgdbID, err)
 	}
 }
@@ -304,7 +304,7 @@ func TestAddToGameListErrors(t *testing.T) {
 				t.Fatalf("createGameList() ID = %d, want %d", list.ID, 1)
 			}
 
-			err := store.AddToGameList(ctx, tt.userID, tt.listID, newGameParams(100, "Halo"), nil, gameListT1)
+			err := store.AddToGameList(ctx, tt.userID, tt.listID, CatalogGame{Game: newGameParams(100, "Halo")}, gameListT1)
 			if !errors.Is(err, tt.wantErr) {
 				t.Errorf("AddToGameList() error = %v, want %v", err, tt.wantErr)
 			}
@@ -322,17 +322,17 @@ func TestListGameListEntriesStatus(t *testing.T) {
 	ctx := t.Context()
 	list := createGameList(t, store, 1, "Mixed")
 
-	if err := store.AddToLibrary(ctx, newGameParams(100, "A"), nil, new(newPlatformParams(11, "Xbox")), 1, gameListT1); err != nil {
+	if err := store.AddToLibrary(ctx, CatalogGame{Game: newGameParams(100, "A")}, new(newPlatformParams(11, "Xbox")), 1, gameListT1); err != nil {
 		t.Fatalf("AddToLibrary(100) error = %v", err)
 	}
 	details := GameDetails{Status: GameStatusCompleted, Rating: new(int64(8))}
 	if err := store.UpdateGameDetails(ctx, 1, 100, details); err != nil {
 		t.Fatalf("UpdateGameDetails(100) error = %v", err)
 	}
-	if err := store.AddToWishlist(ctx, newGameParams(200, "B"), nil, 1, gameListT1); err != nil {
+	if err := store.AddToWishlist(ctx, CatalogGame{Game: newGameParams(200, "B")}, 1, gameListT1); err != nil {
 		t.Fatalf("AddToWishlist(200) error = %v", err)
 	}
-	if err := store.AddToLibrary(ctx, newGameParams(400, "D"), nil, nil, 2, gameListT1); err != nil {
+	if err := store.AddToLibrary(ctx, CatalogGame{Game: newGameParams(400, "D")}, nil, 2, gameListT1); err != nil {
 		t.Fatalf("AddToLibrary(400) error = %v", err)
 	}
 	for _, game := range []dbgen.UpsertGameParams{

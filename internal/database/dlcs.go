@@ -27,12 +27,6 @@ func dlcGameTypes() []int64 {
 	return dlcTypes
 }
 
-// DLC is a DLC of a parent game with the platforms it is released on, as SaveDLCs caches it.
-type DLC struct {
-	Game      dbgen.UpsertGameParams
-	Platforms []dbgen.UpsertPlatformParams
-}
-
 // CopyDLC is a DLC that is available on one owned copy. Owned reports whether the user owns the DLC on that copy.
 type CopyDLC struct {
 	Game  dbgen.Game
@@ -42,7 +36,7 @@ type CopyDLC struct {
 // SaveDLCs caches the DLC of a game: it upserts each DLC with its platforms and marks the parent's DLC list as fetched,
 // in one transaction. DLC that IGDB no longer lists are not removed. Returns an error if the parent game isn't in the
 // catalog.
-func (s *Store) SaveDLCs(ctx context.Context, parentIGDBID int64, dlcs []DLC, fetchedAt time.Time) error {
+func (s *Store) SaveDLCs(ctx context.Context, parentIGDBID int64, dlcs []CatalogGame, fetchedAt time.Time) error {
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
 		return fmt.Errorf("begin tx: %w", err)
@@ -51,9 +45,9 @@ func (s *Store) SaveDLCs(ctx context.Context, parentIGDBID int64, dlcs []DLC, fe
 	q := dbgen.New(tx)
 
 	for _, dlc := range dlcs {
-		_, err := saveGameWithPlatforms(ctx, q, dlc.Game, dlc.Platforms)
+		_, err := saveCatalogGame(ctx, q, dlc)
 		if err != nil {
-			return fmt.Errorf("upsert game with platforms: %w", err)
+			return fmt.Errorf("save catalog game: %w", err)
 		}
 	}
 

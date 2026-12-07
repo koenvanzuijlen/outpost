@@ -243,14 +243,13 @@ func (s *Store) ListLibrary(ctx context.Context, userID int64) ([]LibraryEntry, 
 	return library, nil
 }
 
-// AddToLibrary adds a game to the user's library, and caches the game in the catalog with its release platforms, which
-// replace the stored ones. A new library entry gets status backlog; an existing one keeps its status and is taken off
-// the wishlist. If platform is not nil, the user's copy on that platform is added too. Without a platform the game is in the library without being owned, and
-// adding it again is a no-op. Returns ErrAlreadyOwnedOnPlatform if the copy already exists.
+// AddToLibrary adds a game to the user's library, and caches game in the catalog (see saveCatalogGame). A new library
+// entry gets status backlog; an existing one keeps its status and is taken off the wishlist. If platform is not nil,
+// the user's copy on that platform is added too. Without a platform the game is in the library without being owned,
+// and adding it again is a no-op. Returns ErrAlreadyOwnedOnPlatform if the copy already exists.
 func (s *Store) AddToLibrary(
 	ctx context.Context,
-	game dbgen.UpsertGameParams,
-	platforms []dbgen.UpsertPlatformParams,
+	game CatalogGame,
 	platform *dbgen.UpsertPlatformParams,
 	userID int64,
 	addedAt time.Time,
@@ -262,7 +261,7 @@ func (s *Store) AddToLibrary(
 	defer func() { _ = tx.Rollback() }()
 	q := dbgen.New(tx)
 
-	storedGame, err := saveGameWithPlatforms(ctx, q, game, platforms)
+	storedGame, err := saveCatalogGame(ctx, q, game)
 	if err != nil {
 		return fmt.Errorf("save game: %w", err)
 	}

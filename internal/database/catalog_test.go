@@ -13,7 +13,7 @@ func TestSaveGame(t *testing.T) {
 	store := newTestStore(t)
 
 	platforms := []dbgen.UpsertPlatformParams{newPlatformParams(6, "PC"), newPlatformParams(48, "PS4")}
-	if err := store.SaveGame(ctx, newGameParams(100, "Test Game"), platforms); err != nil {
+	if err := store.SaveGame(ctx, CatalogGame{Game: newGameParams(100, "Test Game"), Platforms: platforms}); err != nil {
 		t.Fatalf("SaveGame() failed: %v", err)
 	}
 
@@ -32,11 +32,11 @@ func TestSaveGameReplacesPlatforms(t *testing.T) {
 	store := newTestStore(t)
 
 	first := []dbgen.UpsertPlatformParams{newPlatformParams(6, "PC"), newPlatformParams(48, "PS4")}
-	if err := store.SaveGame(ctx, newGameParams(100, "Test Game"), first); err != nil {
+	if err := store.SaveGame(ctx, CatalogGame{Game: newGameParams(100, "Test Game"), Platforms: first}); err != nil {
 		t.Fatalf("SaveGame() first failed: %v", err)
 	}
 	second := []dbgen.UpsertPlatformParams{newPlatformParams(130, "Switch")}
-	if err := store.SaveGame(ctx, newGameParams(100, "Test Game"), second); err != nil {
+	if err := store.SaveGame(ctx, CatalogGame{Game: newGameParams(100, "Test Game"), Platforms: second}); err != nil {
 		t.Fatalf("SaveGame() second failed: %v", err)
 	}
 
@@ -48,14 +48,14 @@ func TestSaveGameKeepsDLCsFetchedAt(t *testing.T) {
 	ctx := t.Context()
 	store := newTestStore(t)
 
-	if err := store.SaveGame(ctx, newGameParams(100, "Test Game"), nil); err != nil {
+	if err := store.SaveGame(ctx, CatalogGame{Game: newGameParams(100, "Test Game")}); err != nil {
 		t.Fatalf("SaveGame() first failed: %v", err)
 	}
 	fetchedAt := time.Date(2025, 1, 1, 0, 0, 0, 0, time.UTC)
 	if err := store.SaveDLCs(ctx, 100, nil, fetchedAt); err != nil {
 		t.Fatalf("SaveDLCs() failed: %v", err)
 	}
-	if err := store.SaveGame(ctx, newGameParams(100, "Test Game"), nil); err != nil {
+	if err := store.SaveGame(ctx, CatalogGame{Game: newGameParams(100, "Test Game")}); err != nil {
 		t.Fatalf("SaveGame() second failed: %v", err)
 	}
 
@@ -77,7 +77,7 @@ func TestListCatalogIGDBIDs(t *testing.T) {
 		{"empty", func(*testing.T, *Store) {}, nil},
 		{"sorted", func(t *testing.T, store *Store) {
 			for _, id := range []int64{300, 100} {
-				if err := store.SaveGame(t.Context(), newGameParams(id, "Test Game"), nil); err != nil {
+				if err := store.SaveGame(t.Context(), CatalogGame{Game: newGameParams(id, "Test Game")}); err != nil {
 					t.Fatalf("SaveGame() failed: %v", err)
 				}
 			}
@@ -108,35 +108,35 @@ func TestDeleteUnusedGames(t *testing.T) {
 
 	// 100 is in the library, with DLC 201.
 	addOwnedGame(t, store, 100)
-	if err := store.SaveDLCs(ctx, 100, []DLC{newDLC(201, 100, "DLC of library game", released)}, now); err != nil {
+	if err := store.SaveDLCs(ctx, 100, []CatalogGame{newDLC(201, 100, "DLC of library game", released)}, now); err != nil {
 		t.Fatalf("SaveDLCs(100) failed: %v", err)
 	}
 	// 101 is on the wishlist.
-	if err := store.AddToWishlist(ctx, newGameParams(101, "Wishlisted"), nil, 1, now); err != nil {
+	if err := store.AddToWishlist(ctx, CatalogGame{Game: newGameParams(101, "Wishlisted")}, 1, now); err != nil {
 		t.Fatalf("AddToWishlist() failed: %v", err)
 	}
 	// 102 is in a list.
 	list := createGameList(t, store, 1, "Favorites")
-	if err := store.AddToGameList(ctx, 1, list.ID, newGameParams(102, "Listed"), nil, now); err != nil {
+	if err := store.AddToGameList(ctx, 1, list.ID, CatalogGame{Game: newGameParams(102, "Listed")}, now); err != nil {
 		t.Fatalf("AddToGameList(102) failed: %v", err)
 	}
 	// 103 was only viewed, with DLC 203.
-	if err := store.SaveGame(ctx, newGameParams(103, "Viewed"), nil); err != nil {
+	if err := store.SaveGame(ctx, CatalogGame{Game: newGameParams(103, "Viewed")}); err != nil {
 		t.Fatalf("SaveGame(103) failed: %v", err)
 	}
-	if err := store.SaveDLCs(ctx, 103, []DLC{newDLC(203, 103, "DLC of viewed game", released)}, now); err != nil {
+	if err := store.SaveDLCs(ctx, 103, []CatalogGame{newDLC(203, 103, "DLC of viewed game", released)}, now); err != nil {
 		t.Fatalf("SaveDLCs(103) failed: %v", err)
 	}
 	// DLC 301 of base game 300 is in a list; 302 is the other DLC of 300.
-	if err := store.SaveGame(ctx, newGameParams(300, "Base of listed DLC"), nil); err != nil {
+	if err := store.SaveGame(ctx, CatalogGame{Game: newGameParams(300, "Base of listed DLC")}); err != nil {
 		t.Fatalf("SaveGame(300) failed: %v", err)
 	}
 	dlc301 := newDLC(301, 300, "Listed DLC", released)
 	dlc302 := newDLC(302, 300, "Other DLC", released)
-	if err := store.SaveDLCs(ctx, 300, []DLC{dlc301, dlc302}, now); err != nil {
+	if err := store.SaveDLCs(ctx, 300, []CatalogGame{dlc301, dlc302}, now); err != nil {
 		t.Fatalf("SaveDLCs(300) failed: %v", err)
 	}
-	if err := store.AddToGameList(ctx, 1, list.ID, dlc301.Game, nil, now); err != nil {
+	if err := store.AddToGameList(ctx, 1, list.ID, CatalogGame{Game: dlc301.Game}, now); err != nil {
 		t.Fatalf("AddToGameList(301) failed: %v", err)
 	}
 
@@ -185,17 +185,17 @@ func TestAddSavesPlatforms(t *testing.T) {
 		add  func(t *testing.T, store *Store, now time.Time) error
 	}{
 		{"library", func(t *testing.T, store *Store, now time.Time) error {
-			return store.AddToLibrary(t.Context(), newGameParams(100, "Test Game"), platforms, nil, 1, now)
+			return store.AddToLibrary(t.Context(), CatalogGame{Game: newGameParams(100, "Test Game"), Platforms: platforms}, nil, 1, now)
 		}},
 		{"wishlist", func(t *testing.T, store *Store, now time.Time) error {
-			return store.AddToWishlist(t.Context(), newGameParams(100, "Test Game"), platforms, 1, now)
+			return store.AddToWishlist(t.Context(), CatalogGame{Game: newGameParams(100, "Test Game"), Platforms: platforms}, 1, now)
 		}},
 		{"list", func(t *testing.T, store *Store, now time.Time) error {
 			list, err := store.CreateGameList(t.Context(), 1, GameListDetails{Name: "RPGs"})
 			if err != nil {
 				t.Fatalf("CreateGameList() failed: %v", err)
 			}
-			return store.AddToGameList(t.Context(), 1, list.ID, newGameParams(100, "Test Game"), platforms, now)
+			return store.AddToGameList(t.Context(), 1, list.ID, CatalogGame{Game: newGameParams(100, "Test Game"), Platforms: platforms}, now)
 		}},
 	}
 	for _, tt := range tests {

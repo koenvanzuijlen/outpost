@@ -12,11 +12,11 @@ import (
 func setupGameOnPCAndPS4(t *testing.T, store *Store) {
 	t.Helper()
 	pc := newPlatformParams(6, "PC")
-	if err := store.AddToLibrary(t.Context(), newGameParams(100, "Test Game"), nil, &pc, 1, time.Now().UTC()); err != nil {
+	if err := store.AddToLibrary(t.Context(), CatalogGame{Game: newGameParams(100, "Test Game")}, &pc, 1, time.Now().UTC()); err != nil {
 		t.Fatalf("AddToLibrary() failed: %v", err)
 	}
 	platforms := []dbgen.UpsertPlatformParams{pc, newPlatformParams(48, "PS4")}
-	if err := store.SaveGame(t.Context(), newGameParams(100, "Test Game"), platforms); err != nil {
+	if err := store.SaveGame(t.Context(), CatalogGame{Game: newGameParams(100, "Test Game"), Platforms: platforms}); err != nil {
 		t.Fatalf("SaveGame() failed: %v", err)
 	}
 }
@@ -45,7 +45,7 @@ func TestAddOwnedCopyAlreadyOwned(t *testing.T) {
 
 func TestAddOwnedCopyWishlisted(t *testing.T) {
 	store := newTestStore(t)
-	if err := store.AddToWishlist(t.Context(), newGameParams(500, "Wishlisted Game"), nil, 1, time.Now().UTC()); err != nil {
+	if err := store.AddToWishlist(t.Context(), CatalogGame{Game: newGameParams(500, "Wishlisted Game")}, 1, time.Now().UTC()); err != nil {
 		t.Fatalf("AddToWishlist() failed: %v", err)
 	}
 
@@ -58,7 +58,7 @@ func TestAddOwnedCopyWishlisted(t *testing.T) {
 func TestAddOwnedCopyPlatformNotForGame(t *testing.T) {
 	store := newTestStore(t)
 	setupGameOnPCAndPS4(t, store)
-	if err := store.SaveGame(t.Context(), newGameParams(300, "Other"), []dbgen.UpsertPlatformParams{newPlatformParams(130, "Switch")}); err != nil {
+	if err := store.SaveGame(t.Context(), CatalogGame{Game: newGameParams(300, "Other"), Platforms: []dbgen.UpsertPlatformParams{newPlatformParams(130, "Switch")}}); err != nil {
 		t.Fatalf("SaveGame() failed: %v", err)
 	}
 
@@ -147,7 +147,7 @@ func TestRemoveOwnedCopyUserGameNotFound(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			store := newTestStore(t)
 			setupDLCOwnership(t, store)
-			if err := store.AddToWishlist(t.Context(), newGameParams(500, "Wishlisted Game"), nil, 1, time.Now().UTC()); err != nil {
+			if err := store.AddToWishlist(t.Context(), CatalogGame{Game: newGameParams(500, "Wishlisted Game")}, 1, time.Now().UTC()); err != nil {
 				t.Fatalf("AddToWishlist() failed: %v", err)
 			}
 
