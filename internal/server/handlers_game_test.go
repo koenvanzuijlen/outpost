@@ -6,10 +6,12 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
 
+	"github.com/koenvanzuijlen/outpost/internal/database"
 	"github.com/koenvanzuijlen/outpost/internal/database/dbgen"
 	"github.com/koenvanzuijlen/outpost/internal/igdb"
 )
@@ -139,7 +141,6 @@ func TestHandleGameFromIGDB(t *testing.T) {
 	assertBodyContains(t, w, "The Witcher 3: Wild Hunt")
 	assertBodyContains(t, w, "Add to library")
 	assertBodyNotContains(t, w, `name="status"`)
-	assertBodyContains(t, w, "Released on: Nintendo Switch, Nintendo Switch 2, PC (Microsoft Windows), PlayStation 4, PlayStation 5, Xbox One, Xbox Series X|S")
 	assertBodyContains(t, w, `<time datetime="2015-05-19">2015</time>`)
 }
 
@@ -727,5 +728,80 @@ func TestHandleGamePlaythroughOutcomeAriaPressed(t *testing.T) {
 	}
 	if !strings.Contains(form, `value="playing" aria-pressed="false"`) {
 		t.Errorf("in progress is still pressed in %q", form)
+	}
+}
+
+// TestGameFacts checks which rows the fact list has, and their order.
+func TestGameFacts(t *testing.T) {
+	tests := []struct {
+		name    string
+		details database.GameOverview
+		want    []gameFact
+	}{
+		{"none", database.GameOverview{}, []gameFact{}},
+		{
+			"genres and platforms",
+			database.GameOverview{
+				Genres:    []dbgen.Genre{{Name: "Adventure"}, {Name: "Role-playing (RPG)"}},
+				Platforms: []dbgen.Platform{{Name: "PC (Microsoft Windows)"}},
+			},
+			[]gameFact{
+				{Term: "Genres", Values: []string{"Adventure", "Role-playing (RPG)"}},
+				{Term: "Platforms", Values: []string{"PC (Microsoft Windows)"}},
+			},
+		},
+		{
+			"platforms only",
+			database.GameOverview{Platforms: []dbgen.Platform{{Name: "Nintendo Switch"}}},
+			[]gameFact{{Term: "Platforms", Values: []string{"Nintendo Switch"}}},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := gameFacts(tt.details); !reflect.DeepEqual(got, tt.want) {
+				t.Errorf("gameFacts() = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}
+
+// TestHandleGameFacts checks what the header of the game page shows in the fact list.
+func TestHandleGameFacts(t *testing.T) {
+	tests := []struct {
+		name           string
+		get            func(t *testing.T, server *Server) *httptest.ResponseRecorder
+		wantContains   []string
+		wantNotContain []string
+	}{
+		{
+			"with facts",
+			func(t *testing.T, server *Server) *httptest.ResponseRecorder {
+				addTestGame(t, server)
+				return getTestGamePage(t, server)
+			},
+			[]string{"Genres</dt>", "<li>Role-playing (RPG)</li>", "Platforms</dt>", "<li>PC (Microsoft Windows)</li>"},
+			[]string{"Released on:"},
+		},
+		{
+			"without facts",
+			func(t *testing.T, server *Server) *httptest.ResponseRecorder {
+				server.igdbClient = &fakeIGDB{game: igdb.Game{ID: 3000, Name: "Bare Game"}}
+				return getGamePage(t, server, 3000)
+			},
+			[]string{"Bare Game"},
+			[]string{"fact-list"},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			w := tt.get(t, newTestServer(t))
+
+			for _, want := range tt.wantContains {
+				assertBodyContains(t, w, want)
+			}
+			for _, unwanted := range tt.wantNotContain {
+				assertBodyNotContains(t, w, unwanted)
+			}
+		})
 	}
 }

@@ -117,7 +117,8 @@ Use these components before you write a new rule.
 | `cover`           | `--large`, `--small`, `--grid` | A box with the aspect ratio of a game cover. `cover__image` is the image.                                               |
 | `card`            | `--large`                      | A box on the surface color. The block of the card sets its padding and its layout.                                      |
 | `dot-list`        |                                | A row of items with a dot between the items.                                                                            |
-| `fact-list`       |                                | A definition list with the terms in one column and the values in the other. Add `text-muted` to a term that is a label. |
+| `fact-list`       | `--small`                      | A definition list with the terms in one column and the values in the other. Add `text-muted` to a term that is a label. |
+| `comma-list`      |                                | A row of items with a comma after each item except the last.                                                            |
 | `select-form`     |                                | The game grid and the sticky bar of select mode.                                                                        |
 | `centered-column` | `--wide`                       | A narrow centered column, such as sign-in.                                                                              |
 | `visually-hidden` |                                | Utility: hides text on screen but keeps it for screen readers.                                                          |
