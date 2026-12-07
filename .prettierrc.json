@@ -6,6 +6,9 @@
       "options": {
         "language": "sqlite",
         "keywordCase": "upper",
+        "dataTypeCase": "upper",
+        "functionCase": "upper",
+        "identifierCase": "lower",
         "logicalOperatorNewline": "before",
         "paramTypes": "{positional: true, named: [':', '@', '$'], custom: [{regex: 'sqlc\\\\.[a-z]+\\\\([^)]*\\\\)'}]}"
       }

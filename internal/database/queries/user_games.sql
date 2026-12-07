@@ -20,7 +20,7 @@ FROM
   JOIN games g ON ug.game_id = g.id
 WHERE
   ug.user_id = ?
-  AND ug.wishlisted = TRUE
+  AND ug.wishlisted = true
 ORDER BY
   g.released_at ASC NULLS LAST;
 
@@ -100,18 +100,18 @@ WHERE
 INSERT INTO
   user_games (user_id, game_id, status, wishlisted, added_at)
 VALUES
-  (?, ?, NULL, TRUE, ?)
+  (?, ?, NULL, true, ?)
 ON CONFLICT (user_id, game_id) DO NOTHING;
 
 -- name: UpsertLibraryUserGame :one
 INSERT INTO
   user_games (user_id, game_id, status, wishlisted, added_at)
 VALUES
-  (?, ?, ?, FALSE, ?)
+  (?, ?, ?, false, ?)
 ON CONFLICT (user_id, game_id) DO UPDATE
 SET
   status = COALESCE(user_games.status, excluded.status),
-  wishlisted = FALSE
+  wishlisted = false
 RETURNING
   *;
 
@@ -119,7 +119,7 @@ RETURNING
 INSERT INTO
   user_games (user_id, game_id, status, wishlisted, added_at)
 VALUES
-  (?, ?, ?, FALSE, ?)
+  (?, ?, ?, false, ?)
 ON CONFLICT (user_id, game_id) DO NOTHING;
 
 -- name: UpdateUserGameStatus :exec
