@@ -50,10 +50,47 @@ func splitGameLists(rows []dbgen.ListGameListsForGameRow) (withGame, withoutGame
 	return withGame, withoutGame
 }
 
+// gameFact is one row of the fact list on the game page: a term, such as "Genres", and its values.
+type gameFact struct {
+	Term   string
+	Values []string
+}
+
+// itemNames returns the name of each item, in the order of items.
+func itemNames[T any](items []T, name func(T) string) []string {
+	result := make([]string, 0, len(items))
+	for _, item := range items {
+		result = append(result, name(item))
+	}
+	return result
+}
+
+// gameFacts returns the rows of the fact list on the game page, in display order: the genres and the platforms. A row
+// without values is left out.
+func gameFacts(details database.GameOverview) []gameFact {
+	facts := []gameFact{}
+	genres := itemNames(details.Genres, func(g dbgen.Genre) string { return g.Name })
+	if len(genres) > 0 {
+		facts = append(facts, gameFact{
+			Term:   "Genres",
+			Values: genres,
+		})
+	}
+	platforms := itemNames(details.Platforms, func(p dbgen.Platform) string { return p.Name })
+	if len(platforms) > 0 {
+		facts = append(facts, gameFact{
+			Term:   "Platforms",
+			Values: platforms,
+		})
+	}
+	return facts
+}
+
 // gamePage represents the data needed to render the game detail page.
 type gamePage struct {
 	Details             database.GameOverview
 	UpdatedAt           time.Time // the last update of the game from IGDB, in the time zone of the user
+	Facts               []gameFact
 	CopyPlatformOptions []dbgen.Platform
 	Statuses            []database.GameStatus
 	CurrentStatus       database.GameStatus
@@ -80,7 +117,7 @@ func (server *Server) fetchGame(ctx context.Context, igdbID int64) (igdb.Game, e
 		return igdb.Game{}, fmt.Errorf("fetch from igdb: %w", err)
 	}
 
-	err = server.store.SaveGame(ctx, upsertGameParamsFromIGDB(game, now), platformParamsFromIGDB(game.Platforms, now))
+	err = server.store.SaveGame(ctx, catalogGameFromIGDB(game, now))
 	if err != nil {
 		return igdb.Game{}, fmt.Errorf("save game: %w", err)
 	}
@@ -163,6 +200,7 @@ func (server *Server) handleGame(w http.ResponseWriter, r *http.Request) {
 	pageData := gamePage{
 		Details:             details,
 		UpdatedAt:           details.Game.FetchedAt.In(userLocation(currentUser(r))),
+		Facts:               gameFacts(details),
 		CopyPlatformOptions: copyPlatformOptions,
 		Statuses:            database.GameStatuses,
 		OutcomeOptions:      outcomeOptions(),

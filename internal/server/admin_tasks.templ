@@ -28,10 +28,10 @@ templ adminTask(row adminTaskRow) {
 			</form>
 		</div>
 		<p class="admin-task__description text-muted">{ row.Description }</p>
-		<dl class="admin-task__facts">
-			<div class="admin-task__fact">
-				<dt class="admin-task__term text-muted">Schedule</dt>
-				<dd class="admin-task__value">
+		<dl class="fact-list">
+			<div class="fact-list__item">
+				<dt class="fact-list__term text-muted">Schedule</dt>
+				<dd class="fact-list__value">
 					if row.Schedule != "" {
 						<code>{ row.Schedule }</code>
 					} else {
@@ -39,9 +39,9 @@ templ adminTask(row adminTaskRow) {
 					}
 				</dd>
 			</div>
-			<div class="admin-task__fact">
-				<dt class="admin-task__term text-muted">Next run</dt>
-				<dd class="admin-task__value">
+			<div class="fact-list__item">
+				<dt class="fact-list__term text-muted">Next run</dt>
+				<dd class="fact-list__value">
 					if row.NextRun != nil {
 						<time datetime={ row.NextRun.Format(time.RFC3339) }>{ dateTimeLabel(*row.NextRun) }</time>
 					} else {
@@ -49,9 +49,9 @@ templ adminTask(row adminTaskRow) {
 					}
 				</dd>
 			</div>
-			<div class="admin-task__fact">
-				<dt class="admin-task__term text-muted">Last run</dt>
-				<dd class="admin-task__value dot-list">
+			<div class="fact-list__item">
+				<dt class="fact-list__term text-muted">Last run</dt>
+				<dd class="fact-list__value dot-list">
 					if row.LastRun != nil {
 						<span>{ taskRunStatusLabel(row.LastRun.Status) }</span>
 						<time datetime={ row.LastRun.StartedAt.Format(time.RFC3339) }>{ dateTimeLabel(row.LastRun.StartedAt) }</time>

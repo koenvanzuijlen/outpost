@@ -1002,7 +1002,7 @@
   }
 
   /* === Boxes ===
-     Covers, cards and dot lists. The block that uses a box sets its padding and its layout. */
+     Covers, cards, dot lists, fact lists and comma lists. The block that uses a box sets its padding and its layout. */
 
   /* A cover has the aspect ratio of IGDB's t_cover_big image. A game without a cover shows a placeholder icon in the
      middle; the font size sets the size of the icon. */
@@ -1071,6 +1071,36 @@
   .dot-list > * + *::before {
     content: "·" / "";
     margin-inline-end: 0.5rem;
+  }
+
+  /* A fact list is a definition list in two columns: the terms as wide as the longest term, and the values. Each item
+     is a subgrid row, so its term and value line up with the other items. */
+  .fact-list {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.25rem 1rem;
+  }
+
+  .fact-list__item {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+
+  .fact-list--small {
+    font-size: var(--font-size-small);
+  }
+
+  /* A comma list shows its items in a row that wraps, with a comma after each item except the last. The comma has
+     empty alternative text, so screen readers do not read it. */
+  .comma-list {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.3em;
+  }
+
+  .comma-list > :not(:last-child)::after {
+    content: "," / "";
   }
 
   /* === Game lists ===
@@ -1393,12 +1423,7 @@
     white-space: pre-line;
   }
 
-  .game-info__platforms {
-    color: var(--color-text-muted);
-    font-size: var(--font-size-small);
-  }
-
-  /* The update line is muted and small, like the platforms. The Refresh button sits on the same line. The dot of the
+  /* The update line is muted and small, like the terms of the fact list. The Refresh button sits on the same line. The dot of the
      dot list is inside the button; inline-block keeps the hover underline of the button off the dot. */
   .game-info__updated {
     color: var(--color-text-muted);
@@ -1822,20 +1847,6 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem 1rem;
-  }
-
-  /* The facts are a grid of two columns: the terms as wide as the longest term, and the values. Each fact is a
-     subgrid row, so its term and value line up with the other facts. */
-  .admin-task__facts {
-    display: grid;
-    grid-template-columns: max-content 1fr;
-    gap: 0.25rem 1rem;
-  }
-
-  .admin-task__fact {
-    display: grid;
-    grid-column: 1 / -1;
-    grid-template-columns: subgrid;
   }
 }
 

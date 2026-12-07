@@ -37,11 +37,7 @@ func (server *Server) RefreshCatalog(ctx context.Context) error {
 
 	var parentIDs []int
 	for _, game := range games {
-		err := server.store.SaveGame(
-			ctx,
-			upsertGameParamsFromIGDB(game, fetchedAt),
-			platformParamsFromIGDB(game.Platforms, fetchedAt),
-		)
+		err := server.store.SaveGame(ctx, catalogGameFromIGDB(game, fetchedAt))
 		if err != nil {
 			return fmt.Errorf("save game %d: %w", game.ID, err)
 		}
@@ -56,9 +52,9 @@ func (server *Server) RefreshCatalog(ctx context.Context) error {
 		return fmt.Errorf("fetch DLCs: %w", err)
 	}
 
-	dlcsByParent := make(map[int][]database.DLC, len(parentIDs))
+	dlcsByParent := make(map[int][]database.CatalogGame, len(parentIDs))
 	for _, dlc := range dlcs {
-		dlcsByParent[dlc.ParentGameID] = append(dlcsByParent[dlc.ParentGameID], dlcFromIGDB(dlc, fetchedAt))
+		dlcsByParent[dlc.ParentGameID] = append(dlcsByParent[dlc.ParentGameID], catalogGameFromIGDB(dlc, fetchedAt))
 	}
 
 	for _, parentID := range parentIDs {

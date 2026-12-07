@@ -53,15 +53,6 @@ func ratingLabel(rating int64) string {
 	return ratingScore(rating) + " out of 5"
 }
 
-// platformNames returns the names of the platforms, separated by commas, for example "PC, Nintendo Switch".
-func platformNames(platforms []dbgen.Platform) string {
-	names := make([]string, 0, len(platforms))
-	for _, platform := range platforms {
-		names = append(names, platform.Name)
-	}
-	return strings.Join(names, ", ")
-}
-
 // dlcTitle returns the title of a DLC without the title of its parent game and the separator after it, for example
 // "Hearts of Stone" for "The Witcher 3: Wild Hunt - Hearts of Stone". It returns the full title if the title does not
 // start with the parent title and a separator, or if nothing is left after them.

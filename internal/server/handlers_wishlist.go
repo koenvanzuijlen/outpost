@@ -95,8 +95,7 @@ func (server *Server) handleAddToWishlist(w http.ResponseWriter, r *http.Request
 	now := time.Now().UTC()
 	err = server.store.AddToWishlist(
 		r.Context(),
-		upsertGameParamsFromIGDB(game, now),
-		platformParamsFromIGDB(game.Platforms, now),
+		catalogGameFromIGDB(game, now),
 		currentUser(r).ID,
 		now,
 	)

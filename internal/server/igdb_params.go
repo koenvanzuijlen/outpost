@@ -44,10 +44,34 @@ func platformParamsFromIGDB(platforms []igdb.Platform, fetchedAt time.Time) []db
 	return result
 }
 
-// dlcFromIGDB converts an IGDB DLC to a database.DLC, including its platforms.
-func dlcFromIGDB(game igdb.Game, fetchedAt time.Time) database.DLC {
-	return database.DLC{
+// catalogItemParams is the type set of the sqlc parameters that upsert a named IGDB item, such as
+// dbgen.UpsertGenreParams. sqlc generates one struct per table, and these structs have the same fields.
+type catalogItemParams interface {
+	~struct {
+		IgdbID    int64
+		FetchedAt time.Time
+		Name      string
+	}
+}
+
+// namedItemParams converts IGDB items to the upsert parameters P of their table, all with fetchedAt.
+func namedItemParams[P catalogItemParams](items []igdb.NamedItem, fetchedAt time.Time) []P {
+	result := make([]P, len(items))
+	for i, item := range items {
+		result[i] = P{
+			IgdbID:    int64(item.ID),
+			FetchedAt: fetchedAt,
+			Name:      item.Name,
+		}
+	}
+	return result
+}
+
+// catalogGameFromIGDB converts an IGDB game to the catalog game that a catalog write saves.
+func catalogGameFromIGDB(game igdb.Game, fetchedAt time.Time) database.CatalogGame {
+	return database.CatalogGame{
 		Game:      upsertGameParamsFromIGDB(game, fetchedAt),
 		Platforms: platformParamsFromIGDB(game.Platforms, fetchedAt),
+		Genres:    namedItemParams[dbgen.UpsertGenreParams](game.Genres, fetchedAt),
 	}
 }

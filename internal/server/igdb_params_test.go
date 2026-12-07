@@ -1,9 +1,11 @@
 package server
 
 import (
+	"slices"
 	"testing"
 	"time"
 
+	"github.com/koenvanzuijlen/outpost/internal/database/dbgen"
 	"github.com/koenvanzuijlen/outpost/internal/igdb"
 )
 
@@ -93,5 +95,39 @@ func TestUpsertPlatformParamsFromIGDB(t *testing.T) {
 	}
 	if !params.FetchedAt.Equal(fetchedAt) {
 		t.Errorf("FetchedAt = %v, want %v", params.FetchedAt, fetchedAt)
+	}
+}
+
+func TestCatalogGameFromIGDB(t *testing.T) {
+	game := igdb.Game{
+		ID:        1942,
+		Name:      "The Witcher 3: Wild Hunt",
+		Platforms: []igdb.Platform{{ID: 6, Name: "PC (Microsoft Windows)"}},
+		Genres:    []igdb.NamedItem{{ID: 12, Name: "Role-playing (RPG)"}},
+	}
+	fetchedAt := time.Date(2026, 12, 2, 4, 0, 0, 0, time.UTC)
+
+	got := catalogGameFromIGDB(game, fetchedAt)
+
+	if got.Game.IgdbID != 1942 {
+		t.Errorf("Game.IgdbID = %d, want %d", got.Game.IgdbID, 1942)
+	}
+	wantPlatforms := []dbgen.UpsertPlatformParams{{IgdbID: 6, FetchedAt: fetchedAt, Name: "PC (Microsoft Windows)"}}
+	if !slices.Equal(got.Platforms, wantPlatforms) {
+		t.Errorf("Platforms = %v, want %v", got.Platforms, wantPlatforms)
+	}
+	wantGenres := []dbgen.UpsertGenreParams{{IgdbID: 12, FetchedAt: fetchedAt, Name: "Role-playing (RPG)"}}
+	if !slices.Equal(got.Genres, wantGenres) {
+		t.Errorf("Genres = %v, want %v", got.Genres, wantGenres)
+	}
+}
+
+func TestNamedItemParamsEmpty(t *testing.T) {
+	fetchedAt := time.Date(2026, 12, 2, 4, 0, 0, 0, time.UTC)
+
+	got := namedItemParams[dbgen.UpsertGenreParams](nil, fetchedAt)
+
+	if len(got) != 0 {
+		t.Errorf("namedItemParams(nil) = %v, want an empty slice", got)
 	}
 }

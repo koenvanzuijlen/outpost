@@ -198,8 +198,7 @@ func (server *Server) handleAddToLibrary(w http.ResponseWriter, r *http.Request)
 
 		err = server.store.AddToLibrary(
 			r.Context(),
-			upsertGameParamsFromIGDB(game, now),
-			platformParamsFromIGDB(game.Platforms, now),
+			catalogGameFromIGDB(game, now),
 			platform,
 			currentUser(r).ID,
 			now,

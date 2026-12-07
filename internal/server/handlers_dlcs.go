@@ -23,9 +23,9 @@ func (server *Server) fetchDLCs(ctx context.Context, igdbID int64) error {
 		return fmt.Errorf("fetch from igdb: %w", err)
 	}
 
-	dlcsToSave := make([]database.DLC, len(dlcs))
+	dlcsToSave := make([]database.CatalogGame, len(dlcs))
 	for i, dlc := range dlcs {
-		dlcsToSave[i] = dlcFromIGDB(dlc, now)
+		dlcsToSave[i] = catalogGameFromIGDB(dlc, now)
 	}
 
 	err = server.store.SaveDLCs(ctx, igdbID, dlcsToSave, now)

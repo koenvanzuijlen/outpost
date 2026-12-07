@@ -23,7 +23,7 @@ func addStaleTestGame(t *testing.T, server *Server) *fakeIGDB {
 	t.Helper()
 	fake := addTestGame(t, server)
 	stale := dbgen.UpsertGameParams{IgdbID: 1942, FetchedAt: staleTime, Title: "Old title", GameType: 0}
-	if err := server.store.SaveGame(t.Context(), stale, nil); err != nil {
+	if err := server.store.SaveGame(t.Context(), database.CatalogGame{Game: stale}); err != nil {
 		t.Fatalf("SaveGame() failed: %v", err)
 	}
 	server.now = func() time.Time { return refreshTime }
@@ -52,6 +52,9 @@ func TestRefreshCatalogGames(t *testing.T) {
 	if len(details.Platforms) != 7 {
 		t.Errorf("RefreshCatalog() platforms = %d, want %d", len(details.Platforms), 7)
 	}
+	if len(details.Genres) != 2 {
+		t.Errorf("RefreshCatalog() genres = %d, want %d", len(details.Genres), 2)
+	}
 }
 
 func TestRefreshCatalogDeletesUnusedGames(t *testing.T) {
@@ -59,7 +62,7 @@ func TestRefreshCatalogDeletesUnusedGames(t *testing.T) {
 	server := newTestServer(t)
 	fake := addStaleTestGame(t, server)
 	viewed := dbgen.UpsertGameParams{IgdbID: 1000, FetchedAt: refreshTime, Title: "Viewed", GameType: 0}
-	if err := server.store.SaveGame(ctx, viewed, nil); err != nil {
+	if err := server.store.SaveGame(ctx, database.CatalogGame{Game: viewed}); err != nil {
 		t.Fatalf("SaveGame() failed: %v", err)
 	}
 	fake.games = []igdb.Game{loadIGDBGame(t, "game_by_id.json")}
