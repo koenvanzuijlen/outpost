@@ -178,24 +178,92 @@ func TestDeleteUnusedGamesEmpty(t *testing.T) {
 	}
 }
 
-func TestAddSavesPlatforms(t *testing.T) {
-	platforms := []dbgen.UpsertPlatformParams{newPlatformParams(6, "PC"), newPlatformParams(48, "PS4")}
+func TestSaveGameGenres(t *testing.T) {
+	rpg := newGenreParams(12, "Role-playing (RPG)")
+	tests := []struct {
+		name   string
+		first  []dbgen.UpsertGenreParams
+		second []dbgen.UpsertGenreParams
+		want   []string
+	}{
+		{
+			"sorted by name",
+			[]dbgen.UpsertGenreParams{rpg, newGenreParams(31, "Adventure")},
+			[]dbgen.UpsertGenreParams{rpg, newGenreParams(31, "Adventure")},
+			[]string{"Adventure", "Role-playing (RPG)"},
+		},
+		{"replaced", []dbgen.UpsertGenreParams{rpg}, []dbgen.UpsertGenreParams{newGenreParams(32, "Indie")}, []string{"Indie"}},
+		{"removed", []dbgen.UpsertGenreParams{rpg}, nil, []string{}},
+		{
+			"renamed by IGDB",
+			[]dbgen.UpsertGenreParams{newGenreParams(12, "RPG")},
+			[]dbgen.UpsertGenreParams{rpg},
+			[]string{"Role-playing (RPG)"},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			ctx := t.Context()
+			store := newTestStore(t)
+
+			if err := store.SaveGame(ctx, CatalogGame{Game: newGameParams(100, "Test Game"), Genres: tt.first}); err != nil {
+				t.Fatalf("SaveGame() first call failed: %v", err)
+			}
+			if err := store.SaveGame(ctx, CatalogGame{Game: newGameParams(100, "Test Game"), Genres: tt.second}); err != nil {
+				t.Fatalf("SaveGame() second call failed: %v", err)
+			}
+
+			got := []string{}
+			for _, genre := range getGame(t, store, 100).Genres {
+				got = append(got, genre.Name)
+			}
+			if !slices.Equal(got, tt.want) {
+				t.Errorf("Genres = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestDeleteUnusedGamesWithGenres(t *testing.T) {
+	ctx := t.Context()
+	store := newTestStore(t)
+
+	game := CatalogGame{Game: newGameParams(100, "Viewed"), Genres: []dbgen.UpsertGenreParams{newGenreParams(12, "RPG")}}
+	if err := store.SaveGame(ctx, game); err != nil {
+		t.Fatalf("SaveGame() failed: %v", err)
+	}
+
+	deleted, err := store.DeleteUnusedGames(ctx)
+	if err != nil {
+		t.Fatalf("DeleteUnusedGames() failed: %v", err)
+	}
+	if deleted != 1 {
+		t.Errorf("DeleteUnusedGames() = %d, want 1", deleted)
+	}
+}
+
+func TestAddSavesCatalogData(t *testing.T) {
+	game := CatalogGame{
+		Game:      newGameParams(100, "Test Game"),
+		Platforms: []dbgen.UpsertPlatformParams{newPlatformParams(6, "PC"), newPlatformParams(48, "PS4")},
+		Genres:    []dbgen.UpsertGenreParams{newGenreParams(12, "Role-playing (RPG)")},
+	}
 	tests := []struct {
 		name string
 		add  func(t *testing.T, store *Store, now time.Time) error
 	}{
 		{"library", func(t *testing.T, store *Store, now time.Time) error {
-			return store.AddToLibrary(t.Context(), CatalogGame{Game: newGameParams(100, "Test Game"), Platforms: platforms}, nil, 1, now)
+			return store.AddToLibrary(t.Context(), game, nil, 1, now)
 		}},
 		{"wishlist", func(t *testing.T, store *Store, now time.Time) error {
-			return store.AddToWishlist(t.Context(), CatalogGame{Game: newGameParams(100, "Test Game"), Platforms: platforms}, 1, now)
+			return store.AddToWishlist(t.Context(), game, 1, now)
 		}},
 		{"list", func(t *testing.T, store *Store, now time.Time) error {
 			list, err := store.CreateGameList(t.Context(), 1, GameListDetails{Name: "RPGs"})
 			if err != nil {
 				t.Fatalf("CreateGameList() failed: %v", err)
 			}
-			return store.AddToGameList(t.Context(), 1, list.ID, CatalogGame{Game: newGameParams(100, "Test Game"), Platforms: platforms}, now)
+			return store.AddToGameList(t.Context(), 1, list.ID, game, now)
 		}},
 	}
 	for _, tt := range tests {
@@ -206,7 +274,11 @@ func TestAddSavesPlatforms(t *testing.T) {
 				t.Fatalf("add to %s failed: %v", tt.name, err)
 			}
 
-			assertPlatformIDs(t, getGame(t, store, 100).Platforms, 6, 48)
+			details := getGame(t, store, 100)
+			assertPlatformIDs(t, details.Platforms, 6, 48)
+			if len(details.Genres) != 1 || details.Genres[0].IgdbID != 12 {
+				t.Errorf("Genres = %v, want one genre with IGDB ID 12", details.Genres)
+			}
 		})
 	}
 }

@@ -30,6 +30,15 @@ func newPlatformParams(igdbID int64, name string) dbgen.UpsertPlatformParams {
 	}
 }
 
+// newGenreParams returns UpsertGenre parameters for a genre with the given IGDB ID and name.
+func newGenreParams(igdbID int64, name string) dbgen.UpsertGenreParams {
+	return dbgen.UpsertGenreParams{
+		IgdbID:    igdbID,
+		FetchedAt: time.Now().UTC(),
+		Name:      name,
+	}
+}
+
 // newTestStore creates a new test database store with a temporary database file. It fails the test if the store cannot
 // be opened.
 func newTestStore(t *testing.T) *Store {

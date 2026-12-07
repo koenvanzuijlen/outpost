@@ -7,11 +7,12 @@ import (
 	"github.com/koenvanzuijlen/outpost/internal/database/dbgen"
 )
 
-// CatalogGame is a game as the catalog caches it: the game and the platforms it is released on. Every catalog write
-// takes a CatalogGame, so a new kind of game data is one more field.
+// CatalogGame is a game as the catalog caches it: the game, the platforms it is released on and its genres. Every
+// catalog write takes a CatalogGame, so a new kind of game data is one more field.
 type CatalogGame struct {
 	Game      dbgen.UpsertGameParams
 	Platforms []dbgen.UpsertPlatformParams
+	Genres    []dbgen.UpsertGenreParams
 }
 
 // SaveGame caches game in the catalog, in one transaction. Its catalog data replaces the stored data; the cached DLC
@@ -38,8 +39,8 @@ func (s *Store) SaveGame(
 	return nil
 }
 
-// saveCatalogGame upserts game.Game, replaces its platforms in game_platforms with game.Platforms, and returns the
-// stored game. It runs on q, so callers can use it inside a transaction.
+// saveCatalogGame upserts game.Game, replaces its platforms and its genres, and returns the stored game. It runs on q,
+// so callers can use it inside a transaction.
 func saveCatalogGame(
 	ctx context.Context,
 	q *dbgen.Queries,
@@ -52,6 +53,10 @@ func saveCatalogGame(
 	err = saveGamePlatforms(ctx, q, storedGame.ID, game.Platforms)
 	if err != nil {
 		return dbgen.Game{}, fmt.Errorf("save game platforms: %w", err)
+	}
+	err = saveGameGenres(ctx, q, storedGame.ID, game.Genres)
+	if err != nil {
+		return dbgen.Game{}, fmt.Errorf("save game genres: %w", err)
 	}
 	return storedGame, nil
 }
@@ -79,6 +84,33 @@ func saveGamePlatforms(
 		})
 		if err != nil {
 			return fmt.Errorf("create game platform: %w", err)
+		}
+	}
+	return nil
+}
+
+// saveGameGenres replaces the genres of the game with the ID gameID in game_genres with genres, and upserts each genre.
+func saveGameGenres(
+	ctx context.Context,
+	q *dbgen.Queries,
+	gameID int64,
+	genres []dbgen.UpsertGenreParams,
+) error {
+	err := q.DeleteGameGenres(ctx, gameID)
+	if err != nil {
+		return fmt.Errorf("delete game genres: %w", err)
+	}
+	for _, genre := range genres {
+		storedGenre, err := q.UpsertGenre(ctx, genre)
+		if err != nil {
+			return fmt.Errorf("upsert genre: %w", err)
+		}
+		err = q.CreateGameGenre(ctx, dbgen.CreateGameGenreParams{
+			GameID:  gameID,
+			GenreID: storedGenre.ID,
+		})
+		if err != nil {
+			return fmt.Errorf("create game genre: %w", err)
 		}
 	}
 	return nil

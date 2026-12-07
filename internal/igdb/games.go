@@ -21,24 +21,36 @@ const searchLimit = 500
 // for one request.
 const batchSize = 500
 
-// gameFields defines the default set of fields to request when querying games from the IGDB API.
-const gameFields = "parent_game,name,game_type,cover.url,first_release_date,summary,platforms.name,total_rating_count"
+// searchFields defines the fields that SearchGames requests: enough for a search result. The search never saves a
+// game, so it leaves out the data that only the catalog needs.
+const searchFields = "parent_game,name,game_type,cover.url,first_release_date,summary,platforms.name,total_rating_count"
+
+// gameFields defines the fields that the requests which save games to the catalog ask for: the search fields, plus
+// the genres.
+const gameFields = searchFields + ",genres.name"
 
 // Cover represents the cover image of a game retrieved from the IGDB API.
 type Cover struct {
 	URL string `json:"url"`
 }
 
+// NamedItem is an IGDB record that Outpost uses only by its ID and its name, such as a genre.
+type NamedItem struct {
+	ID   int    `json:"id"`
+	Name string `json:"name"`
+}
+
 // Game represents a video game retrieved from the IGDB API.
 type Game struct {
-	ID               int        `json:"id"`
-	ParentGameID     int        `json:"parent_game"`
-	Name             string     `json:"name"`
-	GameType         GameType   `json:"game_type"`
-	Cover            Cover      `json:"cover"`
-	FirstReleaseDate int        `json:"first_release_date"`
-	Summary          string     `json:"summary"`
-	Platforms        []Platform `json:"platforms"`
+	ID               int         `json:"id"`
+	ParentGameID     int         `json:"parent_game"`
+	Name             string      `json:"name"`
+	GameType         GameType    `json:"game_type"`
+	Cover            Cover       `json:"cover"`
+	FirstReleaseDate int         `json:"first_release_date"`
+	Summary          string      `json:"summary"`
+	Platforms        []Platform  `json:"platforms"`
+	Genres           []NamedItem `json:"genres"`
 	// TotalRatingCount is the number of user and critic ratings. Unrated games have 0.
 	TotalRatingCount int `json:"total_rating_count"`
 }
@@ -70,7 +82,7 @@ func (c *Client) SearchGames(ctx context.Context, query string) ([]Game, error) 
 		`search "%s"; where platforms != null & game_type = (%s); fields %s; limit %d;`,
 		escaped,
 		gameTypeFilter(StandaloneGameTypes),
-		gameFields,
+		searchFields,
 		searchLimit,
 	)
 	var games []Game

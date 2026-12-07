@@ -21,6 +21,11 @@ type Game struct {
 	Summary       *string
 }
 
+type GameGenre struct {
+	GameID  int64
+	GenreID int64
+}
+
 type GameList struct {
 	ID          int64
 	UserID      int64
@@ -37,6 +42,13 @@ type GameListItem struct {
 type GamePlatform struct {
 	GameID     int64
 	PlatformID int64
+}
+
+type Genre struct {
+	ID        int64
+	IgdbID    int64
+	FetchedAt time.Time
+	Name      string
 }
 
 type OwnedCopy struct {

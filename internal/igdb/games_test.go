@@ -96,9 +96,11 @@ func TestSearchGames(t *testing.T) {
 			t.Errorf("SearchGames() request body = %v, want it to contain %q", body, want)
 		}
 	}
-	// IGDB answers 406 for a request with both search and sort.
-	if strings.Contains(body, "sort") {
-		t.Errorf("SearchGames() request body = %v, want it not to contain %q", body, "sort")
+	// IGDB answers 406 for a request with both search and sort. The search never saves a game, so it needs no genres.
+	for _, notWant := range []string{"sort", "genres"} {
+		if strings.Contains(body, notWant) {
+			t.Errorf("SearchGames() request body = %v, want it not to contain %q", body, notWant)
+		}
 	}
 
 	// Rated games come first, most rated first. Unrated games follow in the order of the text search.
@@ -161,8 +163,10 @@ func TestGameByID(t *testing.T) {
 	if err != nil {
 		t.Fatalf("GameByID() failed: %v", err)
 	}
-	if !strings.Contains(gotBody, "where id = 1942") {
-		t.Errorf("GameByID() request body = %v, want it to contain %q", gotBody, "where id = 1942")
+	for _, want := range []string{"where id = 1942", "genres.name"} {
+		if !strings.Contains(gotBody, want) {
+			t.Errorf("GameByID() request body = %v, want it to contain %q", gotBody, want)
+		}
 	}
 	if game.Name != "The Witcher 3: Wild Hunt" {
 		t.Errorf("GameByID() = %v, want %v", game.Name, "The Witcher 3: Wild Hunt")
@@ -172,6 +176,9 @@ func TestGameByID(t *testing.T) {
 	}
 	if !slices.Contains(game.Platforms, Platform{ID: 6, Name: "PC (Microsoft Windows)"}) {
 		t.Errorf("GameByID() platforms = %v, want it to contain %v", game.Platforms, Platform{ID: 6, Name: "PC (Microsoft Windows)"})
+	}
+	if !slices.Contains(game.Genres, NamedItem{ID: 12, Name: "Role-playing (RPG)"}) {
+		t.Errorf("GameByID() genres = %v, want it to contain %v", game.Genres, NamedItem{ID: 12, Name: "Role-playing (RPG)"})
 	}
 }
 

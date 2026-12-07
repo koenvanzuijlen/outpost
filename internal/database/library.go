@@ -21,15 +21,16 @@ var ErrUserGameNotFound = errors.New("game not found in library")
 var ErrGameNotInCatalog = errors.New("game not in the catalog")
 
 // GameOverview is a catalog game with everything the game page shows. Platforms are the platforms the game is released
-// on, from the catalog. UserGame is the user's library or wishlist entry, or nil if the game is in neither.
-// OwnedPlatforms are the platforms of the user's copies (for DLC: the base game's copies it is owned on). DLCs and
-// Parent come from the catalog; DLCs are sorted newest first, with undated DLC last. Parent is nil for a DLC whose base
-// game isn't in the catalog. ParentInLibrary reports whether that base game is in the user's library (not on the
-// wishlist). CopyDLCs lists, per owned copy, the DLC released on its platform. CopyDLCs and Playthroughs need a user
-// game and are empty without one.
+// on, from the catalog. Genres are the genres of the game, by name. UserGame is the user's library or wishlist entry,
+// or nil if the game is in neither. OwnedPlatforms are the platforms of the user's copies (for DLC: the base game's
+// copies it is owned on). DLCs and Parent come from the catalog; DLCs are sorted newest first, with undated DLC last.
+// Parent is nil for a DLC whose base game isn't in the catalog. ParentInLibrary reports whether that base game is in
+// the user's library (not on the wishlist). CopyDLCs lists, per owned copy, the DLC released on its platform. CopyDLCs
+// and Playthroughs need a user game and are empty without one.
 type GameOverview struct {
 	Game            dbgen.Game
 	Platforms       []dbgen.Platform
+	Genres          []dbgen.Genre
 	UserGame        *dbgen.UserGame
 	OwnedPlatforms  []dbgen.Platform
 	DLCs            []dbgen.ListDLCGamesRow
@@ -53,6 +54,11 @@ func (s *Store) GetGame(ctx context.Context, userID, igdbID int64) (GameOverview
 	platforms, err := s.queries.ListPlatformsForGame(ctx, game.ID)
 	if err != nil {
 		return GameOverview{}, fmt.Errorf("list platforms for game: %w", err)
+	}
+
+	genres, err := s.queries.ListGenresForGame(ctx, game.ID)
+	if err != nil {
+		return GameOverview{}, fmt.Errorf("list genres for game: %w", err)
 	}
 
 	var userGame *dbgen.UserGame
@@ -148,6 +154,7 @@ func (s *Store) GetGame(ctx context.Context, userID, igdbID int64) (GameOverview
 	return GameOverview{
 		Game:            game,
 		Platforms:       platforms,
+		Genres:          genres,
 		DLCs:            dlcs,
 		UserGame:        userGame,
 		OwnedPlatforms:  ownedPlatforms,
