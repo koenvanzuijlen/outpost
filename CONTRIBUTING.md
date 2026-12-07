@@ -97,30 +97,31 @@ The class names follow [BEM](https://getbem.com/): `block`, `block__element` and
 
 Use these components before you write a new rule.
 
-| Component         | Modifiers                      | Use                                                                                  |
-| ----------------- | ------------------------------ | ------------------------------------------------------------------------------------ |
-| `field`           | `--large`, `--inline`          | A label with its label text and its control. `field__hint` is a hint below the text. |
-| `legend`          | `--large`                      | The label text of a fieldset.                                                        |
-| `input`           | `--small`                      | A text input, a select or a textarea.                                                |
-| `button`          | `--icon`, `--danger`           | A button, or a link that looks like a button. `--danger` destroys data.              |
-| `notice`          | `--error`                      | A message at the top of a page or a form. `formError` renders the error notice.      |
-| `stacked-form`    |                                | A form with its fields one below the other.                                          |
-| `inline-form`     |                                | A form with its fields in a row that wraps.                                          |
-| `inline-forms`    |                                | A row of inline forms.                                                               |
-| `choice-group`    |                                | A fieldset with one radio button per line.                                           |
-| `form-section`    |                                | A heading and a stacked form in a narrow column.                                     |
-| `action-link`     |                                | A button or a summary that looks like a small muted link.                            |
-| `confirm`         | `--inline`                     | A `<details>` that opens the form of an action that destroys data.                   |
-| `action-row`      |                                | A row of action links with panels that open below the row.                           |
-| `badge-group`     |                                | A row of badge toggles.                                                              |
-| `badge-toggle`    | `--inactive`                   | A link, a label or a button around a status badge.                                   |
-| `cover`           | `--large`, `--small`, `--grid` | A box with the aspect ratio of a game cover. `cover__image` is the image.            |
-| `card`            | `--large`                      | A box on the surface color. The block of the card sets its padding and its layout.   |
-| `dot-list`        |                                | A row of items with a dot between the items.                                         |
-| `select-form`     |                                | The game grid and the sticky bar of select mode.                                     |
-| `centered-column` | `--wide`                       | A narrow centered column, such as sign-in.                                           |
-| `visually-hidden` |                                | Utility: hides text on screen but keeps it for screen readers.                       |
-| `text-muted`      |                                | Utility: the muted text color.                                                       |
+| Component         | Modifiers                      | Use                                                                                                                     |
+| ----------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| `field`           | `--large`, `--inline`          | A label with its label text and its control. `field__hint` is a hint below the text.                                    |
+| `legend`          | `--large`                      | The label text of a fieldset.                                                                                           |
+| `input`           | `--small`                      | A text input, a select or a textarea.                                                                                   |
+| `button`          | `--icon`, `--danger`           | A button, or a link that looks like a button. `--danger` destroys data.                                                 |
+| `notice`          | `--error`                      | A message at the top of a page or a form. `formError` renders the error notice.                                         |
+| `stacked-form`    |                                | A form with its fields one below the other.                                                                             |
+| `inline-form`     |                                | A form with its fields in a row that wraps.                                                                             |
+| `inline-forms`    |                                | A row of inline forms.                                                                                                  |
+| `choice-group`    |                                | A fieldset with one radio button per line.                                                                              |
+| `form-section`    |                                | A heading and a stacked form in a narrow column.                                                                        |
+| `action-link`     |                                | A button or a summary that looks like a small muted link.                                                               |
+| `confirm`         | `--inline`                     | A `<details>` that opens the form of an action that destroys data.                                                      |
+| `action-row`      |                                | A row of action links with panels that open below the row.                                                              |
+| `badge-group`     |                                | A row of badge toggles.                                                                                                 |
+| `badge-toggle`    | `--inactive`                   | A link, a label or a button around a status badge.                                                                      |
+| `cover`           | `--large`, `--small`, `--grid` | A box with the aspect ratio of a game cover. `cover__image` is the image.                                               |
+| `card`            | `--large`                      | A box on the surface color. The block of the card sets its padding and its layout.                                      |
+| `dot-list`        |                                | A row of items with a dot between the items.                                                                            |
+| `fact-list`       |                                | A definition list with the terms in one column and the values in the other. Add `text-muted` to a term that is a label. |
+| `select-form`     |                                | The game grid and the sticky bar of select mode.                                                                        |
+| `centered-column` | `--wide`                       | A narrow centered column, such as sign-in.                                                                              |
+| `visually-hidden` |                                | Utility: hides text on screen but keeps it for screen readers.                                                          |
+| `text-muted`      |                                | Utility: the muted text color.                                                                                          |
 
 ### Checks
 

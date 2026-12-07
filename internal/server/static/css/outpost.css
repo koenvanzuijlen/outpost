@@ -1002,7 +1002,7 @@
   }
 
   /* === Boxes ===
-     Covers, cards and dot lists. The block that uses a box sets its padding and its layout. */
+     Covers, cards, dot lists and fact lists. The block that uses a box sets its padding and its layout. */
 
   /* A cover has the aspect ratio of IGDB's t_cover_big image. A game without a cover shows a placeholder icon in the
      middle; the font size sets the size of the icon. */
@@ -1071,6 +1071,20 @@
   .dot-list > * + *::before {
     content: "·" / "";
     margin-inline-end: 0.5rem;
+  }
+
+  /* A fact list is a definition list in two columns: the terms as wide as the longest term, and the values. Each item
+     is a subgrid row, so its term and value line up with the other items. */
+  .fact-list {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.25rem 1rem;
+  }
+
+  .fact-list__item {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
   }
 
   /* === Game lists ===
@@ -1822,20 +1836,6 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem 1rem;
-  }
-
-  /* The facts are a grid of two columns: the terms as wide as the longest term, and the values. Each fact is a
-     subgrid row, so its term and value line up with the other facts. */
-  .admin-task__facts {
-    display: grid;
-    grid-template-columns: max-content 1fr;
-    gap: 0.25rem 1rem;
-  }
-
-  .admin-task__fact {
-    display: grid;
-    grid-column: 1 / -1;
-    grid-template-columns: subgrid;
   }
 }
 

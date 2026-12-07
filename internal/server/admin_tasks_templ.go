@@ -156,7 +156,7 @@ func adminTask(row adminTaskRow) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "</p><dl class=\"admin-task__facts\"><div class=\"admin-task__fact\"><dt class=\"admin-task__term text-muted\">Schedule</dt><dd class=\"admin-task__value\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "</p><dl class=\"fact-list\"><div class=\"fact-list__item\"><dt class=\"fact-list__term text-muted\">Schedule</dt><dd class=\"fact-list__value\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -184,7 +184,7 @@ func adminTask(row adminTaskRow) templ.Component {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "</dd></div><div class=\"admin-task__fact\"><dt class=\"admin-task__term text-muted\">Next run</dt><dd class=\"admin-task__value\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "</dd></div><div class=\"fact-list__item\"><dt class=\"fact-list__term text-muted\">Next run</dt><dd class=\"fact-list__value\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -225,7 +225,7 @@ func adminTask(row adminTaskRow) templ.Component {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "</dd></div><div class=\"admin-task__fact\"><dt class=\"admin-task__term text-muted\">Last run</dt><dd class=\"admin-task__value dot-list\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "</dd></div><div class=\"fact-list__item\"><dt class=\"fact-list__term text-muted\">Last run</dt><dd class=\"fact-list__value dot-list\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
