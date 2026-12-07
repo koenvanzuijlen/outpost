@@ -74,6 +74,13 @@ type Session struct {
 	ExpiresAt time.Time
 }
 
+type TaskRun struct {
+	Task       string
+	Status     string
+	StartedAt  time.Time
+	FinishedAt *time.Time
+}
+
 type User struct {
 	ID           int64
 	Username     string
