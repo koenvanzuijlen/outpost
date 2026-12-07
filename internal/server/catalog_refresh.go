@@ -86,18 +86,3 @@ func (server *Server) RefreshCatalog(ctx context.Context) error {
 
 	return nil
 }
-
-// RunCatalogRefresh runs RefreshCatalog at each time of the cron expression schedule, until ctx ends. It logs the error
-// of a failed run; a run that stops because ctx ended is not an error. schedule must be valid for gronx.IsValid.
-func (server *Server) RunCatalogRefresh(ctx context.Context, schedule string) {
-	server.logger.Info("Scheduled game data refresh", "schedule", schedule)
-	err := runOnSchedule(ctx, schedule, server.now, func(ctx context.Context) {
-		err := server.RefreshCatalog(ctx)
-		if err != nil && ctx.Err() == nil {
-			server.logger.Error("failed to refresh game data", "error", err)
-		}
-	})
-	if err != nil {
-		server.logger.Error("stopped game data refresh", "error", err)
-	}
-}

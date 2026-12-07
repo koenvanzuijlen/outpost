@@ -1,5 +1,5 @@
 // Package server implements Outpost's HTTP layer: routing, request handlers, and response rendering. It also runs the
-// scheduled refresh of the game data.
+// background tasks, such as the refresh of the game data.
 package server
 
 import (
@@ -22,10 +22,12 @@ type IGDBClient interface {
 }
 
 // Config holds the settings of a Server. Version is shown in the footer of every page. SecureCookies sets the Secure
-// flag on the session cookie, so the browser sends it only over HTTPS.
+// flag on the session cookie, so the browser sends it only over HTTPS. RefreshSchedule is the cron expression of the
+// game data refresh; an empty RefreshSchedule turns the schedule off.
 type Config struct {
-	Version       string
-	SecureCookies bool
+	Version         string
+	SecureCookies   bool
+	RefreshSchedule string
 }
 
 // Server holds the dependencies shared by all HTTP handlers and routes requests to them. It implements http.Handler.
@@ -41,6 +43,8 @@ type Server struct {
 	signInThrottle *signInThrottle
 	// now returns the current time. Tests replace it with a fixed time.
 	now func() time.Time
+	// tasks are the background tasks, in the order of the tasks page.
+	tasks []*task
 }
 
 // New creates a Server with the given logger, store, IGDB client and config. New registers the routes and the
@@ -55,6 +59,16 @@ func New(logger *slog.Logger, store *database.Store, igdbClient IGDBClient, conf
 		secureCookies:  config.SecureCookies,
 		signInThrottle: newSignInThrottle(),
 		now:            time.Now,
+	}
+	server.tasks = []*task{
+		{
+			Name:        taskRefreshGameData,
+			Label:       "Refresh game data",
+			Description: "Updates the data of every game from IGDB, and deletes the games that nobody uses.",
+			Schedule:    config.RefreshSchedule,
+			Run:         server.RefreshCatalog,
+			runNow:      make(chan struct{}),
+		},
 	}
 	server.routes()
 
