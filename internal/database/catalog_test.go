@@ -45,6 +45,53 @@ func TestSaveGameReplacesPlatforms(t *testing.T) {
 	assertPlatformIDs(t, details.Platforms, 130)
 }
 
+func TestSaveGamePlatformReleases(t *testing.T) {
+	ctx := t.Context()
+	store := newTestStore(t)
+
+	may19 := time.Date(2015, 5, 19, 0, 0, 0, 0, time.UTC)
+	oct15 := time.Date(2019, 10, 15, 0, 0, 0, 0, time.UTC)
+	day := "YYYYMMDD"
+	game := CatalogGame{
+		Game:      newGameParams(100, "Test Game"),
+		Platforms: []dbgen.UpsertPlatformParams{newPlatformParams(6, "PC"), newPlatformParams(48, "PS4"), newPlatformParams(130, "Switch")},
+		Releases: map[int64]PlatformRelease{
+			6:   {ReleasedAt: &may19, DateFormat: &day},
+			130: {ReleasedAt: &oct15, DateFormat: &day, EarlyAccess: true},
+		},
+	}
+	if err := store.SaveGame(ctx, game); err != nil {
+		t.Fatalf("SaveGame() failed: %v", err)
+	}
+
+	type release struct {
+		igdbID      int64
+		name        string
+		releasedAt  string
+		dateFormat  string
+		earlyAccess bool
+	}
+	want := []release{
+		{6, "PC", "2015-05-19T00:00:00Z", "YYYYMMDD", false},
+		{130, "Switch", "2019-10-15T00:00:00Z", "YYYYMMDD", true},
+		{48, "PS4", "", "", false},
+	}
+	got := []release{}
+	for _, row := range getGame(t, store, 100).PlatformReleases {
+		r := release{igdbID: row.IgdbID, name: row.Name, earlyAccess: row.EarlyAccess}
+		if row.ReleasedAt != nil {
+			r.releasedAt = row.ReleasedAt.UTC().Format(time.RFC3339)
+		}
+		if row.ReleaseDateFormat != nil {
+			r.dateFormat = *row.ReleaseDateFormat
+		}
+		got = append(got, r)
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("PlatformReleases = %v, want %v", got, want)
+	}
+}
+
 func TestSaveGameKeepsDLCsFetchedAt(t *testing.T) {
 	ctx := t.Context()
 	store := newTestStore(t)

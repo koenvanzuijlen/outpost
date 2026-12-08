@@ -169,6 +169,7 @@ func TestGameByID(t *testing.T) {
 	for _, want := range []string{
 		"where id = 1942", "genres.name", "themes.name", "game_modes.name", "involved_companies.company.name",
 		"involved_companies.developer", "involved_companies.publisher", "collections.name", "franchises.name",
+		"release_dates.platform", "release_dates.date", "release_dates.date_format.format", "release_dates.status.name",
 	} {
 		if !strings.Contains(gotBody, want) {
 			t.Errorf("GameByID() request body = %v, want it to contain %q", gotBody, want)
@@ -207,6 +208,13 @@ func TestGameByID(t *testing.T) {
 	wantFranchises := []NamedItem{{ID: 452, Name: "The Witcher"}}
 	if !slices.Equal(game.Franchises, wantFranchises) {
 		t.Errorf("GameByID() franchises = %v, want %v", game.Franchises, wantFranchises)
+	}
+	if len(game.ReleaseDates) != 6 {
+		t.Errorf("GameByID() release dates = %d, want %d", len(game.ReleaseDates), 6)
+	}
+	wantRelease := releaseDate(6, 1431993600, "YYYYMMDD", "Full Release")
+	if !slices.Contains(game.ReleaseDates, wantRelease) {
+		t.Errorf("GameByID() release dates = %v, want it to contain %v", game.ReleaseDates, wantRelease)
 	}
 }
 

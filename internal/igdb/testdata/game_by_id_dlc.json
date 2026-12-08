@@ -76,6 +76,78 @@
         "name": "Nintendo Switch"
       }
     ],
+    "release_dates": [
+      {
+        "id": 432098,
+        "date": 1670976000,
+        "platform": 169,
+        "date_format": {
+          "id": 0,
+          "format": "YYYYMMDD"
+        }
+      },
+      {
+        "id": 432097,
+        "date": 1670976000,
+        "platform": 167,
+        "date_format": {
+          "id": 0,
+          "format": "YYYYMMDD"
+        }
+      },
+      {
+        "id": 900499,
+        "date": 1611792000,
+        "platform": 130,
+        "status": {
+          "id": 6,
+          "name": "Full Release"
+        },
+        "date_format": {
+          "id": 0,
+          "format": "YYYYMMDD"
+        }
+      },
+      {
+        "id": 900500,
+        "date": 1464566400,
+        "platform": 6,
+        "status": {
+          "id": 6,
+          "name": "Full Release"
+        },
+        "date_format": {
+          "id": 0,
+          "format": "YYYYMMDD"
+        }
+      },
+      {
+        "id": 900501,
+        "date": 1464652800,
+        "platform": 48,
+        "status": {
+          "id": 6,
+          "name": "Full Release"
+        },
+        "date_format": {
+          "id": 0,
+          "format": "YYYYMMDD"
+        }
+      },
+      {
+        "id": 900502,
+        "date": 1464652800,
+        "platform": 49,
+        "status": {
+          "id": 6,
+          "name": "Full Release"
+        },
+        "date_format": {
+          "id": 0,
+          "format": "YYYYMMDD"
+        }
+      }
+    ],
     "summary": "Blood and Wine is the second major expansion to The Witcher 3: Wild Hunt.\n\nThe players will accompany Geralt of Rivia to the region of Toussaint, one of the few places in the Witcher universe which has remained largely untouched by the war. The calm, laid-back atmosphere holds a dark and bloody secret that only the White Wolf can uncover; the expansion features new items for players to collect on their adventure and introduces previously unknown characters.",
     "themes": [
       {

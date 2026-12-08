@@ -27,7 +27,7 @@ const searchFields = "parent_game,name,game_type,cover.url,first_release_date,su
 
 // gameFields defines the fields that the requests which save games to the catalog ask for: the search fields, plus
 // the data that the game page shows.
-const gameFields = searchFields + ",genres.name,themes.name,game_modes.name,involved_companies.company.name,involved_companies.developer,involved_companies.publisher,collections.name,franchises.name"
+const gameFields = searchFields + ",genres.name,themes.name,game_modes.name,involved_companies.company.name,involved_companies.developer,involved_companies.publisher,collections.name,franchises.name,release_dates.platform,release_dates.date,release_dates.date_format.format,release_dates.status.name"
 
 // Cover represents the cover image of a game retrieved from the IGDB API.
 type Cover struct {
@@ -65,6 +65,7 @@ type Game struct {
 	InvolvedCompanies []InvolvedCompany `json:"involved_companies"`
 	Series            []NamedItem       `json:"collections"`
 	Franchises        []NamedItem       `json:"franchises"`
+	ReleaseDates      []ReleaseDate     `json:"release_dates"`
 	// TotalRatingCount is the number of user and critic ratings. Unrated games have 0.
 	TotalRatingCount int `json:"total_rating_count"`
 }

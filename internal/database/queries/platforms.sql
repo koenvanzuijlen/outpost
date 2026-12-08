@@ -56,10 +56,32 @@ RETURNING
 
 -- name: CreateGamePlatform :exec
 INSERT INTO
-  game_platforms (game_id, platform_id)
+  game_platforms (
+    game_id,
+    platform_id,
+    released_at,
+    release_date_format,
+    early_access
+  )
 VALUES
-  (?, ?)
+  (?, ?, ?, ?, ?)
 ON CONFLICT (game_id, platform_id) DO NOTHING;
+
+-- name: ListPlatformReleasesForGame :many
+SELECT
+  p.igdb_id,
+  p.name,
+  gp.released_at,
+  gp.release_date_format,
+  gp.early_access
+FROM
+  game_platforms gp
+  JOIN platforms p ON p.id = gp.platform_id
+WHERE
+  gp.game_id = ?
+ORDER BY
+  gp.released_at NULLS LAST,
+  p.name;
 
 -- name: DeleteGamePlatforms :exec
 DELETE FROM game_platforms

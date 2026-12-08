@@ -78,8 +78,11 @@ type GameMode struct {
 }
 
 type GamePlatform struct {
-	GameID     int64
-	PlatformID int64
+	GameID            int64
+	PlatformID        int64
+	ReleasedAt        *time.Time
+	ReleaseDateFormat *string
+	EarlyAccess       bool
 }
 
 type GameSeries struct {

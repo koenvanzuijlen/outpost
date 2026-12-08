@@ -80,6 +80,26 @@ func companiesFromIGDB(involved []igdb.InvolvedCompany, fetchedAt time.Time) []d
 	return companies
 }
 
+// releasesFromIGDB returns the release of each platform of game (see igdb.Game.PlatformReleases) as catalog releases,
+// by platform IGDB ID.
+func releasesFromIGDB(game igdb.Game) map[int64]database.PlatformRelease {
+	releases := make(map[int64]database.PlatformRelease)
+	for platformID, release := range game.PlatformReleases() {
+		var releasedAt *time.Time
+		if release.Date != 0 {
+			t := time.Unix(int64(release.Date), 0).UTC()
+			releasedAt = &t
+		}
+
+		releases[int64(platformID)] = database.PlatformRelease{
+			ReleasedAt:  releasedAt,
+			DateFormat:  ptrIfNonZero(release.DateFormat),
+			EarlyAccess: release.EarlyAccess,
+		}
+	}
+	return releases
+}
+
 // catalogGameFromIGDB converts an IGDB game to the catalog game that a catalog write saves.
 func catalogGameFromIGDB(game igdb.Game, fetchedAt time.Time) database.CatalogGame {
 	return database.CatalogGame{
@@ -91,5 +111,6 @@ func catalogGameFromIGDB(game igdb.Game, fetchedAt time.Time) database.CatalogGa
 		Companies:  companiesFromIGDB(game.InvolvedCompanies, fetchedAt),
 		Series:     namedItemParams[dbgen.UpsertSeriesParams](game.Series, fetchedAt),
 		Franchises: namedItemParams[dbgen.UpsertFranchiseParams](game.Franchises, fetchedAt),
+		Releases:   releasesFromIGDB(game),
 	}
 }

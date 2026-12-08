@@ -124,6 +124,86 @@
         "name": "Nintendo Switch"
       }
     ],
+    "release_dates": [
+      {
+        "id": 974208,
+        "date": 1431993600,
+        "platform": 48,
+        "status": {
+          "id": 6,
+          "name": "Full Release"
+        },
+        "date_format": {
+          "id": 0,
+          "format": "YYYYMMDD"
+        }
+      },
+      {
+        "id": 974209,
+        "date": 1670976000,
+        "platform": 167,
+        "status": {
+          "id": 6,
+          "name": "Full Release"
+        },
+        "date_format": {
+          "id": 0,
+          "format": "YYYYMMDD"
+        }
+      },
+      {
+        "id": 974210,
+        "date": 1431993600,
+        "platform": 49,
+        "status": {
+          "id": 6,
+          "name": "Full Release"
+        },
+        "date_format": {
+          "id": 0,
+          "format": "YYYYMMDD"
+        }
+      },
+      {
+        "id": 974211,
+        "date": 1670976000,
+        "platform": 169,
+        "status": {
+          "id": 6,
+          "name": "Full Release"
+        },
+        "date_format": {
+          "id": 0,
+          "format": "YYYYMMDD"
+        }
+      },
+      {
+        "id": 974206,
+        "date": 1611792000,
+        "platform": 130,
+        "status": {
+          "id": 6,
+          "name": "Full Release"
+        },
+        "date_format": {
+          "id": 0,
+          "format": "YYYYMMDD"
+        }
+      },
+      {
+        "id": 974207,
+        "date": 1431993600,
+        "platform": 6,
+        "status": {
+          "id": 6,
+          "name": "Full Release"
+        },
+        "date_format": {
+          "id": 0,
+          "format": "YYYYMMDD"
+        }
+      }
+    ],
     "summary": "The Witcher 3: Wild Hunt is an open-world action role-playing game developed by CD Projekt Red.\n\nSet in a dark fantasy world, the game follows Geralt of Rivia, a monster hunter searching for his adopted daughter, Ciri, while navigating political conflicts and supernatural threats. Gameplay features exploration, combat, character progression, and branching narratives shaped by player choices. Widely acclaimed for its writing, world-building, and depth, it is considered one of the most influential RPGs of its generation.",
     "themes": [
       {
