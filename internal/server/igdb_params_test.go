@@ -78,23 +78,15 @@ func TestUpsertGameParamsFromIGDBMissingFields(t *testing.T) {
 	}
 }
 
-func TestUpsertPlatformParamsFromIGDB(t *testing.T) {
-	platform := igdb.Platform{
-		ID:   11,
-		Name: "Xbox",
-	}
+func TestNamedItemParam(t *testing.T) {
+	item := igdb.NamedItem{ID: 11, Name: "Xbox"}
 	fetchedAt := time.Date(2026, time.October, 6, 12, 0, 0, 0, time.UTC)
 
-	params := upsertPlatformParamsFromIGDB(platform, fetchedAt)
+	got := namedItemParam[dbgen.UpsertPlatformParams](item, fetchedAt)
 
-	if params.IgdbID != 11 {
-		t.Errorf("IgdbID = %d, want %d", params.IgdbID, 11)
-	}
-	if params.Name != "Xbox" {
-		t.Errorf("Name = %q, want %q", params.Name, "Xbox")
-	}
-	if !params.FetchedAt.Equal(fetchedAt) {
-		t.Errorf("FetchedAt = %v, want %v", params.FetchedAt, fetchedAt)
+	want := dbgen.UpsertPlatformParams{IgdbID: 11, FetchedAt: fetchedAt, Name: "Xbox"}
+	if got != want {
+		t.Errorf("namedItemParam() = %v, want %v", got, want)
 	}
 }
 
@@ -102,7 +94,7 @@ func TestCatalogGameFromIGDB(t *testing.T) {
 	game := igdb.Game{
 		ID:        1942,
 		Name:      "The Witcher 3: Wild Hunt",
-		Platforms: []igdb.Platform{{ID: 6, Name: "PC (Microsoft Windows)"}},
+		Platforms: []igdb.NamedItem{{ID: 6, Name: "PC (Microsoft Windows)"}},
 		Genres:    []igdb.NamedItem{{ID: 12, Name: "Role-playing (RPG)"}},
 	}
 	fetchedAt := time.Date(2026, 12, 2, 4, 0, 0, 0, time.UTC)

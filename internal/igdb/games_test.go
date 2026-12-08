@@ -174,8 +174,8 @@ func TestGameByID(t *testing.T) {
 	if game.Cover.URL == "" {
 		t.Errorf("GameByID() cover URL = %v, want it to be non-empty", game.Cover.URL)
 	}
-	if !slices.Contains(game.Platforms, Platform{ID: 6, Name: "PC (Microsoft Windows)"}) {
-		t.Errorf("GameByID() platforms = %v, want it to contain %v", game.Platforms, Platform{ID: 6, Name: "PC (Microsoft Windows)"})
+	if !slices.Contains(game.Platforms, NamedItem{ID: 6, Name: "PC (Microsoft Windows)"}) {
+		t.Errorf("GameByID() platforms = %v, want it to contain %v", game.Platforms, NamedItem{ID: 6, Name: "PC (Microsoft Windows)"})
 	}
 	if !slices.Contains(game.Genres, NamedItem{ID: 12, Name: "Role-playing (RPG)"}) {
 		t.Errorf("GameByID() genres = %v, want it to contain %v", game.Genres, NamedItem{ID: 12, Name: "Role-playing (RPG)"})

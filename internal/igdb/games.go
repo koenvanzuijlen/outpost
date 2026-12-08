@@ -34,7 +34,7 @@ type Cover struct {
 	URL string `json:"url"`
 }
 
-// NamedItem is an IGDB record that Outpost uses only by its ID and its name, such as a genre.
+// NamedItem is an IGDB record that Outpost uses only by its ID and its name, such as a platform or a genre.
 type NamedItem struct {
 	ID   int    `json:"id"`
 	Name string `json:"name"`
@@ -49,7 +49,7 @@ type Game struct {
 	Cover            Cover       `json:"cover"`
 	FirstReleaseDate int         `json:"first_release_date"`
 	Summary          string      `json:"summary"`
-	Platforms        []Platform  `json:"platforms"`
+	Platforms        []NamedItem `json:"platforms"`
 	Genres           []NamedItem `json:"genres"`
 	// TotalRatingCount is the number of user and critic ratings. Unrated games have 0.
 	TotalRatingCount int `json:"total_rating_count"`

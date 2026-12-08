@@ -26,26 +26,9 @@ func upsertGameParamsFromIGDB(game igdb.Game, fetchedAt time.Time) dbgen.UpsertG
 	}
 }
 
-// upsertPlatformParamsFromIGDB converts an IGDB platform to UpsertPlatform parameters.
-func upsertPlatformParamsFromIGDB(platform igdb.Platform, fetchedAt time.Time) dbgen.UpsertPlatformParams {
-	return dbgen.UpsertPlatformParams{
-		IgdbID:    int64(platform.ID),
-		FetchedAt: fetchedAt,
-		Name:      platform.Name,
-	}
-}
-
-// platformParamsFromIGDB converts IGDB platforms to UpsertPlatform parameters.
-func platformParamsFromIGDB(platforms []igdb.Platform, fetchedAt time.Time) []dbgen.UpsertPlatformParams {
-	result := make([]dbgen.UpsertPlatformParams, len(platforms))
-	for i, platform := range platforms {
-		result[i] = upsertPlatformParamsFromIGDB(platform, fetchedAt)
-	}
-	return result
-}
-
 // catalogItemParams is the type set of the sqlc parameters that upsert a named IGDB item, such as
-// dbgen.UpsertGenreParams. sqlc generates one struct per table, and these structs have the same fields.
+// dbgen.UpsertPlatformParams and dbgen.UpsertGenreParams. sqlc generates one struct per table, and these structs have
+// the same fields.
 type catalogItemParams interface {
 	~struct {
 		IgdbID    int64
@@ -54,15 +37,20 @@ type catalogItemParams interface {
 	}
 }
 
+// namedItemParam converts an IGDB item to the upsert parameters P of its table, with fetchedAt.
+func namedItemParam[P catalogItemParams](item igdb.NamedItem, fetchedAt time.Time) P {
+	return P{
+		IgdbID:    int64(item.ID),
+		FetchedAt: fetchedAt,
+		Name:      item.Name,
+	}
+}
+
 // namedItemParams converts IGDB items to the upsert parameters P of their table, all with fetchedAt.
 func namedItemParams[P catalogItemParams](items []igdb.NamedItem, fetchedAt time.Time) []P {
 	result := make([]P, len(items))
 	for i, item := range items {
-		result[i] = P{
-			IgdbID:    int64(item.ID),
-			FetchedAt: fetchedAt,
-			Name:      item.Name,
-		}
+		result[i] = namedItemParam[P](item, fetchedAt)
 	}
 	return result
 }
@@ -71,7 +59,7 @@ func namedItemParams[P catalogItemParams](items []igdb.NamedItem, fetchedAt time
 func catalogGameFromIGDB(game igdb.Game, fetchedAt time.Time) database.CatalogGame {
 	return database.CatalogGame{
 		Game:      upsertGameParamsFromIGDB(game, fetchedAt),
-		Platforms: platformParamsFromIGDB(game.Platforms, fetchedAt),
+		Platforms: namedItemParams[dbgen.UpsertPlatformParams](game.Platforms, fetchedAt),
 		Genres:    namedItemParams[dbgen.UpsertGenreParams](game.Genres, fetchedAt),
 	}
 }
