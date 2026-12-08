@@ -32,3 +32,11 @@ ON CONFLICT (game_id, genre_id) DO NOTHING;
 DELETE FROM game_genres
 WHERE
   game_id = ?;
+
+-- name: ListGenres :many
+SELECT
+  *
+FROM
+  genres
+ORDER BY
+  name;
