@@ -170,9 +170,9 @@ func envBool(key string, defaultValue bool) (bool, error) {
 	return b, nil
 }
 
-// parseRefreshSchedule returns the cron expression of the IGDB refresh from value, without leading and trailing spaces.
-// The value "off" gives an empty expression, which turns the schedule off. Returns an error if value is not a cron
-// expression that gronx accepts.
+// parseRefreshSchedule returns the cron expression of the IGDB refreshes from value, without leading and trailing
+// spaces. The value "off" gives an empty expression, which turns the schedule off. Returns an error if value is not a
+// cron expression that gronx accepts.
 func parseRefreshSchedule(value string) (schedule string, err error) {
 	value = strings.TrimSpace(value)
 	if value == "off" {

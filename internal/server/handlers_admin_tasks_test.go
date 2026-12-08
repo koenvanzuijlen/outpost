@@ -221,6 +221,8 @@ func TestHandleAdminTasks(t *testing.T) {
 			want: []string{
 				"Refresh game data",
 				`action="/admin/tasks/refresh-game-data/run"`,
+				"Refresh genres, themes, game modes and platforms",
+				`action="/admin/tasks/refresh-catalog-items/run"`,
 				"Run now",
 				"Off",
 				"None yet",
