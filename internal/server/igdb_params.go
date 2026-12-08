@@ -83,11 +83,13 @@ func companiesFromIGDB(involved []igdb.InvolvedCompany, fetchedAt time.Time) []d
 // catalogGameFromIGDB converts an IGDB game to the catalog game that a catalog write saves.
 func catalogGameFromIGDB(game igdb.Game, fetchedAt time.Time) database.CatalogGame {
 	return database.CatalogGame{
-		Game:      upsertGameParamsFromIGDB(game, fetchedAt),
-		Platforms: namedItemParams[dbgen.UpsertPlatformParams](game.Platforms, fetchedAt),
-		Genres:    namedItemParams[dbgen.UpsertGenreParams](game.Genres, fetchedAt),
-		Themes:    namedItemParams[dbgen.UpsertThemeParams](game.Themes, fetchedAt),
-		GameModes: namedItemParams[dbgen.UpsertGameModeParams](game.GameModes, fetchedAt),
-		Companies: companiesFromIGDB(game.InvolvedCompanies, fetchedAt),
+		Game:       upsertGameParamsFromIGDB(game, fetchedAt),
+		Platforms:  namedItemParams[dbgen.UpsertPlatformParams](game.Platforms, fetchedAt),
+		Genres:     namedItemParams[dbgen.UpsertGenreParams](game.Genres, fetchedAt),
+		Themes:     namedItemParams[dbgen.UpsertThemeParams](game.Themes, fetchedAt),
+		GameModes:  namedItemParams[dbgen.UpsertGameModeParams](game.GameModes, fetchedAt),
+		Companies:  companiesFromIGDB(game.InvolvedCompanies, fetchedAt),
+		Series:     namedItemParams[dbgen.UpsertSeriesParams](game.Series, fetchedAt),
+		Franchises: namedItemParams[dbgen.UpsertFranchiseParams](game.Franchises, fetchedAt),
 	}
 }

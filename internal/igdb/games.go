@@ -27,15 +27,15 @@ const searchFields = "parent_game,name,game_type,cover.url,first_release_date,su
 
 // gameFields defines the fields that the requests which save games to the catalog ask for: the search fields, plus
 // the data that the game page shows.
-const gameFields = searchFields + ",genres.name,themes.name,game_modes.name,involved_companies.company.name,involved_companies.developer,involved_companies.publisher"
+const gameFields = searchFields + ",genres.name,themes.name,game_modes.name,involved_companies.company.name,involved_companies.developer,involved_companies.publisher,collections.name,franchises.name"
 
 // Cover represents the cover image of a game retrieved from the IGDB API.
 type Cover struct {
 	URL string `json:"url"`
 }
 
-// NamedItem is an IGDB record that Outpost uses only by its ID and its name, such as a platform, a genre, a theme or a
-// game mode.
+// NamedItem is an IGDB record that Outpost uses only by its ID and its name, such as a platform, a genre, a theme, a
+// game mode, a company, a series or a franchise.
 type NamedItem struct {
 	ID   int    `json:"id"`
 	Name string `json:"name"`
@@ -63,6 +63,8 @@ type Game struct {
 	Themes            []NamedItem       `json:"themes"`
 	GameModes         []NamedItem       `json:"game_modes"`
 	InvolvedCompanies []InvolvedCompany `json:"involved_companies"`
+	Series            []NamedItem       `json:"collections"`
+	Franchises        []NamedItem       `json:"franchises"`
 	// TotalRatingCount is the number of user and critic ratings. Unrated games have 0.
 	TotalRatingCount int `json:"total_rating_count"`
 }

@@ -15,6 +15,13 @@ type Company struct {
 	Name      string
 }
 
+type Franchise struct {
+	ID        int64
+	IgdbID    int64
+	FetchedAt time.Time
+	Name      string
+}
+
 type Game struct {
 	ID            int64
 	IgdbID        int64
@@ -33,6 +40,11 @@ type GameCompany struct {
 	CompanyID int64
 	Developer bool
 	Publisher bool
+}
+
+type GameFranchise struct {
+	GameID      int64
+	FranchiseID int64
 }
 
 type GameGameMode struct {
@@ -68,6 +80,11 @@ type GameMode struct {
 type GamePlatform struct {
 	GameID     int64
 	PlatformID int64
+}
+
+type GameSeries struct {
+	GameID   int64
+	SeriesID int64
 }
 
 type GameTheme struct {
@@ -108,6 +125,13 @@ type Playthrough struct {
 	Outcome    string
 	StartedAt  *time.Time
 	FinishedAt *time.Time
+}
+
+type Series struct {
+	ID        int64
+	IgdbID    int64
+	FetchedAt time.Time
+	Name      string
 }
 
 type Session struct {

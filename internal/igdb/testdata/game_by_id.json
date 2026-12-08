@@ -6,6 +6,12 @@
       "url": "//images.igdb.com/igdb/image/upload/t_thumb/coaarl.jpg"
     },
     "first_release_date": 1431993600,
+    "franchises": [
+      {
+        "id": 452,
+        "name": "The Witcher"
+      }
+    ],
     "game_modes": [
       {
         "id": 1,
@@ -134,6 +140,12 @@
       }
     ],
     "total_rating_count": 5597,
+    "collections": [
+      {
+        "id": 62,
+        "name": "The Witcher"
+      }
+    ],
     "game_type": 0
   }
 ]

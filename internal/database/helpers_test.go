@@ -57,6 +57,24 @@ func newGameModeParams(igdbID int64, name string) dbgen.UpsertGameModeParams {
 	}
 }
 
+// newSeriesParams returns UpsertSeries parameters for a series with the given IGDB ID and name.
+func newSeriesParams(igdbID int64, name string) dbgen.UpsertSeriesParams {
+	return dbgen.UpsertSeriesParams{
+		IgdbID:    igdbID,
+		FetchedAt: time.Now().UTC(),
+		Name:      name,
+	}
+}
+
+// newFranchiseParams returns UpsertFranchise parameters for a franchise with the given IGDB ID and name.
+func newFranchiseParams(igdbID int64, name string) dbgen.UpsertFranchiseParams {
+	return dbgen.UpsertFranchiseParams{
+		IgdbID:    igdbID,
+		FetchedAt: time.Now().UTC(),
+		Name:      name,
+	}
+}
+
 // newCatalogCompany returns a catalog company with the given IGDB ID, name and roles.
 func newCatalogCompany(igdbID int64, name string, developer, publisher bool) CatalogCompany {
 	return CatalogCompany{

@@ -8,15 +8,17 @@ import (
 )
 
 // CatalogGame is a game as the catalog caches it: the game, the platforms it is released on, its genres, themes and
-// game modes, and the companies that developed or published it. Every catalog write takes a CatalogGame, so a new kind
-// of game data is one more field.
+// game modes, the companies that developed or published it, and its series and franchises. Every catalog write takes a
+// CatalogGame, so a new kind of game data is one more field.
 type CatalogGame struct {
-	Game      dbgen.UpsertGameParams
-	Platforms []dbgen.UpsertPlatformParams
-	Genres    []dbgen.UpsertGenreParams
-	Themes    []dbgen.UpsertThemeParams
-	GameModes []dbgen.UpsertGameModeParams
-	Companies []CatalogCompany
+	Game       dbgen.UpsertGameParams
+	Platforms  []dbgen.UpsertPlatformParams
+	Genres     []dbgen.UpsertGenreParams
+	Themes     []dbgen.UpsertThemeParams
+	GameModes  []dbgen.UpsertGameModeParams
+	Companies  []CatalogCompany
+	Series     []dbgen.UpsertSeriesParams
+	Franchises []dbgen.UpsertFranchiseParams
 }
 
 // CatalogCompany is a company that worked on a catalog game, with its roles. At least one role is true.
@@ -80,6 +82,14 @@ func saveCatalogGame(
 	err = saveGameCompanies(ctx, q, storedGame.ID, game.Companies)
 	if err != nil {
 		return dbgen.Game{}, fmt.Errorf("save game companies: %w", err)
+	}
+	err = saveGameSeries(ctx, q, storedGame.ID, game.Series)
+	if err != nil {
+		return dbgen.Game{}, fmt.Errorf("save game series: %w", err)
+	}
+	err = saveGameFranchises(ctx, q, storedGame.ID, game.Franchises)
+	if err != nil {
+		return dbgen.Game{}, fmt.Errorf("save game franchises: %w", err)
 	}
 	return storedGame, nil
 }
@@ -219,6 +229,62 @@ func saveGameCompanies(
 		})
 		if err != nil {
 			return fmt.Errorf("create game company: %w", err)
+		}
+	}
+	return nil
+}
+
+// saveGameSeries replaces the series of the game with the ID gameID in game_series with series, and upserts each
+// series.
+func saveGameSeries(
+	ctx context.Context,
+	q *dbgen.Queries,
+	gameID int64,
+	series []dbgen.UpsertSeriesParams,
+) error {
+	err := q.DeleteGameSeries(ctx, gameID)
+	if err != nil {
+		return fmt.Errorf("delete game series: %w", err)
+	}
+	for _, s := range series {
+		storedSeries, err := q.UpsertSeries(ctx, s)
+		if err != nil {
+			return fmt.Errorf("upsert series: %w", err)
+		}
+		err = q.CreateGameSeries(ctx, dbgen.CreateGameSeriesParams{
+			GameID:   gameID,
+			SeriesID: storedSeries.ID,
+		})
+		if err != nil {
+			return fmt.Errorf("create game series: %w", err)
+		}
+	}
+	return nil
+}
+
+// saveGameFranchises replaces the franchises of the game with the ID gameID in game_franchises with franchises, and
+// upserts each franchise.
+func saveGameFranchises(
+	ctx context.Context,
+	q *dbgen.Queries,
+	gameID int64,
+	franchises []dbgen.UpsertFranchiseParams,
+) error {
+	err := q.DeleteGameFranchises(ctx, gameID)
+	if err != nil {
+		return fmt.Errorf("delete game franchises: %w", err)
+	}
+	for _, f := range franchises {
+		storedFranchise, err := q.UpsertFranchise(ctx, f)
+		if err != nil {
+			return fmt.Errorf("upsert franchise: %w", err)
+		}
+		err = q.CreateGameFranchise(ctx, dbgen.CreateGameFranchiseParams{
+			GameID:      gameID,
+			FranchiseID: storedFranchise.ID,
+		})
+		if err != nil {
+			return fmt.Errorf("create game franchise: %w", err)
 		}
 	}
 	return nil

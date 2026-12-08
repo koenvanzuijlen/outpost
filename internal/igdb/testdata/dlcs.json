@@ -6,6 +6,12 @@
       "url": "//images.igdb.com/igdb/image/upload/t_thumb/co5osm.jpg"
     },
     "first_release_date": 1435622400,
+    "franchises": [
+      {
+        "id": 452,
+        "name": "The Witcher"
+      }
+    ],
     "game_modes": [
       {
         "id": 1,
@@ -65,6 +71,12 @@
       }
     ],
     "total_rating_count": 8,
+    "collections": [
+      {
+        "id": 62,
+        "name": "The Witcher"
+      }
+    ],
     "game_type": 1
   },
   {
@@ -74,6 +86,12 @@
       "url": "//images.igdb.com/igdb/image/upload/t_thumb/co5mwa.jpg"
     },
     "first_release_date": 1433808000,
+    "franchises": [
+      {
+        "id": 452,
+        "name": "The Witcher"
+      }
+    ],
     "game_modes": [
       {
         "id": 1,
@@ -133,6 +151,12 @@
       }
     ],
     "total_rating_count": 7,
+    "collections": [
+      {
+        "id": 62,
+        "name": "The Witcher"
+      }
+    ],
     "game_type": 1
   },
   {
@@ -142,6 +166,12 @@
       "url": "//images.igdb.com/igdb/image/upload/t_thumb/co5ssi.jpg"
     },
     "first_release_date": 1434412800,
+    "franchises": [
+      {
+        "id": 452,
+        "name": "The Witcher"
+      }
+    ],
     "game_modes": [
       {
         "id": 1,
@@ -201,6 +231,12 @@
       }
     ],
     "total_rating_count": 5,
+    "collections": [
+      {
+        "id": 62,
+        "name": "The Witcher"
+      }
+    ],
     "game_type": 1
   },
   {
@@ -210,6 +246,12 @@
       "url": "//images.igdb.com/igdb/image/upload/t_thumb/co5mwb.jpg"
     },
     "first_release_date": 1432598400,
+    "franchises": [
+      {
+        "id": 452,
+        "name": "The Witcher"
+      }
+    ],
     "game_modes": [
       {
         "id": 1,
@@ -269,6 +311,12 @@
       }
     ],
     "total_rating_count": 7,
+    "collections": [
+      {
+        "id": 62,
+        "name": "The Witcher"
+      }
+    ],
     "game_type": 1
   },
   {
@@ -278,6 +326,12 @@
       "url": "//images.igdb.com/igdb/image/upload/t_thumb/co5mw9.jpg"
     },
     "first_release_date": 1435017600,
+    "franchises": [
+      {
+        "id": 452,
+        "name": "The Witcher"
+      }
+    ],
     "game_modes": [
       {
         "id": 1,
@@ -337,6 +391,12 @@
       }
     ],
     "total_rating_count": 7,
+    "collections": [
+      {
+        "id": 62,
+        "name": "The Witcher"
+      }
+    ],
     "game_type": 1
   },
   {
@@ -346,6 +406,12 @@
       "url": "//images.igdb.com/igdb/image/upload/t_thumb/co2lgo.jpg"
     },
     "first_release_date": 1464566400,
+    "franchises": [
+      {
+        "id": 452,
+        "name": "The Witcher"
+      }
+    ],
     "game_modes": [
       {
         "id": 1,
@@ -426,6 +492,12 @@
       }
     ],
     "total_rating_count": 491,
+    "collections": [
+      {
+        "id": 62,
+        "name": "The Witcher"
+      }
+    ],
     "game_type": 2
   },
   {
@@ -435,6 +507,12 @@
       "url": "//images.igdb.com/igdb/image/upload/t_thumb/co1t7q.jpg"
     },
     "first_release_date": 1444608000,
+    "franchises": [
+      {
+        "id": 452,
+        "name": "The Witcher"
+      }
+    ],
     "game_modes": [
       {
         "id": 1,
@@ -506,6 +584,12 @@
       }
     ],
     "total_rating_count": 564,
+    "collections": [
+      {
+        "id": 62,
+        "name": "The Witcher"
+      }
+    ],
     "game_type": 2
   },
   {
@@ -515,6 +599,12 @@
       "url": "//images.igdb.com/igdb/image/upload/t_thumb/coc4hk.jpg"
     },
     "first_release_date": 1830211200,
+    "franchises": [
+      {
+        "id": 452,
+        "name": "The Witcher"
+      }
+    ],
     "game_modes": [
       {
         "id": 1,
@@ -584,6 +674,12 @@
       {
         "id": 38,
         "name": "Open world"
+      }
+    ],
+    "collections": [
+      {
+        "id": 62,
+        "name": "The Witcher"
       }
     ],
     "game_type": 2

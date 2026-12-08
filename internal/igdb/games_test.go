@@ -168,7 +168,7 @@ func TestGameByID(t *testing.T) {
 	}
 	for _, want := range []string{
 		"where id = 1942", "genres.name", "themes.name", "game_modes.name", "involved_companies.company.name",
-		"involved_companies.developer", "involved_companies.publisher",
+		"involved_companies.developer", "involved_companies.publisher", "collections.name", "franchises.name",
 	} {
 		if !strings.Contains(gotBody, want) {
 			t.Errorf("GameByID() request body = %v, want it to contain %q", gotBody, want)
@@ -199,6 +199,14 @@ func TestGameByID(t *testing.T) {
 	wantCompany := InvolvedCompany{Company: NamedItem{ID: 908, Name: "CD Projekt RED"}, Developer: true}
 	if !slices.Contains(game.InvolvedCompanies, wantCompany) {
 		t.Errorf("GameByID() involved companies = %v, want it to contain %v", game.InvolvedCompanies, wantCompany)
+	}
+	wantSeries := []NamedItem{{ID: 62, Name: "The Witcher"}}
+	if !slices.Equal(game.Series, wantSeries) {
+		t.Errorf("GameByID() series = %v, want %v", game.Series, wantSeries)
+	}
+	wantFranchises := []NamedItem{{ID: 452, Name: "The Witcher"}}
+	if !slices.Equal(game.Franchises, wantFranchises) {
+		t.Errorf("GameByID() franchises = %v, want %v", game.Franchises, wantFranchises)
 	}
 }
 

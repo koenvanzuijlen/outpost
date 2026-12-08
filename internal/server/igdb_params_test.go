@@ -141,12 +141,14 @@ func TestCompaniesFromIGDB(t *testing.T) {
 
 func TestCatalogGameFromIGDB(t *testing.T) {
 	game := igdb.Game{
-		ID:        1942,
-		Name:      "The Witcher 3: Wild Hunt",
-		Platforms: []igdb.NamedItem{{ID: 6, Name: "PC (Microsoft Windows)"}},
-		Genres:    []igdb.NamedItem{{ID: 12, Name: "Role-playing (RPG)"}},
-		Themes:    []igdb.NamedItem{{ID: 17, Name: "Fantasy"}},
-		GameModes: []igdb.NamedItem{{ID: 1, Name: "Single player"}},
+		ID:         1942,
+		Name:       "The Witcher 3: Wild Hunt",
+		Platforms:  []igdb.NamedItem{{ID: 6, Name: "PC (Microsoft Windows)"}},
+		Genres:     []igdb.NamedItem{{ID: 12, Name: "Role-playing (RPG)"}},
+		Themes:     []igdb.NamedItem{{ID: 17, Name: "Fantasy"}},
+		GameModes:  []igdb.NamedItem{{ID: 1, Name: "Single player"}},
+		Series:     []igdb.NamedItem{{ID: 62, Name: "The Witcher"}},
+		Franchises: []igdb.NamedItem{{ID: 452, Name: "The Witcher"}},
 	}
 	fetchedAt := time.Date(2026, 12, 2, 4, 0, 0, 0, time.UTC)
 
@@ -170,6 +172,14 @@ func TestCatalogGameFromIGDB(t *testing.T) {
 	wantModes := []dbgen.UpsertGameModeParams{{IgdbID: 1, FetchedAt: fetchedAt, Name: "Single player"}}
 	if !slices.Equal(got.GameModes, wantModes) {
 		t.Errorf("GameModes = %v, want %v", got.GameModes, wantModes)
+	}
+	wantSeries := []dbgen.UpsertSeriesParams{{IgdbID: 62, FetchedAt: fetchedAt, Name: "The Witcher"}}
+	if !slices.Equal(got.Series, wantSeries) {
+		t.Errorf("Series = %v, want %v", got.Series, wantSeries)
+	}
+	wantFranchises := []dbgen.UpsertFranchiseParams{{IgdbID: 452, FetchedAt: fetchedAt, Name: "The Witcher"}}
+	if !slices.Equal(got.Franchises, wantFranchises) {
+		t.Errorf("Franchises = %v, want %v", got.Franchises, wantFranchises)
 	}
 }
 

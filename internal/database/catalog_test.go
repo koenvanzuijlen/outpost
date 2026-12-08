@@ -265,6 +265,24 @@ func TestSaveGameCatalogData(t *testing.T) {
 			func(game GameOverview) []string { return companyNames(game.Publishers) },
 			[]string{"CD Projekt"},
 		},
+		{
+			"series",
+			CatalogGame{Series: []dbgen.UpsertSeriesParams{newSeriesParams(62, "The Witcher")}},
+			CatalogGame{Series: []dbgen.UpsertSeriesParams{newSeriesParams(137, "Gwent")}},
+			func(game GameOverview) []string {
+				return itemNames(game.Series, func(s dbgen.Series) string { return s.Name })
+			},
+			[]string{"Gwent"},
+		},
+		{
+			"franchises",
+			CatalogGame{Franchises: []dbgen.UpsertFranchiseParams{newFranchiseParams(452, "The Witcher")}},
+			CatalogGame{Franchises: []dbgen.UpsertFranchiseParams{newFranchiseParams(1, "Star Wars")}},
+			func(game GameOverview) []string {
+				return itemNames(game.Franchises, func(f dbgen.Franchise) string { return f.Name })
+			},
+			[]string{"Star Wars"},
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -337,10 +355,13 @@ func TestDeleteUnusedGamesWithCatalogData(t *testing.T) {
 	store := newTestStore(t)
 
 	game := CatalogGame{
-		Game:      newGameParams(100, "Viewed"),
-		Genres:    []dbgen.UpsertGenreParams{newGenreParams(12, "RPG")},
-		Themes:    []dbgen.UpsertThemeParams{newThemeParams(17, "Fantasy")},
-		GameModes: []dbgen.UpsertGameModeParams{newGameModeParams(1, "Single player")},
+		Game:       newGameParams(100, "Viewed"),
+		Genres:     []dbgen.UpsertGenreParams{newGenreParams(12, "RPG")},
+		Themes:     []dbgen.UpsertThemeParams{newThemeParams(17, "Fantasy")},
+		GameModes:  []dbgen.UpsertGameModeParams{newGameModeParams(1, "Single player")},
+		Companies:  []CatalogCompany{newCatalogCompany(908, "CD Projekt RED", true, false)},
+		Series:     []dbgen.UpsertSeriesParams{newSeriesParams(62, "The Witcher")},
+		Franchises: []dbgen.UpsertFranchiseParams{newFranchiseParams(452, "The Witcher")},
 	}
 	if err := store.SaveGame(ctx, game); err != nil {
 		t.Fatalf("SaveGame() failed: %v", err)

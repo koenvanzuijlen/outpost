@@ -6,6 +6,12 @@
       "url": "//images.igdb.com/igdb/image/upload/t_thumb/co2lgo.jpg"
     },
     "first_release_date": 1464566400,
+    "franchises": [
+      {
+        "id": 452,
+        "name": "The Witcher"
+      }
+    ],
     "game_modes": [
       {
         "id": 1,
@@ -86,6 +92,12 @@
       }
     ],
     "total_rating_count": 491,
+    "collections": [
+      {
+        "id": 62,
+        "name": "The Witcher"
+      }
+    ],
     "game_type": 2
   }
 ]
