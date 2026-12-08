@@ -755,6 +755,29 @@ func TestGameFacts(t *testing.T) {
 			database.GameOverview{Platforms: []dbgen.Platform{{Name: "Nintendo Switch"}}},
 			[]gameFact{{Term: "Platforms", Values: []string{"Nintendo Switch"}}},
 		},
+		{
+			"all kinds",
+			database.GameOverview{
+				Platforms:  []dbgen.Platform{{Name: "PC (Microsoft Windows)"}},
+				Genres:     []dbgen.Genre{{Name: "Role-playing (RPG)"}},
+				Themes:     []dbgen.Theme{{Name: "Fantasy"}},
+				GameModes:  []dbgen.GameMode{{Name: "Single player"}},
+				Developers: []dbgen.Company{{Name: "CD Projekt RED"}},
+				Publishers: []dbgen.Company{{Name: "WB Games"}},
+				Series:     []dbgen.Series{{Name: "The Witcher"}},
+				Franchises: []dbgen.Franchise{{Name: "The Witcher"}},
+			},
+			[]gameFact{
+				{Term: "Genres", Values: []string{"Role-playing (RPG)"}},
+				{Term: "Themes", Values: []string{"Fantasy"}},
+				{Term: "Game modes", Values: []string{"Single player"}},
+				{Term: "Developers", Values: []string{"CD Projekt RED"}},
+				{Term: "Publishers", Values: []string{"WB Games"}},
+				{Term: "Series", Values: []string{"The Witcher"}},
+				{Term: "Franchises", Values: []string{"The Witcher"}},
+				{Term: "Platforms", Values: []string{"PC (Microsoft Windows)"}},
+			},
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -779,8 +802,12 @@ func TestHandleGameFacts(t *testing.T) {
 				addTestGame(t, server)
 				return getTestGamePage(t, server)
 			},
-			[]string{"Genres</dt>", "<li>Role-playing (RPG)</li>", "Platforms</dt>", "<li>PC (Microsoft Windows)</li>"},
-			[]string{"Released on:"},
+			[]string{
+				"Genres</dt>", "<li>Role-playing (RPG)</li>", "Themes</dt>", "<li>Open world</li>", "Game modes</dt>",
+				"Developers</dt>", "<li>CD Projekt RED</li>", "Publishers</dt>", "<li>WB Games</li>", "Series</dt>",
+				"Franchises</dt>", "Platforms</dt>", "<li>PC (Microsoft Windows)</li>",
+			},
+			[]string{"Released on:", "Saber Interactive"},
 		},
 		{
 			"without facts",

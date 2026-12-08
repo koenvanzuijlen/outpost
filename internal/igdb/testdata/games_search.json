@@ -63,8 +63,8 @@
       }
     ],
     "summary": "The Witcher 3: Wild Hunt is an open-world action role-playing game developed by CD Projekt Red.\n\nSet in a dark fantasy world, the game follows Geralt of Rivia, a monster hunter searching for his adopted daughter, Ciri, while navigating political conflicts and supernatural threats. Gameplay features exploration, combat, character progression, and branching narratives shaped by player choices. Widely acclaimed for its writing, world-building, and depth, it is considered one of the most influential RPGs of its generation.",
-    "game_type": 0,
-    "total_rating_count": 5592
+    "total_rating_count": 5597,
+    "game_type": 0
   },
   {
     "id": 80,
@@ -84,29 +84,8 @@
         "name": "Mac"
       }
     ],
-    "summary": "Based on the novel series by Andrzej Sapkowski, The Witcher follows Geralt of Rivia, an amnesiac witcher (problem solver and slayer of monsters) whose home, the Kaer Morhen citadel, is besieged by an organization called the Salamandra, who steal their valuable potions and get away. Throughout the game, Geralt must resolve people's moral dilemmas, connect the dots of his past and track down the Salamandra.",
-    "game_type": 0,
-    "total_rating_count": 848
-  },
-  {
-    "id": 198179,
-    "cover": {
-      "id": 218262,
-      "url": "//images.igdb.com/igdb/image/upload/t_thumb/co4oeu.jpg"
-    },
-    "first_release_date": 1215561600,
-    "name": "The Witcher: Versus",
-    "platforms": [
-      {
-        "id": 82,
-        "name": "Web browser"
-      },
-      {
-        "id": 39,
-        "name": "iOS"
-      }
-    ],
-    "summary": "The Witcher: Versus (initially called The Witcher: DuelMail) was a free Flash-based multiplayer fighting browser game, developed for CD Projekt RED by one2tribe, that has you create a character from one of three classes and challenge other players to deadly battles.\n\nThe game was later ported from webBrowser to iOS in 2011. Since 2014 however both versions aren't playable anymore and the game is considered delisted.",
+    "summary": "Based on the novel series by Andrzej Sapkowski, The Witcher follows Geralt of Rivia, an amnesiac witcher (problem solver and slayer of monsters) whose home, the Kaer Morhen citadel, is besieged by an organization called the Salamandra, who steal their valuable potions and get away. Throughout the game, Geralt must resolve people\u0027s moral dilemmas, connect the dots of his past and track down the Salamandra.",
+    "total_rating_count": 850,
     "game_type": 0
   },
   {
@@ -131,8 +110,29 @@
         "name": "PlayStation 5"
       }
     ],
-    "summary": "Previously codenamed Canis Majoris, The Witcher Remake is being built from the ground up in Unreal Engine 5. It is being developed by the Polish studio Fool's Theory, in collaboration with veteran staff from The Witcher series, and is still in development.",
+    "summary": "Previously codenamed Canis Majoris, The Witcher Remake is being built from the ground up in Unreal Engine 5. It is being developed by the Polish studio Fool\u0027s Theory, in collaboration with veteran staff from The Witcher series, and is still in development.",
     "game_type": 8
+  },
+  {
+    "id": 198179,
+    "cover": {
+      "id": 218262,
+      "url": "//images.igdb.com/igdb/image/upload/t_thumb/co4oeu.jpg"
+    },
+    "first_release_date": 1215561600,
+    "name": "The Witcher: Versus",
+    "platforms": [
+      {
+        "id": 82,
+        "name": "Web browser"
+      },
+      {
+        "id": 39,
+        "name": "iOS"
+      }
+    ],
+    "summary": "The Witcher: Versus (initially called The Witcher: DuelMail) was a free Flash-based multiplayer fighting browser game, developed for CD Projekt RED by one2tribe, that has you create a character from one of three classes and challenge other players to deadly battles.\n\nThe game was later ported from webBrowser to iOS in 2011. Since 2014 however both versions aren\u0027t playable anymore and the game is considered delisted.",
+    "game_type": 0
   },
   {
     "id": 187249,
@@ -193,8 +193,30 @@
       }
     ],
     "summary": "Adventure as Geralt through the ballads of Dandelion. Swipe right, swipe left, seek glory, find death! Will you hunt monsters, upset the locals, or run a hot bath? Compose an inspiring epic to claim immortality.",
-    "game_type": 0,
-    "total_rating_count": 7
+    "total_rating_count": 7,
+    "game_type": 0
+  },
+  {
+    "id": 9689,
+    "cover": {
+      "id": 75195,
+      "url": "//images.igdb.com/igdb/image/upload/t_thumb/co1m0r.jpg"
+    },
+    "first_release_date": 1421884800,
+    "name": "The Witcher Battle Arena",
+    "platforms": [
+      {
+        "id": 34,
+        "name": "Android"
+      },
+      {
+        "id": 39,
+        "name": "iOS"
+      }
+    ],
+    "summary": "The Witcher Battle Arena is a spin off from the CD Project Red\u0027s Witcher series into the MOBA genre. There are 8 playable characters from the Witcher universe, fighting in short matches 3V3 (~10min).\n\nDesigned with mobile devices in mind, Battle Arena combines intuitive controls with skill-based strategies and fast-paced action.",
+    "total_rating_count": 13,
+    "game_type": 0
   },
   {
     "id": 137125,
@@ -215,29 +237,352 @@
       }
     ],
     "summary": "The Witcher: Monster Slayer is a location-based augmented-reality RPG that challenges you to become a professional monster hunter. Venture out into the world around you and use your mobile device to track witcher-world monsters that roam close-by. Track these monsters and prepare for combat using time of day, weather conditions, and your witcher knowledge to gain an advantage on your quest to becoming an elite monster slayer.",
-    "game_type": 0,
-    "total_rating_count": 10
+    "total_rating_count": 10,
+    "game_type": 0
   },
   {
-    "id": 9689,
+    "id": 8765,
     "cover": {
-      "id": 75195,
-      "url": "//images.igdb.com/igdb/image/upload/t_thumb/co1m0r.jpg"
+      "id": 75193,
+      "url": "//images.igdb.com/igdb/image/upload/t_thumb/co1m0p.jpg"
     },
-    "first_release_date": 1421884800,
-    "name": "The Witcher Battle Arena",
+    "first_release_date": 1417046400,
+    "name": "The Witcher: Adventure Game",
     "platforms": [
       {
         "id": 34,
         "name": "Android"
       },
       {
+        "id": 6,
+        "name": "PC (Microsoft Windows)"
+      },
+      {
         "id": 39,
         "name": "iOS"
+      },
+      {
+        "id": 14,
+        "name": "Mac"
       }
     ],
-    "summary": "The Witcher Battle Arena is a spin off from the CD Project Red's Witcher series into the MOBA genre. There are 8 playable characters from the Witcher universe, fighting in short matches 3V3 (~10min).\n\nDesigned with mobile devices in mind, Battle Arena combines intuitive controls with skill-based strategies and fast-paced action.",
-    "game_type": 0,
-    "total_rating_count": 13
+    "summary": "The Witcher Adventure Game takes players on a journey across the world of The Witcher as they assume the roles of four distinct characters known from the books and video games: Geralt of Rivia, Triss Merigold, Yarpen Zigrin and Dandelion. Each character has unique skills and multiple ways of overcoming obstacles - the choice is yours: do you fight your way to victory, call on your charm, or try your hand at diplomacy?\n\nA variety of quests invite players to hunt monsters, earn gold, and interact with the characters they meet in a web of alliances and treachery - a wild ride that starts as soon as you sit down to play. Players may assist one another from time to time, but make no mistake - there can be only one winner.",
+    "total_rating_count": 29,
+    "game_type": 0
+  },
+  {
+    "id": 19474,
+    "cover": {
+      "id": 609952,
+      "url": "//images.igdb.com/igdb/image/upload/t_thumb/cod2n4.jpg"
+    },
+    "first_release_date": 1540252800,
+    "name": "Gwent: The Witcher Card Game",
+    "platforms": [
+      {
+        "id": 48,
+        "name": "PlayStation 4"
+      },
+      {
+        "id": 34,
+        "name": "Android"
+      },
+      {
+        "id": 6,
+        "name": "PC (Microsoft Windows)"
+      },
+      {
+        "id": 39,
+        "name": "iOS"
+      },
+      {
+        "id": 49,
+        "name": "Xbox One"
+      }
+    ],
+    "summary": "Join in The Witcher universe’s favorite card game, available for free! Blending the CCG and TCG genres, Gwent sees you clash in fast-paced online PvP duels that combine bluffing, on-the-fly decision making and careful deck construction. Collect and command Geralt, Yennefer and other iconic Witcher-world heroes. Grow your collectible arsenal with spells and special abilities that dramatically turn the tide of battle. Use deception and clever tricks in your strategy to win the fight in classic, seasonal and arena modes.",
+    "total_rating_count": 192,
+    "game_type": 0
+  },
+  {
+    "id": 107300,
+    "cover": {
+      "id": 81380,
+      "url": "//images.igdb.com/igdb/image/upload/t_thumb/co1qsk.jpg"
+    },
+    "first_release_date": 1540252800,
+    "name": "Thronebreaker: The Witcher Tales",
+    "parent_game": 19474,
+    "platforms": [
+      {
+        "id": 48,
+        "name": "PlayStation 4"
+      },
+      {
+        "id": 34,
+        "name": "Android"
+      },
+      {
+        "id": 6,
+        "name": "PC (Microsoft Windows)"
+      },
+      {
+        "id": 39,
+        "name": "iOS"
+      },
+      {
+        "id": 49,
+        "name": "Xbox One"
+      },
+      {
+        "id": 130,
+        "name": "Nintendo Switch"
+      }
+    ],
+    "summary": "Thronebreaker is a single player role-playing game set in the world of The Witcher that combines narrative-driven exploration with unique puzzles and card battle mechanics.\nThis game spins a truly regal tale of Meve, a war-veteran and queen of two Northern Realms - Lyria and Rivia. Facing an imminent Nilfgaardian invasion, Meve is forced to once again enter the warpath and set out on a dark journey of destruction and revenge.",
+    "total_rating_count": 195,
+    "game_type": 4
+  },
+  {
+    "id": 20275,
+    "cover": {
+      "id": 356198,
+      "url": "//images.igdb.com/igdb/image/upload/t_thumb/co7mue.jpg"
+    },
+    "first_release_date": 1221523200,
+    "name": "The Witcher: Enhanced Edition",
+    "parent_game": 80,
+    "platforms": [
+      {
+        "id": 6,
+        "name": "PC (Microsoft Windows)"
+      },
+      {
+        "id": 14,
+        "name": "Mac"
+      }
+    ],
+    "summary": "Based on the novels by a popular Polish writer Andrzej Sapkowski, The Witcher is an action-oriented, epic fantasy RPG that takes players on a journey through a world which in many ways mirrors our own. Take on the role of Geralt of Rivia, a professional monster hunter, as he embarks on a quest of self-discovery and revenge.\n\nThe game\u0027s time-delayed decision-consequence system ensures that the consequences of your choices will become apparent only in the following chapters of Geralt\u0027s story, discouraging returns to a previous save point.\n\nThe Enhanced Edition includes technical and gameplay improvements that bring shorter loading times, more natural animations, and improved inventory, among others. Two new adventures titled The Price of Neutrality and Side Effects will extend players\u0027 enjoyment of the game. Finally, the \"D\u0027jinni Adventure Editor\" enables players to create their adventures and shared them with others.",
+    "total_rating_count": 266,
+    "game_type": 10
+  },
+  {
+    "id": 80342,
+    "cover": {
+      "id": 218263,
+      "url": "//images.igdb.com/igdb/image/upload/t_thumb/co4oev.jpg"
+    },
+    "name": "The Witcher: Rise of the White Wolf",
+    "parent_game": 80,
+    "platforms": [
+      {
+        "id": 9,
+        "name": "PlayStation 3"
+      },
+      {
+        "id": 12,
+        "name": "Xbox 360"
+      }
+    ],
+    "summary": "The Witcher: Rise of the White Wolf was an enhanced and expanded port of the 2007 PC only game The Witcher. Developed by Widescreen Games, the game was to have a new engine and a wealth of other differences. It has since been cancelled.",
+    "game_type": 11
+  },
+  {
+    "id": 478,
+    "cover": {
+      "id": 89356,
+      "url": "//images.igdb.com/igdb/image/upload/t_thumb/co1wy4.jpg"
+    },
+    "first_release_date": 1305590400,
+    "name": "The Witcher 2: Assassins of Kings",
+    "platforms": [
+      {
+        "id": 3,
+        "name": "Linux"
+      },
+      {
+        "id": 6,
+        "name": "PC (Microsoft Windows)"
+      },
+      {
+        "id": 14,
+        "name": "Mac"
+      },
+      {
+        "id": 12,
+        "name": "Xbox 360"
+      }
+    ],
+    "summary": "This third-person dark fantasy Western RPG and sequel to The Witcher (2007), featuring multiple endings and branching narrative paths, follows the travels of Geralt of Rivia, witcher, who, after being falsely accused of regicide, sets out to clear his name and find the real killer, in a time of political turmoil and the brink of war between the imperialistic Nilfgaardian Empire and the Four Kingdoms.",
+    "total_rating_count": 1412,
+    "game_type": 0
+  },
+  {
+    "id": 357524,
+    "cover": {
+      "id": 485949,
+      "url": "//images.igdb.com/igdb/image/upload/t_thumb/coaeyl.jpg"
+    },
+    "first_release_date": 1275609600,
+    "name": "The Witcher: Enhanced Edition – Platinum Edition",
+    "parent_game": 80,
+    "platforms": [
+      {
+        "id": 6,
+        "name": "PC (Microsoft Windows)"
+      }
+    ],
+    "summary": "The Witcher: Enhanced Edition – Platinum Edition is an upgraded physical release of The Witcher: Enhanced Edition, distributed on 2 DVDs and fully patched to version 1.5. What sets this edition apart is its wealth of bonus content and additional scenarios, making it the most complete version of the game available.\n\nIn addition to the two official adventures from the Enhanced Edition (The Price of Neutrality and Side Effects), this release includes five fan-made scenarios: Blight of Bogs, Deceits, Wraiths of the Quiet Hamlet, The Wedding, and Merry Witchmas. These extra modules, available in English and Polish (subtitles only), add several hours of new gameplay.\n\nThe Platinum Edition removes all DRM, allowing the game and the D’jinni Adventure Editor to run without the disc. It also includes voiceovers and subtitles in nine languages, with the option to mix audio and subtitle languages independently.\n\nA second DVD contains rich bonus content: a 204-page artbook in PDF format, multiple official game guides and manuals in several languages, exclusive artwork and wallpapers, character avatars, walkthroughs for the fan-made adventures, and four music collections including the full official soundtrack. It also includes fun extras like a behind-the-scenes video and April Fools bonus material.\n\nThis edition is ideal for collectors and fans seeking the most extensive and DRM-free version of the original Witcher experience.",
+    "game_type": 10
+  },
+  {
+    "id": 44549,
+    "cover": {
+      "id": 121127,
+      "url": "//images.igdb.com/igdb/image/upload/t_thumb/co2lgn.jpg"
+    },
+    "first_release_date": 1434672000,
+    "name": "The Witcher 3: Wild Hunt - Collector\u0027s Edition",
+    "platforms": [
+      {
+        "id": 48,
+        "name": "PlayStation 4"
+      }
+    ],
+    "summary": "The Witcher 3: Wild Hunt - Collector\u0027s Edition includes the game, an exclusive CD with the official soundtrack, the official developer-created Witcher Universe: The Compendium, a detailed map of the in-game world, a set of unique The Witcher 3: Wild Hunt stickers, a 33 x 24 x 25 cm hand-painted Polystone figure of Geralt of Rivia battling a Griffin, an exclusive collector-grade Witcher medallion, a SteelBook, a 200-page artbook containing art from the game, and outer and inner collector\u0027s boxes in which players can store their The Witcher merchandise.",
+    "game_type": 0
+  },
+  {
+    "id": 27832,
+    "cover": {
+      "id": 121136,
+      "url": "//images.igdb.com/igdb/image/upload/t_thumb/co2lgw.jpg"
+    },
+    "first_release_date": 1221523200,
+    "name": "The Witcher: Enhanced Edition Director\u0027s Cut",
+    "parent_game": 20275,
+    "platforms": [
+      {
+        "id": 6,
+        "name": "PC (Microsoft Windows)"
+      },
+      {
+        "id": 14,
+        "name": "Mac"
+      }
+    ],
+    "summary": "Experience The Witcher: Enhanced Edition as the developers intended in The Witcher: Enhanced Edition Director\u0027s Cut, with mature content not previously available to North American gamers.\n\nAssume the role of The Witcher, Geralt, a legendary monster slayer caught in a web of intrigue as he battles forces vying for control of the world. Make difficult decisions and live with the consequences in a game that will immerse you in an extraordinary tale like no other.",
+    "total_rating_count": 102,
+    "game_type": 10
+  },
+  {
+    "id": 22319,
+    "cover": {
+      "id": 121131,
+      "url": "//images.igdb.com/igdb/image/upload/t_thumb/co2lgr.jpg"
+    },
+    "first_release_date": 1334620800,
+    "name": "The Witcher 2: Assassins of Kings - Dark Edition",
+    "platforms": [
+      {
+        "id": 12,
+        "name": "Xbox 360"
+      }
+    ],
+    "summary": "Compared to the initial award winning PC release, the Xbox 360 edition will feature lots of new and exciting content.\n\nAdditional hours of gameplay for the Xbox 360: New major adventures set in previously unseen locations, expanding the story and introducing new characters, mysteries and monsters.\n\nNew Game Introduction and cinematic: All new animations and cut scenes, including a new, three and a half minute pre-rendered cinematic depicting the assassination of King Demavend of Aedirn. BAFTA Award winner and Academy Award nominee Tomasz Baginski brings this key historical event to life, setting the stage for the story told in The Witcher 2.\n\nUpgraded interface, designed specifically for the Xbox 360: Game camera and targeting have been redesigned for the Xbox, and with upgraded pad controls, players will now be able to experience fully The Witcher 2\u0027s spectacular and thrilling combat.\n\nDark Edition content:\n\nThe Witcher 2: Assassins of Kings game on 2 DVDs,\n\nMAKING-OF DVD: All the cinematic materials related to game - trailers, dev diaries, gameplay footage, interviews and making-of exclusive video.\n\nWORLD MAP: A map of the game\u0027s world.\n\nTHE WITCHER MEDALLION: A wolf head metal medallion on a chain.\n\nQUEST HANDBOOK: The Witcher 2 quest handbook for both novice and experienced role-playing fans.\n\nGAME MANUAL: A rulebook and interface explanation to help you get started.\n\nARTBOOK: Extensive, 232 pages documentary of game\u0027s graphical assets with descriptions. Including concept arts, cover renders and stories behind Art of The Witcher 2.\n\nSTICKERS: Three stickers with Witcher 2 graphics.\n\nDARK EDITION BOX: An elegant thick cardboard box to hold all your valuable Dark Edition contents.",
+    "total_rating_count": 7,
+    "game_type": 0
+  },
+  {
+    "id": 23473,
+    "cover": {
+      "id": 121137,
+      "url": "//images.igdb.com/igdb/image/upload/t_thumb/co2lgx.jpg"
+    },
+    "first_release_date": 1305590400,
+    "name": "The Witcher 2: Assassins of Kings - Premium Edition",
+    "platforms": [
+      {
+        "id": 6,
+        "name": "PC (Microsoft Windows)"
+      }
+    ],
+    "summary": "The Premium Edition of The Witcher 2: Assassins of Kings includes:\n\n- Exclusive box with all the following contents.\n- The Witcher 2: Assassins of Kings game DVD.\n- All the cinematic materials related to game.\n- Audio-CD with in-game music.\n- A map of the game\u0027s world.\n- The Witcher 2 strategy guide for both novice and experienced role-playing fans.\n- A rulebook and interface explanation to help you get started.\n- A physical representation of two of the in-game items.\n- Two papercraft dolls: Geralt and one random character for collectors.",
+    "total_rating_count": 7,
+    "game_type": 0
+  },
+  {
+    "id": 20740,
+    "cover": {
+      "id": 91452,
+      "url": "//images.igdb.com/igdb/image/upload/t_thumb/co1ykc.jpg"
+    },
+    "first_release_date": 1334534400,
+    "name": "The Witcher 2: Assassins of Kings - Enhanced Edition",
+    "parent_game": 478,
+    "platforms": [
+      {
+        "id": 3,
+        "name": "Linux"
+      },
+      {
+        "id": 6,
+        "name": "PC (Microsoft Windows)"
+      },
+      {
+        "id": 14,
+        "name": "Mac"
+      },
+      {
+        "id": 12,
+        "name": "Xbox 360"
+      }
+    ],
+    "summary": "All existing owners of The Witcher 2 received free upgrades to the Enhanced Edition, and could pre-load the update starting 11 April 2012. All new copies on PC and Xbox 360 shipped with the additional content on board. The Witcher 2: Assassins of Kings - Enhanced Edition added over 10GB of new content, including four hours of gameplay, arena mode, new tutorial, 36 minutes of cinematics including a new intro created by Platige Image and an outro, as well as a host of fixes to gameplay and the interface.",
+    "total_rating_count": 248,
+    "game_type": 10
+  },
+  {
+    "id": 16209,
+    "cover": {
+      "id": 121130,
+      "url": "//images.igdb.com/igdb/image/upload/t_thumb/co2lgq.jpg"
+    },
+    "first_release_date": 1305590400,
+    "name": "The Witcher 2: Assassins of Kings - Collector\u0027s Edition",
+    "platforms": [
+      {
+        "id": 6,
+        "name": "PC (Microsoft Windows)"
+      }
+    ],
+    "summary": "The second installment in the Witcher saga features a thoroughly engrossing, mature storyline defining new standards for thought-provoking, non-linear game narration.\n\nFeaturing an original, brutal combat system that uniquely combines tactical elements with dynamic action, control Geralt of Rivia as he seeks to discover the truth behind a menacing conspiracy. A new, modern game engine, responsible both for beautiful visuals and sophisticated game mechanics puts players in the liveliest and believable world ever created for an RPG.\n\nThe Witcher 2: Assassins of Kings Collector\u0027s Edition Includes;\n- The Vernon Roche Commando Jacket\n- Making-of DVD\n- Official Soundtrack\n- World Map\n- Art Book\n- Geralt Sculpture\n- Temerian Coin\n- Dice Set\n- 3 Stickers\n- Playing Cards and Rulebook\n- Cursed Coin and Pamphlet\n- Two Papercraft Figures + Bonus.",
+    "total_rating_count": 9,
+    "game_type": 0
+  },
+  {
+    "id": 372654,
+    "cover": {
+      "id": 497213,
+      "url": "//images.igdb.com/igdb/image/upload/t_thumb/coannh.jpg"
+    },
+    "first_release_date": 1760054400,
+    "name": "The Witcher 3: Wild Hunt - Complete Edition: 10th Anniversary Edition",
+    "platforms": [
+      {
+        "id": 169,
+        "name": "Xbox Series X|S"
+      },
+      {
+        "id": 6,
+        "name": "PC (Microsoft Windows)"
+      },
+      {
+        "id": 167,
+        "name": "PlayStation 5"
+      }
+    ],
+    "summary": "The anniversary release of The Witcher 3: Wild Hunt. Bundle contains\nThe Witcher 3: Wild Hunt - Game of the Year Edition for PC or The Witcher 3: Wild Hunt - Complete Edition for PlayStation 5 or Xbox Series X together with anniversary steelbook and lenticular card.",
+    "game_type": 0
   }
 ]

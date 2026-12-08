@@ -8,6 +8,20 @@ import (
 	"time"
 )
 
+type Company struct {
+	ID        int64
+	IgdbID    int64
+	FetchedAt time.Time
+	Name      string
+}
+
+type Franchise struct {
+	ID        int64
+	IgdbID    int64
+	FetchedAt time.Time
+	Name      string
+}
+
 type Game struct {
 	ID            int64
 	IgdbID        int64
@@ -19,6 +33,23 @@ type Game struct {
 	CoverUrl      *string
 	ReleasedAt    *time.Time
 	Summary       *string
+}
+
+type GameCompany struct {
+	GameID    int64
+	CompanyID int64
+	Developer bool
+	Publisher bool
+}
+
+type GameFranchise struct {
+	GameID      int64
+	FranchiseID int64
+}
+
+type GameGameMode struct {
+	GameID     int64
+	GameModeID int64
 }
 
 type GameGenre struct {
@@ -39,9 +70,26 @@ type GameListItem struct {
 	AddedAt    time.Time
 }
 
+type GameMode struct {
+	ID        int64
+	IgdbID    int64
+	FetchedAt time.Time
+	Name      string
+}
+
 type GamePlatform struct {
 	GameID     int64
 	PlatformID int64
+}
+
+type GameSeries struct {
+	GameID   int64
+	SeriesID int64
+}
+
+type GameTheme struct {
+	GameID  int64
+	ThemeID int64
 }
 
 type Genre struct {
@@ -79,6 +127,13 @@ type Playthrough struct {
 	FinishedAt *time.Time
 }
 
+type Series struct {
+	ID        int64
+	IgdbID    int64
+	FetchedAt time.Time
+	Name      string
+}
+
 type Session struct {
 	TokenHash string
 	UserID    int64
@@ -91,6 +146,13 @@ type TaskRun struct {
 	Status     string
 	StartedAt  time.Time
 	FinishedAt *time.Time
+}
+
+type Theme struct {
+	ID        int64
+	IgdbID    int64
+	FetchedAt time.Time
+	Name      string
 }
 
 type User struct {

@@ -188,12 +188,12 @@ func (server *Server) handleAddToLibrary(w http.ResponseWriter, r *http.Request)
 	if isStandalone {
 		var platform *dbgen.UpsertPlatformParams
 		if platformIGDBID != nil {
-			i := slices.IndexFunc(game.Platforms, func(p igdb.Platform) bool { return int64(p.ID) == *platformIGDBID })
+			i := slices.IndexFunc(game.Platforms, func(p igdb.NamedItem) bool { return int64(p.ID) == *platformIGDBID })
 			if i == -1 {
 				server.renderError(w, r, http.StatusBadRequest, "Game not available for this platform")
 				return
 			}
-			platform = new(upsertPlatformParamsFromIGDB(game.Platforms[i], now))
+			platform = new(namedItemParam[dbgen.UpsertPlatformParams](game.Platforms[i], now))
 		}
 
 		err = server.store.AddToLibrary(

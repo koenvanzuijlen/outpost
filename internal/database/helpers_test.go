@@ -39,6 +39,65 @@ func newGenreParams(igdbID int64, name string) dbgen.UpsertGenreParams {
 	}
 }
 
+// newThemeParams returns UpsertTheme parameters for a theme with the given IGDB ID and name.
+func newThemeParams(igdbID int64, name string) dbgen.UpsertThemeParams {
+	return dbgen.UpsertThemeParams{
+		IgdbID:    igdbID,
+		FetchedAt: time.Now().UTC(),
+		Name:      name,
+	}
+}
+
+// newGameModeParams returns UpsertGameMode parameters for a game mode with the given IGDB ID and name.
+func newGameModeParams(igdbID int64, name string) dbgen.UpsertGameModeParams {
+	return dbgen.UpsertGameModeParams{
+		IgdbID:    igdbID,
+		FetchedAt: time.Now().UTC(),
+		Name:      name,
+	}
+}
+
+// newSeriesParams returns UpsertSeries parameters for a series with the given IGDB ID and name.
+func newSeriesParams(igdbID int64, name string) dbgen.UpsertSeriesParams {
+	return dbgen.UpsertSeriesParams{
+		IgdbID:    igdbID,
+		FetchedAt: time.Now().UTC(),
+		Name:      name,
+	}
+}
+
+// newFranchiseParams returns UpsertFranchise parameters for a franchise with the given IGDB ID and name.
+func newFranchiseParams(igdbID int64, name string) dbgen.UpsertFranchiseParams {
+	return dbgen.UpsertFranchiseParams{
+		IgdbID:    igdbID,
+		FetchedAt: time.Now().UTC(),
+		Name:      name,
+	}
+}
+
+// newCatalogCompany returns a catalog company with the given IGDB ID, name and roles.
+func newCatalogCompany(igdbID int64, name string, developer, publisher bool) CatalogCompany {
+	return CatalogCompany{
+		Company:   dbgen.UpsertCompanyParams{IgdbID: igdbID, FetchedAt: time.Now().UTC(), Name: name},
+		Developer: developer,
+		Publisher: publisher,
+	}
+}
+
+// companyNames returns the name of each company.
+func companyNames(companies []dbgen.Company) []string {
+	return itemNames(companies, func(c dbgen.Company) string { return c.Name })
+}
+
+// itemNames returns the name of each item, read with name. It returns an empty slice, not nil, for no items.
+func itemNames[T any](items []T, name func(T) string) []string {
+	names := []string{}
+	for _, item := range items {
+		names = append(names, name(item))
+	}
+	return names
+}
+
 // newTestStore creates a new test database store with a temporary database file. It fails the test if the store cannot
 // be opened.
 func newTestStore(t *testing.T) *Store {

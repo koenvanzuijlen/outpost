@@ -55,6 +55,12 @@ func TestRefreshCatalogGames(t *testing.T) {
 	if len(details.Genres) != 2 {
 		t.Errorf("RefreshCatalog() genres = %d, want %d", len(details.Genres), 2)
 	}
+	if len(details.Developers) != 1 {
+		t.Errorf("RefreshCatalog() developers = %d, want %d", len(details.Developers), 1)
+	}
+	if len(details.Publishers) != 4 {
+		t.Errorf("RefreshCatalog() publishers = %d, want %d", len(details.Publishers), 4)
+	}
 }
 
 func TestRefreshCatalogDeletesUnusedGames(t *testing.T) {
