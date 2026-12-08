@@ -7,12 +7,14 @@ import (
 	"github.com/koenvanzuijlen/outpost/internal/database/dbgen"
 )
 
-// CatalogGame is a game as the catalog caches it: the game, the platforms it is released on and its genres. Every
-// catalog write takes a CatalogGame, so a new kind of game data is one more field.
+// CatalogGame is a game as the catalog caches it: the game, the platforms it is released on, and its genres, themes
+// and game modes. Every catalog write takes a CatalogGame, so a new kind of game data is one more field.
 type CatalogGame struct {
 	Game      dbgen.UpsertGameParams
 	Platforms []dbgen.UpsertPlatformParams
 	Genres    []dbgen.UpsertGenreParams
+	Themes    []dbgen.UpsertThemeParams
+	GameModes []dbgen.UpsertGameModeParams
 }
 
 // SaveGame caches game in the catalog, in one transaction. Its catalog data replaces the stored data; the cached DLC
@@ -39,8 +41,8 @@ func (s *Store) SaveGame(
 	return nil
 }
 
-// saveCatalogGame upserts game.Game, replaces its platforms and its genres, and returns the stored game. It runs on q,
-// so callers can use it inside a transaction.
+// saveCatalogGame upserts game.Game, replaces its platforms and the other catalog data of CatalogGame, and returns the
+// stored game. It runs on q, so callers can use it inside a transaction.
 func saveCatalogGame(
 	ctx context.Context,
 	q *dbgen.Queries,
@@ -57,6 +59,14 @@ func saveCatalogGame(
 	err = saveGameGenres(ctx, q, storedGame.ID, game.Genres)
 	if err != nil {
 		return dbgen.Game{}, fmt.Errorf("save game genres: %w", err)
+	}
+	err = saveGameThemes(ctx, q, storedGame.ID, game.Themes)
+	if err != nil {
+		return dbgen.Game{}, fmt.Errorf("save game themes: %w", err)
+	}
+	err = saveGameModes(ctx, q, storedGame.ID, game.GameModes)
+	if err != nil {
+		return dbgen.Game{}, fmt.Errorf("save game modes: %w", err)
 	}
 	return storedGame, nil
 }
@@ -111,6 +121,61 @@ func saveGameGenres(
 		})
 		if err != nil {
 			return fmt.Errorf("create game genre: %w", err)
+		}
+	}
+	return nil
+}
+
+// saveGameThemes replaces the themes of the game with the ID gameID in game_themes with themes, and upserts each theme.
+func saveGameThemes(
+	ctx context.Context,
+	q *dbgen.Queries,
+	gameID int64,
+	themes []dbgen.UpsertThemeParams,
+) error {
+	err := q.DeleteGameThemes(ctx, gameID)
+	if err != nil {
+		return fmt.Errorf("delete game themes: %w", err)
+	}
+	for _, theme := range themes {
+		storedTheme, err := q.UpsertTheme(ctx, theme)
+		if err != nil {
+			return fmt.Errorf("upsert theme: %w", err)
+		}
+		err = q.CreateGameTheme(ctx, dbgen.CreateGameThemeParams{
+			GameID:  gameID,
+			ThemeID: storedTheme.ID,
+		})
+		if err != nil {
+			return fmt.Errorf("create game theme: %w", err)
+		}
+	}
+	return nil
+}
+
+// saveGameModes replaces the game modes of the game with the ID gameID in game_game_modes with modes, and upserts each
+// game mode.
+func saveGameModes(
+	ctx context.Context,
+	q *dbgen.Queries,
+	gameID int64,
+	modes []dbgen.UpsertGameModeParams,
+) error {
+	err := q.DeleteGameGameModes(ctx, gameID)
+	if err != nil {
+		return fmt.Errorf("delete game game modes: %w", err)
+	}
+	for _, mode := range modes {
+		storedMode, err := q.UpsertGameMode(ctx, mode)
+		if err != nil {
+			return fmt.Errorf("upsert game mode: %w", err)
+		}
+		err = q.CreateGameGameMode(ctx, dbgen.CreateGameGameModeParams{
+			GameID:     gameID,
+			GameModeID: storedMode.ID,
+		})
+		if err != nil {
+			return fmt.Errorf("create game game mode: %w", err)
 		}
 	}
 	return nil

@@ -21,6 +21,11 @@ type Game struct {
 	Summary       *string
 }
 
+type GameGameMode struct {
+	GameID     int64
+	GameModeID int64
+}
+
 type GameGenre struct {
 	GameID  int64
 	GenreID int64
@@ -39,9 +44,21 @@ type GameListItem struct {
 	AddedAt    time.Time
 }
 
+type GameMode struct {
+	ID        int64
+	IgdbID    int64
+	FetchedAt time.Time
+	Name      string
+}
+
 type GamePlatform struct {
 	GameID     int64
 	PlatformID int64
+}
+
+type GameTheme struct {
+	GameID  int64
+	ThemeID int64
 }
 
 type Genre struct {
@@ -91,6 +108,13 @@ type TaskRun struct {
 	Status     string
 	StartedAt  time.Time
 	FinishedAt *time.Time
+}
+
+type Theme struct {
+	ID        int64
+	IgdbID    int64
+	FetchedAt time.Time
+	Name      string
 }
 
 type User struct {

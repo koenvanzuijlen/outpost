@@ -224,11 +224,65 @@ func TestSaveGameGenres(t *testing.T) {
 	}
 }
 
-func TestDeleteUnusedGamesWithGenres(t *testing.T) {
+func TestSaveGameCatalogData(t *testing.T) {
+	tests := []struct {
+		name   string
+		first  CatalogGame
+		second CatalogGame
+		names  func(GameOverview) []string
+		want   []string
+	}{
+		{
+			"themes",
+			CatalogGame{Themes: []dbgen.UpsertThemeParams{newThemeParams(1, "Action")}},
+			CatalogGame{Themes: []dbgen.UpsertThemeParams{newThemeParams(17, "Fantasy"), newThemeParams(38, "Open world")}},
+			func(game GameOverview) []string {
+				return itemNames(game.Themes, func(t dbgen.Theme) string { return t.Name })
+			},
+			[]string{"Fantasy", "Open world"},
+		},
+		{
+			"game modes",
+			CatalogGame{GameModes: []dbgen.UpsertGameModeParams{newGameModeParams(1, "Single player")}},
+			CatalogGame{GameModes: []dbgen.UpsertGameModeParams{newGameModeParams(2, "Multiplayer")}},
+			func(game GameOverview) []string {
+				return itemNames(game.GameModes, func(m dbgen.GameMode) string { return m.Name })
+			},
+			[]string{"Multiplayer"},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			ctx := t.Context()
+			store := newTestStore(t)
+
+			tt.first.Game = newGameParams(100, "Test Game")
+			if err := store.SaveGame(ctx, tt.first); err != nil {
+				t.Fatalf("SaveGame() first call failed: %v", err)
+			}
+			tt.second.Game = newGameParams(100, "Test Game")
+			if err := store.SaveGame(ctx, tt.second); err != nil {
+				t.Fatalf("SaveGame() second call failed: %v", err)
+			}
+
+			got := tt.names(getGame(t, store, 100))
+			if !slices.Equal(got, tt.want) {
+				t.Errorf("names = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestDeleteUnusedGamesWithCatalogData(t *testing.T) {
 	ctx := t.Context()
 	store := newTestStore(t)
 
-	game := CatalogGame{Game: newGameParams(100, "Viewed"), Genres: []dbgen.UpsertGenreParams{newGenreParams(12, "RPG")}}
+	game := CatalogGame{
+		Game:      newGameParams(100, "Viewed"),
+		Genres:    []dbgen.UpsertGenreParams{newGenreParams(12, "RPG")},
+		Themes:    []dbgen.UpsertThemeParams{newThemeParams(17, "Fantasy")},
+		GameModes: []dbgen.UpsertGameModeParams{newGameModeParams(1, "Single player")},
+	}
 	if err := store.SaveGame(ctx, game); err != nil {
 		t.Fatalf("SaveGame() failed: %v", err)
 	}
@@ -247,6 +301,7 @@ func TestAddSavesCatalogData(t *testing.T) {
 		Game:      newGameParams(100, "Test Game"),
 		Platforms: []dbgen.UpsertPlatformParams{newPlatformParams(6, "PC"), newPlatformParams(48, "PS4")},
 		Genres:    []dbgen.UpsertGenreParams{newGenreParams(12, "Role-playing (RPG)")},
+		Themes:    []dbgen.UpsertThemeParams{newThemeParams(17, "Fantasy")},
 	}
 	tests := []struct {
 		name string
@@ -278,6 +333,9 @@ func TestAddSavesCatalogData(t *testing.T) {
 			assertPlatformIDs(t, details.Platforms, 6, 48)
 			if len(details.Genres) != 1 || details.Genres[0].IgdbID != 12 {
 				t.Errorf("Genres = %v, want one genre with IGDB ID 12", details.Genres)
+			}
+			if len(details.Themes) != 1 || details.Themes[0].IgdbID != 17 {
+				t.Errorf("Themes = %v, want one theme with IGDB ID 17", details.Themes)
 			}
 		})
 	}

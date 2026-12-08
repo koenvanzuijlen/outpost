@@ -104,7 +104,10 @@ func TestSearchGames(t *testing.T) {
 	}
 
 	// Rated games come first, most rated first. Unrated games follow in the order of the text search.
-	wantIDs := []int{1942, 80, 9689, 137125, 387351, 194662, 198179, 220277, 187249, 128295}
+	wantIDs := []int{
+		1942, 478, 80, 20275, 20740, 107300, 19474, 27832, 8765, 9689, 137125, 16209, 387351, 22319, 23473,
+		194662, 220277, 198179, 187249, 128295, 80342, 357524, 44549, 372654,
+	}
 	if got := gameIDs(games); !slices.Equal(got, wantIDs) {
 		t.Errorf("SearchGames() IDs = %v, want %v", got, wantIDs)
 	}
@@ -163,7 +166,7 @@ func TestGameByID(t *testing.T) {
 	if err != nil {
 		t.Fatalf("GameByID() failed: %v", err)
 	}
-	for _, want := range []string{"where id = 1942", "genres.name"} {
+	for _, want := range []string{"where id = 1942", "genres.name", "themes.name", "game_modes.name"} {
 		if !strings.Contains(gotBody, want) {
 			t.Errorf("GameByID() request body = %v, want it to contain %q", gotBody, want)
 		}
@@ -179,6 +182,13 @@ func TestGameByID(t *testing.T) {
 	}
 	if !slices.Contains(game.Genres, NamedItem{ID: 12, Name: "Role-playing (RPG)"}) {
 		t.Errorf("GameByID() genres = %v, want it to contain %v", game.Genres, NamedItem{ID: 12, Name: "Role-playing (RPG)"})
+	}
+	if !slices.Contains(game.Themes, NamedItem{ID: 17, Name: "Fantasy"}) {
+		t.Errorf("GameByID() themes = %v, want it to contain %v", game.Themes, NamedItem{ID: 17, Name: "Fantasy"})
+	}
+	wantModes := []NamedItem{{ID: 1, Name: "Single player"}}
+	if !slices.Equal(game.GameModes, wantModes) {
+		t.Errorf("GameByID() game modes = %v, want %v", game.GameModes, wantModes)
 	}
 }
 

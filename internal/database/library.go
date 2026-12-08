@@ -21,8 +21,8 @@ var ErrUserGameNotFound = errors.New("game not found in library")
 var ErrGameNotInCatalog = errors.New("game not in the catalog")
 
 // GameOverview is a catalog game with everything the game page shows. Platforms are the platforms the game is released
-// on, from the catalog. Genres are the genres of the game, by name. UserGame is the user's library or wishlist entry,
-// or nil if the game is in neither. OwnedPlatforms are the platforms of the user's copies (for DLC: the base game's
+// on, from the catalog. Genres, Themes and GameModes are sorted by name. UserGame is the user's library or wishlist
+// entry, or nil if the game is in neither. OwnedPlatforms are the platforms of the user's copies (for DLC: the base game's
 // copies it is owned on). DLCs and Parent come from the catalog; DLCs are sorted newest first, with undated DLC last.
 // Parent is nil for a DLC whose base game isn't in the catalog. ParentInLibrary reports whether that base game is in
 // the user's library (not on the wishlist). CopyDLCs lists, per owned copy, the DLC released on its platform. CopyDLCs
@@ -31,6 +31,8 @@ type GameOverview struct {
 	Game            dbgen.Game
 	Platforms       []dbgen.Platform
 	Genres          []dbgen.Genre
+	Themes          []dbgen.Theme
+	GameModes       []dbgen.GameMode
 	UserGame        *dbgen.UserGame
 	OwnedPlatforms  []dbgen.Platform
 	DLCs            []dbgen.ListDLCGamesRow
@@ -59,6 +61,16 @@ func (s *Store) GetGame(ctx context.Context, userID, igdbID int64) (GameOverview
 	genres, err := s.queries.ListGenresForGame(ctx, game.ID)
 	if err != nil {
 		return GameOverview{}, fmt.Errorf("list genres for game: %w", err)
+	}
+
+	themes, err := s.queries.ListThemesForGame(ctx, game.ID)
+	if err != nil {
+		return GameOverview{}, fmt.Errorf("list themes for game: %w", err)
+	}
+
+	gameModes, err := s.queries.ListGameModesForGame(ctx, game.ID)
+	if err != nil {
+		return GameOverview{}, fmt.Errorf("list game modes for game: %w", err)
 	}
 
 	var userGame *dbgen.UserGame
@@ -155,6 +167,8 @@ func (s *Store) GetGame(ctx context.Context, userID, igdbID int64) (GameOverview
 		Game:            game,
 		Platforms:       platforms,
 		Genres:          genres,
+		Themes:          themes,
+		GameModes:       gameModes,
 		DLCs:            dlcs,
 		UserGame:        userGame,
 		OwnedPlatforms:  ownedPlatforms,

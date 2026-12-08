@@ -6,6 +6,22 @@
       "url": "//images.igdb.com/igdb/image/upload/t_thumb/co2lgo.jpg"
     },
     "first_release_date": 1464566400,
+    "game_modes": [
+      {
+        "id": 1,
+        "name": "Single player"
+      }
+    ],
+    "genres": [
+      {
+        "id": 12,
+        "name": "Role-playing (RPG)"
+      },
+      {
+        "id": 31,
+        "name": "Adventure"
+      }
+    ],
     "name": "The Witcher 3: Wild Hunt - Blood and Wine",
     "parent_game": 1942,
     "platforms": [
@@ -35,6 +51,21 @@
       }
     ],
     "summary": "Blood and Wine is the second major expansion to The Witcher 3: Wild Hunt.\n\nThe players will accompany Geralt of Rivia to the region of Toussaint, one of the few places in the Witcher universe which has remained largely untouched by the war. The calm, laid-back atmosphere holds a dark and bloody secret that only the White Wolf can uncover; the expansion features new items for players to collect on their adventure and introduces previously unknown characters.",
+    "themes": [
+      {
+        "id": 1,
+        "name": "Action"
+      },
+      {
+        "id": 17,
+        "name": "Fantasy"
+      },
+      {
+        "id": 38,
+        "name": "Open world"
+      }
+    ],
+    "total_rating_count": 491,
     "game_type": 2
   }
 ]

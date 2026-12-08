@@ -61,5 +61,7 @@ func catalogGameFromIGDB(game igdb.Game, fetchedAt time.Time) database.CatalogGa
 		Game:      upsertGameParamsFromIGDB(game, fetchedAt),
 		Platforms: namedItemParams[dbgen.UpsertPlatformParams](game.Platforms, fetchedAt),
 		Genres:    namedItemParams[dbgen.UpsertGenreParams](game.Genres, fetchedAt),
+		Themes:    namedItemParams[dbgen.UpsertThemeParams](game.Themes, fetchedAt),
+		GameModes: namedItemParams[dbgen.UpsertGameModeParams](game.GameModes, fetchedAt),
 	}
 }

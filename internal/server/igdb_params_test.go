@@ -96,6 +96,8 @@ func TestCatalogGameFromIGDB(t *testing.T) {
 		Name:      "The Witcher 3: Wild Hunt",
 		Platforms: []igdb.NamedItem{{ID: 6, Name: "PC (Microsoft Windows)"}},
 		Genres:    []igdb.NamedItem{{ID: 12, Name: "Role-playing (RPG)"}},
+		Themes:    []igdb.NamedItem{{ID: 17, Name: "Fantasy"}},
+		GameModes: []igdb.NamedItem{{ID: 1, Name: "Single player"}},
 	}
 	fetchedAt := time.Date(2026, 12, 2, 4, 0, 0, 0, time.UTC)
 
@@ -111,6 +113,14 @@ func TestCatalogGameFromIGDB(t *testing.T) {
 	wantGenres := []dbgen.UpsertGenreParams{{IgdbID: 12, FetchedAt: fetchedAt, Name: "Role-playing (RPG)"}}
 	if !slices.Equal(got.Genres, wantGenres) {
 		t.Errorf("Genres = %v, want %v", got.Genres, wantGenres)
+	}
+	wantThemes := []dbgen.UpsertThemeParams{{IgdbID: 17, FetchedAt: fetchedAt, Name: "Fantasy"}}
+	if !slices.Equal(got.Themes, wantThemes) {
+		t.Errorf("Themes = %v, want %v", got.Themes, wantThemes)
+	}
+	wantModes := []dbgen.UpsertGameModeParams{{IgdbID: 1, FetchedAt: fetchedAt, Name: "Single player"}}
+	if !slices.Equal(got.GameModes, wantModes) {
+		t.Errorf("GameModes = %v, want %v", got.GameModes, wantModes)
 	}
 }
 

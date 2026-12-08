@@ -6,6 +6,22 @@
       "url": "//images.igdb.com/igdb/image/upload/t_thumb/coaarl.jpg"
     },
     "first_release_date": 1431993600,
+    "game_modes": [
+      {
+        "id": 1,
+        "name": "Single player"
+      }
+    ],
+    "genres": [
+      {
+        "id": 12,
+        "name": "Role-playing (RPG)"
+      },
+      {
+        "id": 31,
+        "name": "Adventure"
+      }
+    ],
     "name": "The Witcher 3: Wild Hunt",
     "platforms": [
       {
@@ -37,17 +53,22 @@
         "name": "Nintendo Switch"
       }
     ],
-    "genres": [
+    "summary": "The Witcher 3: Wild Hunt is an open-world action role-playing game developed by CD Projekt Red.\n\nSet in a dark fantasy world, the game follows Geralt of Rivia, a monster hunter searching for his adopted daughter, Ciri, while navigating political conflicts and supernatural threats. Gameplay features exploration, combat, character progression, and branching narratives shaped by player choices. Widely acclaimed for its writing, world-building, and depth, it is considered one of the most influential RPGs of its generation.",
+    "themes": [
       {
-        "id": 12,
-        "name": "Role-playing (RPG)"
+        "id": 1,
+        "name": "Action"
       },
       {
-        "id": 31,
-        "name": "Adventure"
+        "id": 17,
+        "name": "Fantasy"
+      },
+      {
+        "id": 38,
+        "name": "Open world"
       }
     ],
-    "summary": "The Witcher 3: Wild Hunt is an open-world action role-playing game developed by CD Projekt Red.\n\nSet in a dark fantasy world, the game follows Geralt of Rivia, a monster hunter searching for his adopted daughter, Ciri, while navigating political conflicts and supernatural threats. Gameplay features exploration, combat, character progression, and branching narratives shaped by player choices. Widely acclaimed for its writing, world-building, and depth, it is considered one of the most influential RPGs of its generation.",
+    "total_rating_count": 5597,
     "game_type": 0
   }
 ]
