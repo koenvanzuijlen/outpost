@@ -55,6 +55,31 @@ func namedItemParams[P catalogItemParams](items []igdb.NamedItem, fetchedAt time
 	return result
 }
 
+// companiesFromIGDB returns the developers and the publishers of a game as catalog companies, each company once with
+// all its roles, in the order of their first appearance. It skips a company without the role developer or publisher.
+func companiesFromIGDB(involved []igdb.InvolvedCompany, fetchedAt time.Time) []database.CatalogCompany {
+	companies := []database.CatalogCompany{}
+	index := make(map[int]int)
+	for _, company := range involved {
+		if !company.Developer && !company.Publisher {
+			continue
+		}
+		idx, ok := index[company.Company.ID]
+		if ok {
+			companies[idx].Developer = companies[idx].Developer || company.Developer
+			companies[idx].Publisher = companies[idx].Publisher || company.Publisher
+			continue
+		}
+		companies = append(companies, database.CatalogCompany{
+			Company:   namedItemParam[dbgen.UpsertCompanyParams](company.Company, fetchedAt),
+			Developer: company.Developer,
+			Publisher: company.Publisher,
+		})
+		index[company.Company.ID] = len(companies) - 1
+	}
+	return companies
+}
+
 // catalogGameFromIGDB converts an IGDB game to the catalog game that a catalog write saves.
 func catalogGameFromIGDB(game igdb.Game, fetchedAt time.Time) database.CatalogGame {
 	return database.CatalogGame{
@@ -63,5 +88,6 @@ func catalogGameFromIGDB(game igdb.Game, fetchedAt time.Time) database.CatalogGa
 		Genres:    namedItemParams[dbgen.UpsertGenreParams](game.Genres, fetchedAt),
 		Themes:    namedItemParams[dbgen.UpsertThemeParams](game.Themes, fetchedAt),
 		GameModes: namedItemParams[dbgen.UpsertGameModeParams](game.GameModes, fetchedAt),
+		Companies: companiesFromIGDB(game.InvolvedCompanies, fetchedAt),
 	}
 }

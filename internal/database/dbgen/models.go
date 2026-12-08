@@ -8,6 +8,13 @@ import (
 	"time"
 )
 
+type Company struct {
+	ID        int64
+	IgdbID    int64
+	FetchedAt time.Time
+	Name      string
+}
+
 type Game struct {
 	ID            int64
 	IgdbID        int64
@@ -19,6 +26,13 @@ type Game struct {
 	CoverUrl      *string
 	ReleasedAt    *time.Time
 	Summary       *string
+}
+
+type GameCompany struct {
+	GameID    int64
+	CompanyID int64
+	Developer bool
+	Publisher bool
 }
 
 type GameGameMode struct {

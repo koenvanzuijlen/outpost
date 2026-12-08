@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/koenvanzuijlen/outpost/internal/database"
 	"github.com/koenvanzuijlen/outpost/internal/database/dbgen"
 	"github.com/koenvanzuijlen/outpost/internal/igdb"
 )
@@ -87,6 +88,54 @@ func TestNamedItemParam(t *testing.T) {
 	want := dbgen.UpsertPlatformParams{IgdbID: 11, FetchedAt: fetchedAt, Name: "Xbox"}
 	if got != want {
 		t.Errorf("namedItemParam() = %v, want %v", got, want)
+	}
+}
+
+func TestCompaniesFromIGDB(t *testing.T) {
+	fetchedAt := time.Date(2026, 12, 2, 4, 0, 0, 0, time.UTC)
+	involved := func(id int, name string, developer, publisher bool) igdb.InvolvedCompany {
+		return igdb.InvolvedCompany{Company: igdb.NamedItem{ID: id, Name: name}, Developer: developer, Publisher: publisher}
+	}
+	catalog := func(id int64, name string, developer, publisher bool) database.CatalogCompany {
+		return database.CatalogCompany{
+			Company:   dbgen.UpsertCompanyParams{IgdbID: id, FetchedAt: fetchedAt, Name: name},
+			Developer: developer,
+			Publisher: publisher,
+		}
+	}
+	tests := []struct {
+		name     string
+		involved []igdb.InvolvedCompany
+		want     []database.CatalogCompany
+	}{
+		{"none", nil, []database.CatalogCompany{}},
+		{
+			"roles kept",
+			[]igdb.InvolvedCompany{involved(908, "CD Projekt RED", true, false), involved(4291, "CD Projekt", false, true)},
+			[]database.CatalogCompany{catalog(908, "CD Projekt RED", true, false), catalog(4291, "CD Projekt", false, true)},
+		},
+		{
+			"no role skipped",
+			[]igdb.InvolvedCompany{involved(946, "Saber Interactive", false, false)},
+			[]database.CatalogCompany{},
+		},
+		{
+			"roles merged",
+			[]igdb.InvolvedCompany{
+				involved(908, "CD Projekt RED", true, false),
+				involved(4291, "CD Projekt", false, true),
+				involved(908, "CD Projekt RED", false, true),
+			},
+			[]database.CatalogCompany{catalog(908, "CD Projekt RED", true, true), catalog(4291, "CD Projekt", false, true)},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := companiesFromIGDB(tt.involved, fetchedAt)
+			if got == nil || !slices.Equal(got, tt.want) {
+				t.Errorf("companiesFromIGDB() = %v, want %v", got, tt.want)
+			}
+		})
 	}
 }
 

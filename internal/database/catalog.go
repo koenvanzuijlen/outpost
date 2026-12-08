@@ -7,14 +7,23 @@ import (
 	"github.com/koenvanzuijlen/outpost/internal/database/dbgen"
 )
 
-// CatalogGame is a game as the catalog caches it: the game, the platforms it is released on, and its genres, themes
-// and game modes. Every catalog write takes a CatalogGame, so a new kind of game data is one more field.
+// CatalogGame is a game as the catalog caches it: the game, the platforms it is released on, its genres, themes and
+// game modes, and the companies that developed or published it. Every catalog write takes a CatalogGame, so a new kind
+// of game data is one more field.
 type CatalogGame struct {
 	Game      dbgen.UpsertGameParams
 	Platforms []dbgen.UpsertPlatformParams
 	Genres    []dbgen.UpsertGenreParams
 	Themes    []dbgen.UpsertThemeParams
 	GameModes []dbgen.UpsertGameModeParams
+	Companies []CatalogCompany
+}
+
+// CatalogCompany is a company that worked on a catalog game, with its roles. At least one role is true.
+type CatalogCompany struct {
+	Company   dbgen.UpsertCompanyParams
+	Developer bool
+	Publisher bool
 }
 
 // SaveGame caches game in the catalog, in one transaction. Its catalog data replaces the stored data; the cached DLC
@@ -67,6 +76,10 @@ func saveCatalogGame(
 	err = saveGameModes(ctx, q, storedGame.ID, game.GameModes)
 	if err != nil {
 		return dbgen.Game{}, fmt.Errorf("save game modes: %w", err)
+	}
+	err = saveGameCompanies(ctx, q, storedGame.ID, game.Companies)
+	if err != nil {
+		return dbgen.Game{}, fmt.Errorf("save game companies: %w", err)
 	}
 	return storedGame, nil
 }
@@ -176,6 +189,36 @@ func saveGameModes(
 		})
 		if err != nil {
 			return fmt.Errorf("create game game mode: %w", err)
+		}
+	}
+	return nil
+}
+
+// saveGameCompanies replaces the companies of the game with the ID gameID in game_companies with companies, and upserts
+// each company. Each company appears once in companies.
+func saveGameCompanies(
+	ctx context.Context,
+	q *dbgen.Queries,
+	gameID int64,
+	companies []CatalogCompany,
+) error {
+	err := q.DeleteGameCompanies(ctx, gameID)
+	if err != nil {
+		return fmt.Errorf("delete game companies: %w", err)
+	}
+	for _, company := range companies {
+		storedCompany, err := q.UpsertCompany(ctx, company.Company)
+		if err != nil {
+			return fmt.Errorf("upsert company: %w", err)
+		}
+		err = q.CreateGameCompany(ctx, dbgen.CreateGameCompanyParams{
+			GameID:    gameID,
+			CompanyID: storedCompany.ID,
+			Developer: company.Developer,
+			Publisher: company.Publisher,
+		})
+		if err != nil {
+			return fmt.Errorf("create game company: %w", err)
 		}
 	}
 	return nil

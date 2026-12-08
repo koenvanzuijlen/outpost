@@ -27,7 +27,7 @@ const searchFields = "parent_game,name,game_type,cover.url,first_release_date,su
 
 // gameFields defines the fields that the requests which save games to the catalog ask for: the search fields, plus
 // the data that the game page shows.
-const gameFields = searchFields + ",genres.name,themes.name,game_modes.name"
+const gameFields = searchFields + ",genres.name,themes.name,game_modes.name,involved_companies.company.name,involved_companies.developer,involved_companies.publisher"
 
 // Cover represents the cover image of a game retrieved from the IGDB API.
 type Cover struct {
@@ -41,19 +41,28 @@ type NamedItem struct {
 	Name string `json:"name"`
 }
 
+// InvolvedCompany is a company that worked on a game, with its roles. IGDB has more roles than developer and
+// publisher; Outpost uses only these two.
+type InvolvedCompany struct {
+	Company   NamedItem `json:"company"`
+	Developer bool      `json:"developer"`
+	Publisher bool      `json:"publisher"`
+}
+
 // Game represents a video game retrieved from the IGDB API.
 type Game struct {
-	ID               int         `json:"id"`
-	ParentGameID     int         `json:"parent_game"`
-	Name             string      `json:"name"`
-	GameType         GameType    `json:"game_type"`
-	Cover            Cover       `json:"cover"`
-	FirstReleaseDate int         `json:"first_release_date"`
-	Summary          string      `json:"summary"`
-	Platforms        []NamedItem `json:"platforms"`
-	Genres           []NamedItem `json:"genres"`
-	Themes           []NamedItem `json:"themes"`
-	GameModes        []NamedItem `json:"game_modes"`
+	ID                int               `json:"id"`
+	ParentGameID      int               `json:"parent_game"`
+	Name              string            `json:"name"`
+	GameType          GameType          `json:"game_type"`
+	Cover             Cover             `json:"cover"`
+	FirstReleaseDate  int               `json:"first_release_date"`
+	Summary           string            `json:"summary"`
+	Platforms         []NamedItem       `json:"platforms"`
+	Genres            []NamedItem       `json:"genres"`
+	Themes            []NamedItem       `json:"themes"`
+	GameModes         []NamedItem       `json:"game_modes"`
+	InvolvedCompanies []InvolvedCompany `json:"involved_companies"`
 	// TotalRatingCount is the number of user and critic ratings. Unrated games have 0.
 	TotalRatingCount int `json:"total_rating_count"`
 }

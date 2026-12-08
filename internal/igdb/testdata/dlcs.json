@@ -22,6 +22,17 @@
         "name": "Adventure"
       }
     ],
+    "involved_companies": [
+      {
+        "id": 194408,
+        "company": {
+          "id": 908,
+          "name": "CD Projekt RED"
+        },
+        "developer": true,
+        "publisher": false
+      }
+    ],
     "name": "The Witcher 3: Wild Hunt - New Quest \u0027Where the Cat and Wolf Play...\u0027",
     "parent_game": 1942,
     "platforms": [
@@ -77,6 +88,17 @@
       {
         "id": 31,
         "name": "Adventure"
+      }
+    ],
+    "involved_companies": [
+      {
+        "id": 194406,
+        "company": {
+          "id": 908,
+          "name": "CD Projekt RED"
+        },
+        "developer": true,
+        "publisher": false
       }
     ],
     "name": "The Witcher 3: Wild Hunt - New Quest \u0027Fool\u0027s Gold\u0027",
@@ -136,6 +158,17 @@
         "name": "Adventure"
       }
     ],
+    "involved_companies": [
+      {
+        "id": 194409,
+        "company": {
+          "id": 908,
+          "name": "CD Projekt RED"
+        },
+        "developer": true,
+        "publisher": false
+      }
+    ],
     "name": "The Witcher 3: Wild Hunt - New Quest: Scavenger Hunt: Wolf School Gear",
     "parent_game": 1942,
     "platforms": [
@@ -191,6 +224,17 @@
       {
         "id": 31,
         "name": "Adventure"
+      }
+    ],
+    "involved_companies": [
+      {
+        "id": 194407,
+        "company": {
+          "id": 908,
+          "name": "CD Projekt RED"
+        },
+        "developer": true,
+        "publisher": false
       }
     ],
     "name": "The Witcher 3: Wild Hunt - New Quest \u0027Contract: Missing Miners\u0027",
@@ -250,6 +294,17 @@
         "name": "Adventure"
       }
     ],
+    "involved_companies": [
+      {
+        "id": 194405,
+        "company": {
+          "id": 908,
+          "name": "CD Projekt RED"
+        },
+        "developer": true,
+        "publisher": false
+      }
+    ],
     "name": "The Witcher 3: Wild Hunt - New Quest \u0027Contract: Skellige\u0027s Most Wanted\u0027",
     "parent_game": 1942,
     "platforms": [
@@ -305,6 +360,26 @@
       {
         "id": 31,
         "name": "Adventure"
+      }
+    ],
+    "involved_companies": [
+      {
+        "id": 26862,
+        "company": {
+          "id": 908,
+          "name": "CD Projekt RED"
+        },
+        "developer": true,
+        "publisher": false
+      },
+      {
+        "id": 381490,
+        "company": {
+          "id": 4291,
+          "name": "CD Projekt"
+        },
+        "developer": false,
+        "publisher": true
       }
     ],
     "name": "The Witcher 3: Wild Hunt - Blood and Wine",
@@ -376,6 +451,17 @@
         "name": "Adventure"
       }
     ],
+    "involved_companies": [
+      {
+        "id": 26898,
+        "company": {
+          "id": 908,
+          "name": "CD Projekt RED"
+        },
+        "developer": true,
+        "publisher": true
+      }
+    ],
     "name": "The Witcher 3: Wild Hunt - Hearts of Stone",
     "parent_game": 1942,
     "platforms": [
@@ -443,6 +529,26 @@
       {
         "id": 31,
         "name": "Adventure"
+      }
+    ],
+    "involved_companies": [
+      {
+        "id": 411356,
+        "company": {
+          "id": 43991,
+          "name": "Fool’s Theory"
+        },
+        "developer": true,
+        "publisher": false
+      },
+      {
+        "id": 390050,
+        "company": {
+          "id": 908,
+          "name": "CD Projekt RED"
+        },
+        "developer": true,
+        "publisher": true
       }
     ],
     "name": "The Witcher 3: Wild Hunt - Songs of the Past",

@@ -22,6 +22,26 @@
         "name": "Adventure"
       }
     ],
+    "involved_companies": [
+      {
+        "id": 26862,
+        "company": {
+          "id": 908,
+          "name": "CD Projekt RED"
+        },
+        "developer": true,
+        "publisher": false
+      },
+      {
+        "id": 381490,
+        "company": {
+          "id": 4291,
+          "name": "CD Projekt"
+        },
+        "developer": false,
+        "publisher": true
+      }
+    ],
     "name": "The Witcher 3: Wild Hunt - Blood and Wine",
     "parent_game": 1942,
     "platforms": [

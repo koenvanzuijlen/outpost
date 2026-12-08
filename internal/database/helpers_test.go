@@ -57,6 +57,20 @@ func newGameModeParams(igdbID int64, name string) dbgen.UpsertGameModeParams {
 	}
 }
 
+// newCatalogCompany returns a catalog company with the given IGDB ID, name and roles.
+func newCatalogCompany(igdbID int64, name string, developer, publisher bool) CatalogCompany {
+	return CatalogCompany{
+		Company:   dbgen.UpsertCompanyParams{IgdbID: igdbID, FetchedAt: time.Now().UTC(), Name: name},
+		Developer: developer,
+		Publisher: publisher,
+	}
+}
+
+// companyNames returns the name of each company.
+func companyNames(companies []dbgen.Company) []string {
+	return itemNames(companies, func(c dbgen.Company) string { return c.Name })
+}
+
 // itemNames returns the name of each item, read with name. It returns an empty slice, not nil, for no items.
 func itemNames[T any](items []T, name func(T) string) []string {
 	names := []string{}

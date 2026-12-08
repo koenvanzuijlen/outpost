@@ -1,6 +1,7 @@
 package database
 
 import (
+	"errors"
 	"slices"
 	"testing"
 	"time"
@@ -250,6 +251,20 @@ func TestSaveGameCatalogData(t *testing.T) {
 			},
 			[]string{"Multiplayer"},
 		},
+		{
+			"developers",
+			CatalogGame{Companies: []CatalogCompany{newCatalogCompany(908, "CD Projekt RED", true, false)}},
+			CatalogGame{Companies: []CatalogCompany{newCatalogCompany(4291, "CD Projekt", true, true)}},
+			func(game GameOverview) []string { return companyNames(game.Developers) },
+			[]string{"CD Projekt"},
+		},
+		{
+			"publishers",
+			CatalogGame{Companies: []CatalogCompany{newCatalogCompany(908, "CD Projekt RED", true, false)}},
+			CatalogGame{Companies: []CatalogCompany{newCatalogCompany(4291, "CD Projekt", true, true)}},
+			func(game GameOverview) []string { return companyNames(game.Publishers) },
+			[]string{"CD Projekt"},
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -270,6 +285,50 @@ func TestSaveGameCatalogData(t *testing.T) {
 				t.Errorf("names = %v, want %v", got, tt.want)
 			}
 		})
+	}
+}
+
+func TestGetGameCompanyRoles(t *testing.T) {
+	ctx := t.Context()
+	store := newTestStore(t)
+
+	game := CatalogGame{
+		Game: newGameParams(100, "Test Game"),
+		Companies: []CatalogCompany{
+			newCatalogCompany(908, "CD Projekt RED", true, false),
+			newCatalogCompany(4291, "CD Projekt", true, true),
+			newCatalogCompany(50, "WB Games", false, true),
+		},
+	}
+	if err := store.SaveGame(ctx, game); err != nil {
+		t.Fatalf("SaveGame() failed: %v", err)
+	}
+
+	details := getGame(t, store, 100)
+	wantDevelopers := []string{"CD Projekt", "CD Projekt RED"}
+	if got := companyNames(details.Developers); !slices.Equal(got, wantDevelopers) {
+		t.Errorf("Developers = %v, want %v", got, wantDevelopers)
+	}
+	wantPublishers := []string{"CD Projekt", "WB Games"}
+	if got := companyNames(details.Publishers); !slices.Equal(got, wantPublishers) {
+		t.Errorf("Publishers = %v, want %v", got, wantPublishers)
+	}
+}
+
+func TestSaveGameCompanyWithoutRole(t *testing.T) {
+	ctx := t.Context()
+	store := newTestStore(t)
+
+	game := CatalogGame{
+		Game:      newGameParams(100, "Test Game"),
+		Companies: []CatalogCompany{newCatalogCompany(946, "Saber Interactive", false, false)},
+	}
+	if err := store.SaveGame(ctx, game); err == nil {
+		t.Errorf("SaveGame() error = nil, want an error")
+	}
+
+	if _, err := store.GetGame(ctx, 1, 100); !errors.Is(err, ErrGameNotInCatalog) {
+		t.Errorf("GetGame() error = %v, want %v", err, ErrGameNotInCatalog)
 	}
 }
 
