@@ -65,24 +65,26 @@ func itemNames[T any](items []T, name func(T) string) []string {
 	return result
 }
 
-// gameFacts returns the rows of the fact list on the game page, in display order: the genres and the platforms. A row
-// without values is left out.
+// gameFacts returns the rows of the fact list on the game page, in display order: the genres, themes, game modes,
+// developers, publishers, series, franchises and platforms. A row without values is left out.
 func gameFacts(details database.GameOverview) []gameFact {
 	facts := []gameFact{}
-	genres := itemNames(details.Genres, func(g dbgen.Genre) string { return g.Name })
-	if len(genres) > 0 {
-		facts = append(facts, gameFact{
-			Term:   "Genres",
-			Values: genres,
-		})
+	add := func(term string, values []string) {
+		if len(values) > 0 {
+			facts = append(facts, gameFact{
+				Term:   term,
+				Values: values,
+			})
+		}
 	}
-	platforms := itemNames(details.Platforms, func(p dbgen.Platform) string { return p.Name })
-	if len(platforms) > 0 {
-		facts = append(facts, gameFact{
-			Term:   "Platforms",
-			Values: platforms,
-		})
-	}
+	add("Genres", itemNames(details.Genres, func(g dbgen.Genre) string { return g.Name }))
+	add("Themes", itemNames(details.Themes, func(t dbgen.Theme) string { return t.Name }))
+	add("Game modes", itemNames(details.GameModes, func(gm dbgen.GameMode) string { return gm.Name }))
+	add("Developers", itemNames(details.Developers, func(c dbgen.Company) string { return c.Name }))
+	add("Publishers", itemNames(details.Publishers, func(c dbgen.Company) string { return c.Name }))
+	add("Series", itemNames(details.Series, func(s dbgen.Series) string { return s.Name }))
+	add("Franchises", itemNames(details.Franchises, func(f dbgen.Franchise) string { return f.Name }))
+	add("Platforms", itemNames(details.Platforms, func(p dbgen.Platform) string { return p.Name }))
 	return facts
 }
 
