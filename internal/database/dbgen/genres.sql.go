@@ -39,6 +39,43 @@ func (q *Queries) DeleteGameGenres(ctx context.Context, gameID int64) error {
 	return err
 }
 
+const listGenres = `-- name: ListGenres :many
+SELECT
+  id, igdb_id, fetched_at, name
+FROM
+  genres
+ORDER BY
+  name
+`
+
+func (q *Queries) ListGenres(ctx context.Context) ([]Genre, error) {
+	rows, err := q.db.QueryContext(ctx, listGenres)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []Genre
+	for rows.Next() {
+		var i Genre
+		if err := rows.Scan(
+			&i.ID,
+			&i.IgdbID,
+			&i.FetchedAt,
+			&i.Name,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listGenresForGame = `-- name: ListGenresForGame :many
 SELECT
   ge.id, ge.igdb_id, ge.fetched_at, ge.name

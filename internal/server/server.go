@@ -19,11 +19,13 @@ type IGDBClient interface {
 	GamesByIDs(ctx context.Context, ids []int) ([]igdb.Game, error)
 	DLCs(ctx context.Context, parentID int) ([]igdb.Game, error)
 	DLCsOfGames(ctx context.Context, parentIDs []int) ([]igdb.Game, error)
+	NamedItems(ctx context.Context, endpoint string) ([]igdb.NamedItem, error)
 }
 
 // Config holds the settings of a Server. Version is shown in the footer of every page. SecureCookies sets the Secure
 // flag on the session cookie, so the browser sends it only over HTTPS. RefreshSchedule is the cron expression of the
-// game data refresh; an empty RefreshSchedule turns the schedule off.
+// refreshes from IGDB: the game data, and the genres, themes, game modes and platforms. An empty RefreshSchedule turns
+// the schedule off.
 type Config struct {
 	Version         string
 	SecureCookies   bool
@@ -67,6 +69,15 @@ func New(logger *slog.Logger, store *database.Store, igdbClient IGDBClient, conf
 			Description: "Updates the data of every game from IGDB, and deletes the games that nobody uses.",
 			Schedule:    config.RefreshSchedule,
 			Run:         server.RefreshCatalog,
+			runNow:      make(chan struct{}),
+		},
+		{
+			Name:        taskRefreshCatalogItems,
+			Label:       "Refresh genres, themes, game modes and platforms",
+			Description: "Updates the full lists of genres, themes, game modes and platforms from IGDB. Also runs at every start.",
+			Schedule:    config.RefreshSchedule,
+			RunAtStart:  true,
+			Run:         server.RefreshCatalogItems,
 			runNow:      make(chan struct{}),
 		},
 	}

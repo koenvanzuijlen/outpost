@@ -11,17 +11,25 @@ import (
 	"github.com/koenvanzuijlen/outpost/internal/database"
 )
 
-// taskRefreshGameData is the name of the task that refreshes the game data from IGDB.
-const taskRefreshGameData = "refresh-game-data"
+// The names of the tasks. A name is the stable ID of a task in URLs and in the database.
+const (
+	// taskRefreshGameData is the name of the task that refreshes the game data from IGDB.
+	taskRefreshGameData = "refresh-game-data"
+	// taskRefreshCatalogItems is the name of the task that refreshes the genres, themes, game modes and platforms from
+	// IGDB.
+	taskRefreshCatalogItems = "refresh-catalog-items"
+)
 
 // task is a job that Outpost runs in the background, on its schedule or on request. Name is the stable ID in URLs
 // and in the database. Label and Description are the text of the tasks page. Schedule is a cron expression; an empty
-// Schedule means that the task runs only on request. runNow receives the requests to run the task now.
+// Schedule means that the task runs only on request. RunAtStart runs the task once when RunTasks starts, before the
+// first wait for the schedule. runNow receives the requests to run the task now.
 type task struct {
 	Name        string
 	Label       string
 	Description string
 	Schedule    string
+	RunAtStart  bool
 	Run         func(ctx context.Context) error
 	runNow      chan struct{}
 }
@@ -70,7 +78,8 @@ func runOnSchedule(ctx context.Context, schedule string, now func() time.Time, r
 }
 
 // RunTasks runs every task on its schedule and on request (startTask), until ctx ends. It first marks the runs that
-// were still running when Outpost stopped as interrupted. It returns when every task has stopped.
+// were still running when Outpost stopped as interrupted. Then it runs each task with RunAtStart once. It returns
+// when every task has stopped.
 func (server *Server) RunTasks(ctx context.Context) {
 	err := server.store.InterruptTaskRuns(ctx)
 	if err != nil {
@@ -83,12 +92,16 @@ func (server *Server) RunTasks(ctx context.Context) {
 	wg.Wait()
 }
 
-// runTaskLoop runs t on its schedule and on request until ctx ends, and logs when the loop stops with an error.
+// runTaskLoop runs t once when t.RunAtStart is true, then on its schedule and on request until ctx ends. It logs when
+// the loop stops with an error.
 func (server *Server) runTaskLoop(ctx context.Context, t *task) {
 	if t.Schedule != "" {
 		server.logger.Info("Scheduled task", "task", t.Name, "schedule", t.Schedule)
 	} else {
 		server.logger.Info("Task runs on request only", "task", t.Name)
+	}
+	if t.RunAtStart {
+		server.runTask(ctx, t)
 	}
 	err := runOnSchedule(ctx, t.Schedule, server.now, t.runNow, func(ctx context.Context) {
 		server.runTask(ctx, t)

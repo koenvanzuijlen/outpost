@@ -25,20 +25,23 @@ docker build --build-arg VERSION=1.2.3 -t outpost .
 
 ## Tasks
 
-| Task                   | What it does                                             |
-| ---------------------- | -------------------------------------------------------- |
-| `mise run test`        | Runs all tests with the race detector.                   |
-| `mise run lint`        | Runs golangci-lint.                                      |
-| `mise run vulncheck`   | Checks for known vulnerabilities with govulncheck.       |
-| `mise run gen-sql`     | Generates the query code in `dbgen` with sqlc.           |
-| `mise run gen-templ`   | Generates the Go code of the templ components.           |
-| `mise run gen-icons`   | Copies the Lucide icons in `icons.txt`.                  |
-| `mise run templ-fmt`   | Formats the templ files. Requires Prettier.              |
-| `mise run fmt`         | Formats CSS, Markdown, YAML, JSON and SQL with Prettier. |
-| `mise run fmt-check`   | Checks the formatting of these files with Prettier.      |
-| `mise run migrate-new` | Creates a new migration.                                 |
+| Task                      | What it does                                                        |
+| ------------------------- | ------------------------------------------------------------------- |
+| `mise run test`           | Runs all tests with the race detector.                              |
+| `mise run lint`           | Runs golangci-lint.                                                 |
+| `mise run vulncheck`      | Checks for known vulnerabilities with govulncheck.                  |
+| `mise run gen-sql`        | Generates the query code in `dbgen` with sqlc.                      |
+| `mise run gen-templ`      | Generates the Go code of the templ components.                      |
+| `mise run gen-icons`      | Copies the Lucide icons in `icons.txt`.                             |
+| `mise run templ-fmt`      | Formats the templ files. Requires Prettier.                         |
+| `mise run fmt`            | Formats CSS, Markdown, YAML, JSON and SQL with Prettier.            |
+| `mise run fmt-check`      | Checks the formatting of these files with Prettier.                 |
+| `mise run build`          | Builds the binary `outpost` in the repository folder.               |
+| `mise run migrate-new`    | Creates a new migration.                                            |
+| `mise run migrate-status` | Shows which migrations ran on `outpost.db` (or `DATABASE_PATH`).    |
+| `mise run migrate-down`   | Rolls back the last migration on `outpost.db` (or `DATABASE_PATH`). |
 
-CI runs the tests, lint, `templ generate`, `templ fmt`, `sqlc diff` and Prettier on every pull request. Run them before you push.
+CI runs the tests, lint, `templ generate`, `templ fmt`, `sqlc diff`, Prettier and govulncheck on every pull request. Run them before you push.
 
 ## Pull requests
 
@@ -138,22 +141,24 @@ The browser caches `outpost.css` for an hour. After a CSS change, restart the se
 
 These terms are used the same way in the UI, the code and the database.
 
-| Term                  | Meaning                                                                                                   | Schema / code                             |
-| --------------------- | --------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| **catalog**           | Game and platform data cached from IGDB. Never shown as such.                                             | `games`, `platforms`, `game_platforms`    |
-| **library**           | Games and DLC you log: status, rating, notes, playthroughs. Owned or not.                                 | `user_games` where `NOT wishlisted`       |
-| **wishlist**          | Games you want. No status, no copies.                                                                     | `user_games` where `wishlisted`           |
-| **list**              | A named group of games that you make, with an optional description. Any game, in the library or not.      | `game_lists`, `game_list_items`           |
-| **user game**         | Code only: an entry in either the library or the wishlist.                                                | `user_games`, `GetGame`, `RemoveUserGame` |
-| **owned on**          | The platforms you own a game on. A property of a library game, not a separate list.                       | derived from the tables below             |
-| **owned copy**        | One platform you own a game on.                                                                           | `owned_copies`                            |
-| **owned DLC**         | A DLC you own on one of your copies of the base game.                                                     | `owned_dlc`                               |
-| **playthrough**       | One attempt at playing a game, with an outcome.                                                           | `playthroughs`                            |
-| **account**           | A person who uses Outpost, with a username and a password. Each account has its own library and wishlist. | `users`                                   |
-| **admin**             | An account with the role `admin`. The first account is an admin.                                          | `users.role`                              |
-| **sign in, sign out** | Start and end a session. The UI never says "log in" or "log out".                                         | `/sign-in`, `/sign-out`                   |
-| **session**           | The period in which a browser stays signed in. It lasts 30 days after its last use.                       | `sessions`                                |
-| **theme**             | The colors of the pages: "Follow system", "Light" or "Dark". A setting per account.                       | `users.theme`                             |
+| Term                  | Meaning                                                                                                                                                                                          | Schema / code                                                               |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| **catalog**           | Game data cached from IGDB: games, platforms, genres, themes, game modes, companies, series and franchises. Never shown as such.                                                                 | `games`, the tables of the other kinds, and their link tables `game_<kind>` |
+| **catalog item**      | Code only: a genre, theme, game mode or platform, which Outpost stores by IGDB ID and name. The background task "Refresh genres, themes, game modes and platforms" fetches the full lists.       | `database.CatalogItems`, `igdb.Client.NamedItems`                           |
+| **background task**   | A job that Outpost runs on a schedule, at every start or on request. The admin page "Tasks" shows each task with its last run.                                                                   | `task_runs`, `server.task`                                                  |
+| **library**           | Games and DLC you log: status, rating, notes, playthroughs. Owned or not.                                                                                                                        | `user_games` where `NOT wishlisted`                                         |
+| **wishlist**          | Games you want. No status, no copies.                                                                                                                                                            | `user_games` where `wishlisted`                                             |
+| **list**              | A named group of games that you make, with an optional description. Any game, in the library or not.                                                                                             | `game_lists`, `game_list_items`                                             |
+| **user game**         | Code only: an entry in either the library or the wishlist.                                                                                                                                       | `user_games`, `GetGame`, `RemoveUserGame`                                   |
+| **owned on**          | The platforms you own a game on. A property of a library game, not a separate list.                                                                                                              | derived from the tables below                                               |
+| **owned copy**        | One platform you own a game on.                                                                                                                                                                  | `owned_copies`                                                              |
+| **owned DLC**         | A DLC you own on one of your copies of the base game.                                                                                                                                            | `owned_dlc`                                                                 |
+| **playthrough**       | One attempt at playing a game, with an outcome.                                                                                                                                                  | `playthroughs`                                                              |
+| **account**           | A person who uses Outpost, with a username and a password. Each account has its own library and wishlist.                                                                                        | `users`                                                                     |
+| **admin**             | An account with the role `admin`. The first account is an admin.                                                                                                                                 | `users.role`                                                                |
+| **sign in, sign out** | Start and end a session. The UI never says "log in" or "log out".                                                                                                                                | `/sign-in`, `/sign-out`                                                     |
+| **session**           | The period in which a browser stays signed in. It lasts 30 days after its last use.                                                                                                              | `sessions`                                                                  |
+| **theme**             | The colors of the pages: "Follow system", "Light" or "Dark". A setting per account. The themes of a game (IGDB data, such as "Fantasy") are catalog items, in the row "Themes" of the game page. | `users.theme`; game themes: `themes`, `game_themes`                         |
 
 Rules that follow from it:
 

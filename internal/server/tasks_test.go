@@ -199,6 +199,47 @@ func TestRunTasksInterrupts(t *testing.T) {
 	}
 }
 
+// TestRunTasksRunsAtStart checks that RunTasks runs a task with RunAtStart once at the start, and does not run a task
+// without it.
+func TestRunTasksRunsAtStart(t *testing.T) {
+	server := newTestServer(t)
+	runs := make(chan string, 2)
+	newTask := func(name string, runAtStart bool) *task {
+		return &task{
+			Name:       name,
+			RunAtStart: runAtStart,
+			Run: func(context.Context) error {
+				runs <- name
+				return nil
+			},
+			runNow: make(chan struct{}),
+		}
+	}
+	server.tasks = []*task{newTask("at-start", true), newTask("on-request", false)}
+
+	ctx, cancel := context.WithCancel(t.Context())
+	done := make(chan struct{})
+	go func() {
+		server.RunTasks(ctx)
+		close(done)
+	}()
+
+	select {
+	case got := <-runs:
+		if got != "at-start" {
+			t.Errorf("RunTasks() ran %q, want %q", got, "at-start")
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("RunTasks() did not run the task with RunAtStart within 5 seconds")
+	}
+	cancel()
+	<-done
+
+	if len(runs) != 0 {
+		t.Errorf("RunTasks() ran %d more tasks, want 0", len(runs))
+	}
+}
+
 // TestStartTask checks what startTask reports for an unknown task, for a task without a loop, and for a task whose loop
 // waits.
 func TestStartTask(t *testing.T) {

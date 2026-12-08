@@ -17,8 +17,8 @@ var ErrGameNotFound = errors.New("game not found")
 // searchLimit is the most games that SearchGames asks for. IGDB accepts at most 500 games in one request.
 const searchLimit = 500
 
-// batchSize is the most IDs that GamesByIDs and DLCsOfGames put in one request, and the most games that IGDB returns
-// for one request.
+// batchSize is the most IDs that GamesByIDs and DLCsOfGames put in one request, and the most records that IGDB returns
+// for one request. DLCsOfGames and NamedItems ask for pages of this size.
 const batchSize = 500
 
 // searchFields defines the fields that SearchGames requests: enough for a search result. The search never saves a
