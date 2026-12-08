@@ -3,13 +3,14 @@ package database
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"github.com/koenvanzuijlen/outpost/internal/database/dbgen"
 )
 
 // CatalogGame is a game as the catalog caches it: the game, the platforms it is released on, its genres, themes and
-// game modes, the companies that developed or published it, and its series and franchises. Every catalog write takes a
-// CatalogGame, so a new kind of game data is one more field.
+// game modes, the companies that developed or published it, its series and franchises, and the release date of each
+// platform. Every catalog write takes a CatalogGame, so a new kind of game data is one more field.
 type CatalogGame struct {
 	Game       dbgen.UpsertGameParams
 	Platforms  []dbgen.UpsertPlatformParams
@@ -19,6 +20,7 @@ type CatalogGame struct {
 	Companies  []CatalogCompany
 	Series     []dbgen.UpsertSeriesParams
 	Franchises []dbgen.UpsertFranchiseParams
+	Releases   map[int64]PlatformRelease // key: platform IGDB ID; a platform without a key has no known release
 }
 
 // CatalogCompany is a company that worked on a catalog game, with its roles. At least one role is true.
@@ -26,6 +28,14 @@ type CatalogCompany struct {
 	Company   dbgen.UpsertCompanyParams
 	Developer bool
 	Publisher bool
+}
+
+// PlatformRelease is the release of a catalog game on one platform. ReleasedAt and DateFormat are nil when the
+// date is unknown. DateFormat is the IGDB precision of ReleasedAt, see igdb.DateFormatDay.
+type PlatformRelease struct {
+	ReleasedAt  *time.Time
+	DateFormat  *string
+	EarlyAccess bool
 }
 
 // SaveGame caches game in the catalog, in one transaction. Its catalog data replaces the stored data; the cached DLC
@@ -63,7 +73,7 @@ func saveCatalogGame(
 	if err != nil {
 		return dbgen.Game{}, fmt.Errorf("upsert game: %w", err)
 	}
-	err = saveGamePlatforms(ctx, q, storedGame.ID, game.Platforms)
+	err = saveGamePlatforms(ctx, q, storedGame.ID, game.Platforms, game.Releases)
 	if err != nil {
 		return dbgen.Game{}, fmt.Errorf("save game platforms: %w", err)
 	}
@@ -94,13 +104,14 @@ func saveCatalogGame(
 	return storedGame, nil
 }
 
-// saveGamePlatforms replaces the platforms of the game with the ID gameID in game_platforms with platforms, and
-// upserts each platform.
+// saveGamePlatforms replaces the platforms of the game with the ID gameID in game_platforms with platforms, each with
+// its release from releases, and upserts each platform.
 func saveGamePlatforms(
 	ctx context.Context,
 	q *dbgen.Queries,
 	gameID int64,
 	platforms []dbgen.UpsertPlatformParams,
+	releases map[int64]PlatformRelease,
 ) error {
 	err := q.DeleteGamePlatforms(ctx, gameID)
 	if err != nil {
@@ -111,9 +122,13 @@ func saveGamePlatforms(
 		if err != nil {
 			return fmt.Errorf("upsert platform: %w", err)
 		}
+		release := releases[platform.IgdbID]
 		err = q.CreateGamePlatform(ctx, dbgen.CreateGamePlatformParams{
-			GameID:     gameID,
-			PlatformID: storedPlatform.ID,
+			GameID:            gameID,
+			PlatformID:        storedPlatform.ID,
+			ReleasedAt:        release.ReleasedAt,
+			ReleaseDateFormat: release.DateFormat,
+			EarlyAccess:       release.EarlyAccess,
 		})
 		if err != nil {
 			return fmt.Errorf("create game platform: %w", err)

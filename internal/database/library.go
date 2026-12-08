@@ -21,7 +21,8 @@ var ErrUserGameNotFound = errors.New("game not found in library")
 var ErrGameNotInCatalog = errors.New("game not in the catalog")
 
 // GameOverview is a catalog game with everything the game page shows. Platforms are the platforms the game is released
-// on, from the catalog. Genres, Themes, GameModes, Series and Franchises are sorted by name. Developers and Publishers
+// on, from the catalog. PlatformReleases are the release platforms with their release dates, earliest first, with
+// unknown dates last. Genres, Themes, GameModes, Series and Franchises are sorted by name. Developers and Publishers
 // are the companies with that role, sorted by name; one company can be in both. UserGame is the user's library or
 // wishlist entry, or nil if the game is in neither. OwnedPlatforms are the platforms of the user's copies (for DLC:
 // the base game's copies it is owned on). DLCs and Parent come from the catalog; DLCs are sorted newest first, with
@@ -29,22 +30,23 @@ var ErrGameNotInCatalog = errors.New("game not in the catalog")
 // base game is in the user's library (not on the wishlist). CopyDLCs lists, per owned copy, the DLC released on its
 // platform. CopyDLCs and Playthroughs need a user game and are empty without one.
 type GameOverview struct {
-	Game            dbgen.Game
-	Platforms       []dbgen.Platform
-	Genres          []dbgen.Genre
-	Themes          []dbgen.Theme
-	GameModes       []dbgen.GameMode
-	Developers      []dbgen.Company
-	Publishers      []dbgen.Company
-	Series          []dbgen.Series
-	Franchises      []dbgen.Franchise
-	UserGame        *dbgen.UserGame
-	OwnedPlatforms  []dbgen.Platform
-	DLCs            []dbgen.ListDLCGamesRow
-	Parent          *dbgen.Game
-	ParentInLibrary bool
-	CopyDLCs        map[int64][]CopyDLC // key: platform IGDB ID
-	Playthroughs    []dbgen.ListPlaythroughsForUserGameIDRow
+	Game             dbgen.Game
+	Platforms        []dbgen.Platform
+	PlatformReleases []dbgen.ListPlatformReleasesForGameRow
+	Genres           []dbgen.Genre
+	Themes           []dbgen.Theme
+	GameModes        []dbgen.GameMode
+	Developers       []dbgen.Company
+	Publishers       []dbgen.Company
+	Series           []dbgen.Series
+	Franchises       []dbgen.Franchise
+	UserGame         *dbgen.UserGame
+	OwnedPlatforms   []dbgen.Platform
+	DLCs             []dbgen.ListDLCGamesRow
+	Parent           *dbgen.Game
+	ParentInLibrary  bool
+	CopyDLCs         map[int64][]CopyDLC // key: platform IGDB ID
+	Playthroughs     []dbgen.ListPlaythroughsForUserGameIDRow
 }
 
 // GetGame returns the overview of the catalog game with the given IGDB ID for the user. A game that isn't in the
@@ -61,6 +63,11 @@ func (s *Store) GetGame(ctx context.Context, userID, igdbID int64) (GameOverview
 	platforms, err := s.queries.ListPlatformsForGame(ctx, game.ID)
 	if err != nil {
 		return GameOverview{}, fmt.Errorf("list platforms for game: %w", err)
+	}
+
+	platformReleases, err := s.queries.ListPlatformReleasesForGame(ctx, game.ID)
+	if err != nil {
+		return GameOverview{}, fmt.Errorf("list platform releases for game: %w", err)
 	}
 
 	genres, err := s.queries.ListGenresForGame(ctx, game.ID)
@@ -189,22 +196,23 @@ func (s *Store) GetGame(ctx context.Context, userID, igdbID int64) (GameOverview
 	}
 
 	return GameOverview{
-		Game:            game,
-		Platforms:       platforms,
-		Genres:          genres,
-		Themes:          themes,
-		GameModes:       gameModes,
-		Developers:      developers,
-		Publishers:      publishers,
-		Series:          series,
-		Franchises:      franchises,
-		DLCs:            dlcs,
-		UserGame:        userGame,
-		OwnedPlatforms:  ownedPlatforms,
-		Playthroughs:    playthroughs,
-		CopyDLCs:        copyDLCs,
-		Parent:          parentGame,
-		ParentInLibrary: parentInLibrary,
+		Game:             game,
+		Platforms:        platforms,
+		PlatformReleases: platformReleases,
+		Genres:           genres,
+		Themes:           themes,
+		GameModes:        gameModes,
+		Developers:       developers,
+		Publishers:       publishers,
+		Series:           series,
+		Franchises:       franchises,
+		DLCs:             dlcs,
+		UserGame:         userGame,
+		OwnedPlatforms:   ownedPlatforms,
+		Playthroughs:     playthroughs,
+		CopyDLCs:         copyDLCs,
+		Parent:           parentGame,
+		ParentInLibrary:  parentInLibrary,
 	}, nil
 }
 

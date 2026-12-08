@@ -12,19 +12,34 @@ import (
 
 const createGamePlatform = `-- name: CreateGamePlatform :exec
 INSERT INTO
-  game_platforms (game_id, platform_id)
+  game_platforms (
+    game_id,
+    platform_id,
+    released_at,
+    release_date_format,
+    early_access
+  )
 VALUES
-  (?, ?)
+  (?, ?, ?, ?, ?)
 ON CONFLICT (game_id, platform_id) DO NOTHING
 `
 
 type CreateGamePlatformParams struct {
-	GameID     int64
-	PlatformID int64
+	GameID            int64
+	PlatformID        int64
+	ReleasedAt        *time.Time
+	ReleaseDateFormat *string
+	EarlyAccess       bool
 }
 
 func (q *Queries) CreateGamePlatform(ctx context.Context, arg CreateGamePlatformParams) error {
-	_, err := q.db.ExecContext(ctx, createGamePlatform, arg.GameID, arg.PlatformID)
+	_, err := q.db.ExecContext(ctx, createGamePlatform,
+		arg.GameID,
+		arg.PlatformID,
+		arg.ReleasedAt,
+		arg.ReleaseDateFormat,
+		arg.EarlyAccess,
+	)
 	return err
 }
 
@@ -58,6 +73,60 @@ func (q *Queries) GetPlatformByIGDBID(ctx context.Context, igdbID int64) (Platfo
 		&i.Name,
 	)
 	return i, err
+}
+
+const listPlatformReleasesForGame = `-- name: ListPlatformReleasesForGame :many
+SELECT
+  p.igdb_id,
+  p.name,
+  gp.released_at,
+  gp.release_date_format,
+  gp.early_access
+FROM
+  game_platforms gp
+  JOIN platforms p ON p.id = gp.platform_id
+WHERE
+  gp.game_id = ?
+ORDER BY
+  gp.released_at NULLS LAST,
+  p.name
+`
+
+type ListPlatformReleasesForGameRow struct {
+	IgdbID            int64
+	Name              string
+	ReleasedAt        *time.Time
+	ReleaseDateFormat *string
+	EarlyAccess       bool
+}
+
+func (q *Queries) ListPlatformReleasesForGame(ctx context.Context, gameID int64) ([]ListPlatformReleasesForGameRow, error) {
+	rows, err := q.db.QueryContext(ctx, listPlatformReleasesForGame, gameID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListPlatformReleasesForGameRow
+	for rows.Next() {
+		var i ListPlatformReleasesForGameRow
+		if err := rows.Scan(
+			&i.IgdbID,
+			&i.Name,
+			&i.ReleasedAt,
+			&i.ReleaseDateFormat,
+			&i.EarlyAccess,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const listPlatformsForGame = `-- name: ListPlatformsForGame :many

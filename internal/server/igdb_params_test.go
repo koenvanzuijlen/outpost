@@ -192,3 +192,55 @@ func TestNamedItemParamsEmpty(t *testing.T) {
 		t.Errorf("namedItemParams(nil) = %v, want an empty slice", got)
 	}
 }
+
+func TestReleasesFromIGDB(t *testing.T) {
+	game := loadIGDBGame(t, "game_by_id.json")
+
+	got := releasesFromIGDB(game)
+
+	if len(got) != 6 {
+		t.Errorf("releasesFromIGDB() has %d platforms, want %d", len(got), 6)
+	}
+	tests := []struct {
+		platform int64
+		want     time.Time
+	}{
+		{6, time.Date(2015, 5, 19, 0, 0, 0, 0, time.UTC)},
+		{130, time.Date(2021, 1, 28, 0, 0, 0, 0, time.UTC)},
+		{169, time.Date(2022, 12, 14, 0, 0, 0, 0, time.UTC)},
+	}
+	for _, tt := range tests {
+		release, ok := got[tt.platform]
+		if !ok {
+			t.Errorf("releasesFromIGDB()[%d] is missing, want a release", tt.platform)
+			continue
+		}
+		if release.ReleasedAt == nil || !release.ReleasedAt.Equal(tt.want) || release.ReleasedAt.Location() != time.UTC {
+			t.Errorf("releasesFromIGDB()[%d].ReleasedAt = %v, want %v", tt.platform, release.ReleasedAt, tt.want)
+		}
+		if release.DateFormat == nil || *release.DateFormat != igdb.DateFormatDay {
+			t.Errorf("releasesFromIGDB()[%d].DateFormat = %v, want %q", tt.platform, release.DateFormat, igdb.DateFormatDay)
+		}
+		if release.EarlyAccess {
+			t.Errorf("releasesFromIGDB()[%d].EarlyAccess = true, want false", tt.platform)
+		}
+	}
+	if release, ok := got[508]; ok {
+		t.Errorf("releasesFromIGDB()[508] = %v, want no release", release)
+	}
+}
+
+func TestReleasesFromIGDBUnknownDate(t *testing.T) {
+	entry := igdb.ReleaseDate{Platform: 6}
+	entry.DateFormat.Format = igdb.DateFormatTBD
+
+	got := releasesFromIGDB(igdb.Game{ReleaseDates: []igdb.ReleaseDate{entry}})
+
+	release := got[6]
+	if release.ReleasedAt != nil {
+		t.Errorf("releasesFromIGDB()[6].ReleasedAt = %v, want nil", *release.ReleasedAt)
+	}
+	if release.DateFormat == nil || *release.DateFormat != igdb.DateFormatTBD {
+		t.Errorf("releasesFromIGDB()[6].DateFormat = %v, want %q", release.DateFormat, igdb.DateFormatTBD)
+	}
+}
