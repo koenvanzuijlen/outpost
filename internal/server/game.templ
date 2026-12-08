@@ -29,8 +29,9 @@ templ gameView(page gamePage) {
 }
 
 // gameInfo is the page header with the IGDB details: the cover on the left, and the title, the parent game of a DLC,
-// the release year, the summary, the fact list (see gameFacts) and the time of the last update from IGDB with the
-// button "Refresh" on the right. A game without a cover shows a placeholder icon.
+// the release year, the summary, the fact list (see gameFacts) with the release dates per platform (see
+// releaseGroups) and the time of the last update from IGDB with the button "Refresh" on the right. A game without a
+// cover shows a placeholder icon.
 templ gameInfo(page gamePage) {
 	<header class="game-info">
 		<div class="cover cover--large game-info__cover">
@@ -53,7 +54,7 @@ templ gameInfo(page gamePage) {
 			if page.Details.Game.Summary != nil {
 				<p class="game-info__summary">{ *page.Details.Game.Summary }</p>
 			}
-			if len(page.Facts) > 0 {
+			if len(page.Facts) > 0 || len(page.ReleaseGroups) > 0 {
 				<dl class="fact-list fact-list--small">
 					for _, fact := range page.Facts {
 						<div class="fact-list__item">
@@ -64,6 +65,36 @@ templ gameInfo(page gamePage) {
 										<li>{ value }</li>
 									}
 								</ul>
+							</dd>
+						</div>
+					}
+					if len(page.ReleaseGroups) > 0 {
+						<div class="fact-list__item">
+							<dt class="fact-list__term text-muted">Release dates</dt>
+							<dd class="fact-list__value">
+								<dl class="fact-list">
+									for _, group := range page.ReleaseGroups {
+										<div class="fact-list__item">
+											<dt class="fact-list__term">
+												if group.DateTime != "" {
+													<time datetime={ group.DateTime }>{ group.Label }</time>
+												} else {
+													{ group.Label }
+												}
+												if group.EarlyAccess {
+													(early access)
+												}
+											</dt>
+											<dd class="fact-list__value">
+												<ul class="comma-list">
+													for _, platform := range group.Platforms {
+														<li>{ platform }</li>
+													}
+												</ul>
+											</dd>
+										</div>
+									}
+								</dl>
 							</dd>
 						</div>
 					}

@@ -1,17 +1,23 @@
 package igdb
 
+import (
+	"strings"
+)
+
 // The values of the IGDB field date_format.format: how precise the date of a release is.
 const (
 	DateFormatDay   = "YYYYMMDD"
 	DateFormatMonth = "YYYYMM"
 	DateFormatYear  = "YYYY"
 	DateFormatTBD   = "TBD"
+	// dateFormatQuarterPrefix starts the formats YYYYQ1 to YYYYQ4.
+	dateFormatQuarterPrefix = "YYYYQ"
 )
 
 // The values of the IGDB field status.name that Outpost uses. Other statuses, such as alpha and beta, are not a
 // release.
 const (
-	releaseStatusFull       = "Full Release"
+	releaseStatusFull        = "Full Release"
 	releaseStatusEarlyAccess = "Early Access"
 )
 
@@ -92,7 +98,26 @@ func (g Game) PlatformReleases() map[int]PlatformRelease {
 		if !found || pr.before(current) {
 			releases[entry.Platform] = pr
 		}
-
 	}
 	return releases
+}
+
+// QuarterOf returns the quarter of a date with the format YYYYQ1 to YYYYQ4. It reports false for every other format.
+func QuarterOf(format string) (int, bool) {
+	after, found := strings.CutPrefix(format, dateFormatQuarterPrefix)
+	if !found {
+		return 0, false
+	}
+	switch after {
+	case "1":
+		return 1, true
+	case "2":
+		return 2, true
+	case "3":
+		return 3, true
+	case "4":
+		return 4, true
+	default:
+		return 0, false
+	}
 }

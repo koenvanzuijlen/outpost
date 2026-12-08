@@ -93,3 +93,27 @@ func TestPlatformReleases(t *testing.T) {
 		})
 	}
 }
+
+func TestQuarterOf(t *testing.T) {
+	tests := []struct {
+		format      string
+		wantQuarter int
+		wantOK      bool
+	}{
+		{"YYYYQ1", 1, true},
+		{"YYYYQ4", 4, true},
+		{"YYYYQ5", 0, false},
+		{"YYYYQ", 0, false},
+		{"YYYY", 0, false},
+		{"3", 0, false},
+		{"", 0, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.format, func(t *testing.T) {
+			quarter, ok := QuarterOf(tt.format)
+			if quarter != tt.wantQuarter || ok != tt.wantOK {
+				t.Errorf("QuarterOf(%q) = %v, %v, want %v, %v", tt.format, quarter, ok, tt.wantQuarter, tt.wantOK)
+			}
+		})
+	}
+}

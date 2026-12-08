@@ -747,13 +747,12 @@ func TestGameFacts(t *testing.T) {
 			},
 			[]gameFact{
 				{Term: "Genres", Values: []string{"Adventure", "Role-playing (RPG)"}},
-				{Term: "Platforms", Values: []string{"PC (Microsoft Windows)"}},
 			},
 		},
 		{
 			"platforms only",
 			database.GameOverview{Platforms: []dbgen.Platform{{Name: "Nintendo Switch"}}},
-			[]gameFact{{Term: "Platforms", Values: []string{"Nintendo Switch"}}},
+			[]gameFact{},
 		},
 		{
 			"all kinds",
@@ -775,7 +774,6 @@ func TestGameFacts(t *testing.T) {
 				{Term: "Publishers", Values: []string{"WB Games"}},
 				{Term: "Series", Values: []string{"The Witcher"}},
 				{Term: "Franchises", Values: []string{"The Witcher"}},
-				{Term: "Platforms", Values: []string{"PC (Microsoft Windows)"}},
 			},
 		},
 	}
@@ -805,9 +803,11 @@ func TestHandleGameFacts(t *testing.T) {
 			[]string{
 				"Genres</dt>", "<li>Role-playing (RPG)</li>", "Themes</dt>", "<li>Open world</li>", "Game modes</dt>",
 				"Developers</dt>", "<li>CD Projekt RED</li>", "Publishers</dt>", "<li>WB Games</li>", "Series</dt>",
-				"Franchises</dt>", "Platforms</dt>", "<li>PC (Microsoft Windows)</li>",
+				"Franchises</dt>", "Release dates</dt>", "<li>PC (Microsoft Windows)</li>",
+				`<time datetime="2015-05-19">19 May 2015</time>`, `<time datetime="2021-01-28">28 January 2021</time>`,
+				`<time datetime="2022-12-14">14 December 2022</time>`, "Date unknown",
 			},
-			[]string{"Released on:", "Saber Interactive"},
+			[]string{"Released on:", "Saber Interactive", "Platforms</dt>", "early access"},
 		},
 		{
 			"without facts",
@@ -817,6 +817,19 @@ func TestHandleGameFacts(t *testing.T) {
 			},
 			[]string{"Bare Game"},
 			[]string{"fact-list"},
+		},
+		{
+			"release dates only",
+			func(t *testing.T, server *Server) *httptest.ResponseRecorder {
+				server.igdbClient = &fakeIGDB{game: igdb.Game{
+					ID:        3000,
+					Name:      "Bare Game",
+					Platforms: []igdb.NamedItem{{ID: 6, Name: "PC (Microsoft Windows)"}},
+				}}
+				return getGamePage(t, server, 3000)
+			},
+			[]string{"Release dates</dt>", "Date unknown", "<li>PC (Microsoft Windows)</li>"},
+			[]string{"Genres</dt>"},
 		},
 	}
 	for _, tt := range tests {

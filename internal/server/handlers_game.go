@@ -66,7 +66,8 @@ func itemNames[T any](items []T, name func(T) string) []string {
 }
 
 // gameFacts returns the rows of the fact list on the game page, in display order: the genres, themes, game modes,
-// developers, publishers, series, franchises and platforms. A row without values is left out.
+// developers, publishers, series and franchises. A row without values is left out. The release dates are not a fact
+// row; see releaseGroups.
 func gameFacts(details database.GameOverview) []gameFact {
 	facts := []gameFact{}
 	add := func(term string, values []string) {
@@ -84,7 +85,6 @@ func gameFacts(details database.GameOverview) []gameFact {
 	add("Publishers", itemNames(details.Publishers, func(c dbgen.Company) string { return c.Name }))
 	add("Series", itemNames(details.Series, func(s dbgen.Series) string { return s.Name }))
 	add("Franchises", itemNames(details.Franchises, func(f dbgen.Franchise) string { return f.Name }))
-	add("Platforms", itemNames(details.Platforms, func(p dbgen.Platform) string { return p.Name }))
 	return facts
 }
 
@@ -93,6 +93,7 @@ type gamePage struct {
 	Details             database.GameOverview
 	UpdatedAt           time.Time // the last update of the game from IGDB, in the time zone of the user
 	Facts               []gameFact
+	ReleaseGroups       []releaseGroup // the release dates per platform in the fact list, see releaseGroups
 	CopyPlatformOptions []dbgen.Platform
 	Statuses            []database.GameStatus
 	CurrentStatus       database.GameStatus
@@ -203,6 +204,7 @@ func (server *Server) handleGame(w http.ResponseWriter, r *http.Request) {
 		Details:             details,
 		UpdatedAt:           details.Game.FetchedAt.In(userLocation(currentUser(r))),
 		Facts:               gameFacts(details),
+		ReleaseGroups:       releaseGroups(details.PlatformReleases),
 		CopyPlatformOptions: copyPlatformOptions,
 		Statuses:            database.GameStatuses,
 		OutcomeOptions:      outcomeOptions(),
