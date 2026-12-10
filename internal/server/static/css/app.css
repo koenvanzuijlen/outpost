@@ -258,8 +258,8 @@
     width: 3rem;
     height: 3rem;
     background-color: currentColor;
-    -webkit-mask-image: url("/static/images/outpost.svg");
-    mask-image: url("/static/images/outpost.svg");
+    -webkit-mask-image: url("/static/images/logo.svg");
+    mask-image: url("/static/images/logo.svg");
     -webkit-mask-repeat: no-repeat;
     mask-repeat: no-repeat;
     -webkit-mask-size: contain;

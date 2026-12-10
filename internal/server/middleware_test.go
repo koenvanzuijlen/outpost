@@ -61,7 +61,7 @@ func TestContentSecurityPolicy(t *testing.T) {
 		path string
 	}{
 		{"page", "/"},
-		{"static file", "/static/css/outpost.css"},
+		{"static file", "/static/css/app.css"},
 		{"bad request", "/library?sort=bogus"},
 	}
 
@@ -167,7 +167,7 @@ func TestRequireUser(t *testing.T) {
 		{"health is public", newSignedOutTestServer, nil, http.MethodGet, "/health", http.StatusOK, ""},
 		{
 			"static is public", newSignedOutTestServer, nil,
-			http.MethodGet, "/static/css/outpost.css", http.StatusOK, "",
+			http.MethodGet, "/static/css/app.css", http.StatusOK, "",
 		},
 		{"unknown URL", newSignedOutTestServer, nil, http.MethodGet, "/nonexistent", http.StatusNotFound, ""},
 	}

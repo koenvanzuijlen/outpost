@@ -75,7 +75,7 @@ The icons come from the npm package [`lucide-static`](https://lucide.dev/guide/p
 
 ### File and layers
 
-All styles are in one file, `internal/server/static/css/outpost.css`. There is no build step. The file declares four cascade layers in this order: `@layer reset, base, components, utilities`. A later layer wins over an earlier layer.
+All styles are in one file, `internal/server/static/css/app.css`. There is no build step. The file declares four cascade layers in this order: `@layer reset, base, components, utilities`. A later layer wins over an earlier layer.
 
 - `reset` removes browser defaults: margins, list markers, the fieldset frame and the summary marker. It also keeps elements with the `hidden` attribute hidden.
 - `base` holds the tokens in `:root`, the themes, the styles of plain elements, the focus ring and the reduced motion rule.
@@ -129,7 +129,7 @@ Use these components before you write a new rule.
 
 ### Checks
 
-The browser caches `outpost.css` for an hour. After a CSS change, restart the server and reload without the cache (Ctrl+Shift+R). Then check the change:
+The browser caches `app.css` for an hour. After a CSS change, restart the server and reload without the cache (Ctrl+Shift+R). Then check the change:
 
 - in the light theme and in the dark theme (Settings → Preferences → Theme),
 - in a narrow window,
