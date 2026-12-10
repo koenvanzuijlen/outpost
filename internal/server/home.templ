@@ -4,7 +4,7 @@ package server
 // wishlist each have a link to the full list with the total number of games.
 templ homeView(page homePage) {
 	@layout("") {
-		<h1>Plank</h1>
+		<h1 class="visually-hidden">Home</h1>
 		<section class="page-section">
 			<h2>Playing</h2>
 			if len(page.PlayingGames) > 0 {
