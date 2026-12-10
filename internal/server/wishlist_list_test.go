@@ -24,6 +24,25 @@ func wishlistRowBuilder() func(title string, released, added *time.Time) dbgen.L
 	}
 }
 
+func TestWishlistQueryURL(t *testing.T) {
+	tests := []struct {
+		name  string
+		query wishlistQuery
+		want  string
+	}{
+		{"genre", wishlistQuery{Genre: 12, Sort: wishlistSortReleased, Order: sortOrderAsc}, "/wishlist?genre=12&order=asc&sort=released"},
+		{"no genre", wishlistQuery{Sort: wishlistSortReleased, Order: sortOrderAsc}, "/wishlist?order=asc&sort=released"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := tt.query.URL(); got != tt.want {
+				t.Errorf("URL() = %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
+
 // wishlistTitles returns the titles of rows in order.
 func wishlistTitles(rows []dbgen.ListWishlistedUserGamesRow) []string {
 	out := make([]string, 0, len(rows))

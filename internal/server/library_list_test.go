@@ -219,6 +219,16 @@ func TestLibraryQueryURL(t *testing.T) {
 			},
 			want: "/library?order=desc&select=true&sort=added&status=backlog&status=completed",
 		},
+		{
+			name: "genre",
+			query: libraryQuery{
+				Statuses: []database.GameStatus{database.GameStatusPlaying},
+				Genre:    12,
+				Sort:     librarySortTitle,
+				Order:    sortOrderAsc,
+			},
+			want: "/library?genre=12&order=asc&sort=title&status=playing",
+		},
 	}
 
 	for _, tt := range tests {
@@ -315,6 +325,7 @@ func TestParseLibraryQuery(t *testing.T) {
 		query         string
 		wantOK        bool
 		wantStatuses  []database.GameStatus
+		wantGenre     int64
 		wantSort      librarySort
 		wantOrder     sortOrder
 		wantSelecting bool
@@ -358,6 +369,16 @@ func TestParseLibraryQuery(t *testing.T) {
 		},
 		{name: "select false", query: "select=false"},
 		{name: "select other", query: "select=yes"},
+		{
+			name:         "genre",
+			query:        "genre=12",
+			wantOK:       true,
+			wantStatuses: []database.GameStatus{},
+			wantGenre:    12,
+			wantSort:     librarySort("title"),
+			wantOrder:    sortOrder("asc"),
+		},
+		{name: "invalid genre", query: "genre=abc"},
 	}
 
 	for _, tt := range tests {
@@ -376,6 +397,9 @@ func TestParseLibraryQuery(t *testing.T) {
 			}
 			if !slices.Equal(got.Statuses, tt.wantStatuses) {
 				t.Errorf("parseLibraryQuery(%q).Statuses = %v, want %v", tt.query, got.Statuses, tt.wantStatuses)
+			}
+			if got.Genre != tt.wantGenre {
+				t.Errorf("parseLibraryQuery(%q).Genre = %d, want %d", tt.query, got.Genre, tt.wantGenre)
 			}
 			if got.Sort != tt.wantSort {
 				t.Errorf("parseLibraryQuery(%q).Sort = %q, want %q", tt.query, got.Sort, tt.wantSort)

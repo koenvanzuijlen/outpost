@@ -11,14 +11,18 @@ import (
 	"github.com/koenvanzuijlen/outpost/internal/igdb"
 )
 
-// libraryPage represents the data needed to render the library page: the filtered and sorted entries, the active
-// statuses with a toggle link for each status, the current and available sorts, the order with the link that reverses
-// it, select mode with the link that switches it, the mass edit URL, the statuses that a mass edit offers and the lists
-// that a mass edit can add the games to.
+// libraryPage represents the data needed to render the library page: the filtered and sorted entries, whether the
+// library has no games before the filters, the active statuses with a toggle link for each status, all genres in the
+// catalog with the selected genre IGDB ID (0 for all genres), the current and available sorts, the order with the link
+// that reverses it, select mode with the link that switches it, the mass edit URL, the statuses that a mass edit offers
+// and the lists that a mass edit can add the games to.
 type libraryPage struct {
 	Games           []database.LibraryEntry
+	LibraryEmpty    bool
 	Statuses        []database.GameStatus
 	StatusToggles   []libraryStatusToggle
+	Genres          []dbgen.Genre
+	Genre           int64
 	Sort            librarySort
 	SortOptions     []librarySortOption
 	Order           sortOrder
@@ -30,13 +34,25 @@ type libraryPage struct {
 	GameLists       []dbgen.GameList
 }
 
-// handleLibrary renders the library page. It reads query values status, sort and order (see parseLibraryQuery), and
-// returns 400 for an unknown value. In select mode, it also loads the lists of the user for the mass edit.
+// handleLibrary renders the library page. It reads query values status, genre, sort and order (see parseLibraryQuery),
+// and returns 400 for an unknown value or an unknown genre. In select mode, it also loads the lists of the user for the
+// mass edit.
 func (server *Server) handleLibrary(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 
 	query, ok := parseLibraryQuery(r.URL.Query())
 	if !ok {
+		server.renderError(w, r, http.StatusBadRequest, "Invalid filter or sort")
+		return
+	}
+
+	genres, err := server.store.ListGenres(ctx)
+	if err != nil {
+		server.logger.Error("failed to list genres", "error", err)
+		server.renderServerError(w, r)
+		return
+	}
+	if !knownGenre(genres, query.Genre) {
 		server.renderError(w, r, http.StatusBadRequest, "Invalid filter or sort")
 		return
 	}
@@ -47,8 +63,22 @@ func (server *Server) handleLibrary(w http.ResponseWriter, r *http.Request) {
 		server.renderServerError(w, r)
 		return
 	}
+	libraryEmpty := len(games) == 0
 
 	games = filterLibrary(games, query.Statuses)
+
+	if query.Genre != 0 {
+		gameIDs, err := server.store.GameIDsWithGenre(ctx, query.Genre)
+		if err != nil {
+			server.logger.Error("failed to list games by genre", "error", err)
+			server.renderServerError(w, r)
+			return
+		}
+		games = filterByGenre(games, func(e database.LibraryEntry) int64 {
+			return e.Game.ID
+		}, gameIDs)
+	}
+
 	games = sortLibrary(games, query.Sort, query.Order)
 
 	var gameLists []dbgen.GameList
@@ -63,8 +93,11 @@ func (server *Server) handleLibrary(w http.ResponseWriter, r *http.Request) {
 
 	server.renderComponent(w, r, http.StatusOK, libraryView(libraryPage{
 		Games:           games,
+		LibraryEmpty:    libraryEmpty,
 		Statuses:        query.Statuses,
 		StatusToggles:   query.StatusToggles(),
+		Genres:          genres,
+		Genre:           query.Genre,
 		Sort:            query.Sort,
 		SortOptions:     librarySortOptions(),
 		Order:           query.Order,

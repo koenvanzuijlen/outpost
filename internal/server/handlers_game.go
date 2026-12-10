@@ -50,27 +50,34 @@ func splitGameLists(rows []dbgen.ListGameListsForGameRow) (withGame, withoutGame
 	return withGame, withoutGame
 }
 
+// gameFactValue is one value of a fact on the game page. Href is the URL that the value links to, or empty for
+// plain text.
+type gameFactValue struct {
+	Text string
+	Href string
+}
+
 // gameFact is one row of the fact list on the game page: a term, such as "Genres", and its values.
 type gameFact struct {
 	Term   string
-	Values []string
+	Values []gameFactValue
 }
 
-// itemNames returns the name of each item, in the order of items.
-func itemNames[T any](items []T, name func(T) string) []string {
-	result := make([]string, 0, len(items))
+// factValues returns the fact value of each item, in the order of items.
+func factValues[T any](items []T, value func(T) gameFactValue) []gameFactValue {
+	result := make([]gameFactValue, 0, len(items))
 	for _, item := range items {
-		result = append(result, name(item))
+		result = append(result, value(item))
 	}
 	return result
 }
 
 // gameFacts returns the rows of the fact list on the game page, in display order: the genres, themes, game modes,
-// developers, publishers, series and franchises. A row without values is left out. The release dates are not a fact
-// row; see releaseGroups.
+// developers, publishers, series and franchises. A row without values is left out. The genres link to the library
+// filtered by that genre. The release dates are not a fact row; see releaseGroups.
 func gameFacts(details database.GameOverview) []gameFact {
 	facts := []gameFact{}
-	add := func(term string, values []string) {
+	add := func(term string, values []gameFactValue) {
 		if len(values) > 0 {
 			facts = append(facts, gameFact{
 				Term:   term,
@@ -78,13 +85,27 @@ func gameFacts(details database.GameOverview) []gameFact {
 			})
 		}
 	}
-	add("Genres", itemNames(details.Genres, func(g dbgen.Genre) string { return g.Name }))
-	add("Themes", itemNames(details.Themes, func(t dbgen.Theme) string { return t.Name }))
-	add("Game modes", itemNames(details.GameModes, func(gm dbgen.GameMode) string { return gm.Name }))
-	add("Developers", itemNames(details.Developers, func(c dbgen.Company) string { return c.Name }))
-	add("Publishers", itemNames(details.Publishers, func(c dbgen.Company) string { return c.Name }))
-	add("Series", itemNames(details.Series, func(s dbgen.Series) string { return s.Name }))
-	add("Franchises", itemNames(details.Franchises, func(f dbgen.Franchise) string { return f.Name }))
+	add("Genres", factValues(details.Genres, func(g dbgen.Genre) gameFactValue {
+		return gameFactValue{Text: g.Name, Href: libraryGenreURL(g.IgdbID)}
+	}))
+	add("Themes", factValues(details.Themes, func(t dbgen.Theme) gameFactValue {
+		return gameFactValue{Text: t.Name}
+	}))
+	add("Game modes", factValues(details.GameModes, func(gm dbgen.GameMode) gameFactValue {
+		return gameFactValue{Text: gm.Name}
+	}))
+	add("Developers", factValues(details.Developers, func(c dbgen.Company) gameFactValue {
+		return gameFactValue{Text: c.Name}
+	}))
+	add("Publishers", factValues(details.Publishers, func(c dbgen.Company) gameFactValue {
+		return gameFactValue{Text: c.Name}
+	}))
+	add("Series", factValues(details.Series, func(s dbgen.Series) gameFactValue {
+		return gameFactValue{Text: s.Name}
+	}))
+	add("Franchises", factValues(details.Franchises, func(f dbgen.Franchise) gameFactValue {
+		return gameFactValue{Text: f.Name}
+	}))
 	return facts
 }
 

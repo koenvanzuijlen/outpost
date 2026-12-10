@@ -10,20 +10,31 @@ import (
 	"github.com/koenvanzuijlen/outpost/internal/igdb"
 )
 
-// wishlistPage represents the data needed to render the wishlist page: the sorted games, the current and available
-// sorts, and the order with the link that reverses it.
+// wishlistPage represents the data needed to render the wishlist page: the filtered and sorted games, whether the
+// wishlist has no games before the filter, all genres in the catalog with the selected genre IGDB ID (0 for all
+// genres), the current and available sorts, and the order with the link that reverses it.
 type wishlistPage struct {
 	Games          []dbgen.ListWishlistedUserGamesRow
+	WishlistEmpty  bool
+	Genres         []dbgen.Genre
+	Genre          int64
 	Sort           wishlistSort
 	SortOptions    []wishlistSortOption
 	Order          sortOrder
 	OrderToggleURL string
 }
 
-// handleWishlist renders the wishlist page with all wishlisted games. It reads query values sort (default released) and
-// order (asc or desc; default from wishlistSort.DefaultOrder), and returns 400 for an unknown value.
+// handleWishlist renders the wishlist page with the wishlisted games. It reads query values genre (the IGDB ID of a
+// genre, or empty for all genres), sort (default released) and order (asc or desc; default from
+// wishlistSort.DefaultOrder), and returns 400 for an unknown value or an unknown genre.
 func (server *Server) handleWishlist(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
+
+	genre, ok := parseGenreID(r.URL.Query().Get("genre"))
+	if !ok {
+		server.renderError(w, r, http.StatusBadRequest, "Invalid genre")
+		return
+	}
 
 	sort := wishlistSort(r.URL.Query().Get("sort"))
 	if sort == "" {
@@ -43,14 +54,39 @@ func (server *Server) handleWishlist(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	genres, err := server.store.ListGenres(ctx)
+	if err != nil {
+		server.logger.Error("failed to list genres", "error", err)
+		server.renderServerError(w, r)
+		return
+	}
+	if !knownGenre(genres, genre) {
+		server.renderError(w, r, http.StatusBadRequest, "Invalid genre")
+		return
+	}
+
 	wishlistedGames, err := server.store.ListWishlist(ctx, currentUser(r).ID)
 	if err != nil {
 		server.logger.Error("failed to list wishlisted games", "error", err)
 		server.renderServerError(w, r)
 		return
 	}
+	wishlistEmpty := len(wishlistedGames) == 0
+
+	if genre != 0 {
+		gameIDs, err := server.store.GameIDsWithGenre(ctx, genre)
+		if err != nil {
+			server.logger.Error("failed to list games by genre", "error", err)
+			server.renderServerError(w, r)
+			return
+		}
+		wishlistedGames = filterByGenre(wishlistedGames, func(g dbgen.ListWishlistedUserGamesRow) int64 {
+			return g.Game.ID
+		}, gameIDs)
+	}
 
 	query := wishlistQuery{
+		Genre: genre,
 		Sort:  sort,
 		Order: order,
 	}
@@ -59,6 +95,9 @@ func (server *Server) handleWishlist(w http.ResponseWriter, r *http.Request) {
 
 	server.renderComponent(w, r, http.StatusOK, wishlistView(wishlistPage{
 		Games:          wishlistedGames,
+		WishlistEmpty:  wishlistEmpty,
+		Genres:         genres,
+		Genre:          genre,
 		Sort:           sort,
 		SortOptions:    wishlistSortOptions(),
 		Order:          order,

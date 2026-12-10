@@ -1,12 +1,14 @@
 package server
 
-// wishlistView renders the wishlist page: the sort form and all wishlisted games.
+// wishlistView renders the wishlist page: the genre select, the sort form and the matching wishlisted games. Without
+// matching games, it shows a link to the search when the wishlist is empty, or a note that the filter matches no games.
 templ wishlistView(page wishlistPage) {
 	@layout("") {
 		<h1>Wishlist</h1>
 		<a href="/">Back to home</a>
 		<div class="list-controls">
 			<form class="sort-form" method="get" action="/wishlist">
+				@genreSelect(page.Genres, page.Genre)
 				<label class="field field--inline">
 					Sort by
 					<select class="input input--small" name="sort" data-auto-submit>
@@ -29,8 +31,10 @@ templ wishlistView(page wishlistPage) {
 					</li>
 				}
 			</ul>
+		} else if page.WishlistEmpty {
+			<p>Your wishlist is empty. <a href="/search">Search for a game</a></p>
 		} else {
-			<p>Your wishlist is empty.</p>
+			<p>No games match the filter.</p>
 		}
 	}
 }

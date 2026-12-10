@@ -62,7 +62,13 @@ templ gameInfo(page gamePage) {
 							<dd class="fact-list__value">
 								<ul class="comma-list">
 									for _, value := range fact.Values {
-										<li>{ value }</li>
+										<li>
+											if value.Href == "" {
+												{ value.Text }
+											} else {
+												<a href={ value.Href }>{ value.Text }</a>
+											}
+										</li>
 									}
 								</ul>
 							</dd>

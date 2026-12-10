@@ -40,3 +40,12 @@ FROM
   genres
 ORDER BY
   name;
+
+-- name: ListGameIDsByGenreIGDBID :many
+SELECT
+  gg.game_id
+FROM
+  game_genres gg
+  JOIN genres ge ON ge.id = gg.genre_id
+WHERE
+  ge.igdb_id = ?;

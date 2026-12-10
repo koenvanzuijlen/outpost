@@ -5,6 +5,7 @@ import (
 	"math/rand/v2"
 	"net/url"
 	"slices"
+	"strconv"
 
 	"github.com/koenvanzuijlen/outpost/internal/database"
 )
@@ -62,23 +63,27 @@ func librarySortOptions() []librarySortOption {
 	}
 }
 
-// libraryQuery holds the query values of the library page: the active statuses, the sort, the sort order and select
-// mode.
+// libraryQuery holds the query values of the library page: the active statuses, the genre IGDB ID (0 for all genres),
+// the sort, the sort order and select mode.
 type libraryQuery struct {
 	Statuses  []database.GameStatus
+	Genre     int64
 	Sort      librarySort
 	Order     sortOrder
 	Selecting bool
 }
 
-// values returns the status, sort and order of q as query values. The statuses are in the order of
-// database.GameStatuses, each status once.
+// values returns the status, genre, sort and order of q as query values. The statuses are in the order of
+// database.GameStatuses, each status once. A query without a genre has no genre value.
 func (q libraryQuery) values() url.Values {
 	values := url.Values{}
 	for _, status := range database.GameStatuses {
 		if slices.Contains(q.Statuses, status) {
 			values.Add("status", string(status))
 		}
+	}
+	if q.Genre != 0 {
+		values.Set("genre", strconv.FormatInt(q.Genre, 10))
 	}
 	values.Set("sort", string(q.Sort))
 	values.Set("order", string(q.Order))
@@ -148,8 +153,8 @@ func (q libraryQuery) OrderToggleURL() string {
 }
 
 // parseLibraryQuery returns the library query in values. It reads status (repeatable; empty values are skipped, none
-// means all statuses), sort (default title), order (default from librarySort.DefaultOrder), and select (true for
-// select mode, or empty). ok is false if a value is unknown.
+// means all statuses), genre (the IGDB ID of a genre, or empty for all genres), sort (default title), order (default
+// from librarySort.DefaultOrder), and select (true for select mode, or empty). ok is false if a value is unknown.
 func parseLibraryQuery(values url.Values) (libraryQuery, bool) {
 	statuses := make([]database.GameStatus, 0, len(values["status"]))
 	for _, s := range values["status"] {
@@ -161,6 +166,11 @@ func parseLibraryQuery(values url.Values) (libraryQuery, bool) {
 			return libraryQuery{}, false
 		}
 		statuses = append(statuses, status)
+	}
+
+	genre, ok := parseGenreID(values.Get("genre"))
+	if !ok {
+		return libraryQuery{}, false
 	}
 
 	sort := librarySort(values.Get("sort"))
@@ -186,6 +196,7 @@ func parseLibraryQuery(values url.Values) (libraryQuery, bool) {
 
 	return libraryQuery{
 		Statuses:  statuses,
+		Genre:     genre,
 		Sort:      sort,
 		Order:     order,
 		Selecting: selecting == "true",
