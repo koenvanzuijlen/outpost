@@ -1,10 +1,10 @@
-# Contributing to Outpost
+# Contributing to Plank
 
-This guide is for developers. To run Outpost, see the [README](README.md).
+This guide is for developers. To run Plank, see the [README](README.md).
 
 ## Setup
 
-Outpost needs [mise](https://mise.jdx.dev/). mise installs Go and Node in the versions that the project uses.
+Plank needs [mise](https://mise.jdx.dev/). mise installs Go and Node in the versions that the project uses.
 
 ```sh
 mise install
@@ -13,33 +13,33 @@ mise setup              # Prettier in node_modules/, dev tools in .tools/ for th
 mise start
 ```
 
-The app runs on `http://localhost:8080` and uses `outpost.db` in the repository folder. `mise run start-fresh` deletes that database first.
+The app runs on `http://localhost:8080` and uses `plank.db` in the repository folder. `mise run start-fresh` deletes that database first.
 
 To build the Docker image locally:
 
 ```sh
-docker build --build-arg VERSION=1.2.3 -t outpost .
+docker build --build-arg VERSION=1.2.3 -t plank .
 ```
 
-`VERSION` sets the version that Outpost shows and logs at startup. Without `VERSION`, the image reports `dev`.
+`VERSION` sets the version that Plank shows and logs at startup. Without `VERSION`, the image reports `dev`.
 
 ## Tasks
 
-| Task                      | What it does                                                        |
-| ------------------------- | ------------------------------------------------------------------- |
-| `mise run test`           | Runs all tests with the race detector.                              |
-| `mise run lint`           | Runs golangci-lint.                                                 |
-| `mise run vulncheck`      | Checks for known vulnerabilities with govulncheck.                  |
-| `mise run gen-sql`        | Generates the query code in `dbgen` with sqlc.                      |
-| `mise run gen-templ`      | Generates the Go code of the templ components.                      |
-| `mise run gen-icons`      | Copies the Lucide icons in `icons.txt`.                             |
-| `mise run templ-fmt`      | Formats the templ files. Requires Prettier.                         |
-| `mise run fmt`            | Formats CSS, Markdown, YAML, JSON and SQL with Prettier.            |
-| `mise run fmt-check`      | Checks the formatting of these files with Prettier.                 |
-| `mise run build`          | Builds the binary `outpost` in the repository folder.               |
-| `mise run migrate-new`    | Creates a new migration.                                            |
-| `mise run migrate-status` | Shows which migrations ran on `outpost.db` (or `DATABASE_PATH`).    |
-| `mise run migrate-down`   | Rolls back the last migration on `outpost.db` (or `DATABASE_PATH`). |
+| Task                      | What it does                                                      |
+| ------------------------- | ----------------------------------------------------------------- |
+| `mise run test`           | Runs all tests with the race detector.                            |
+| `mise run lint`           | Runs golangci-lint.                                               |
+| `mise run vulncheck`      | Checks for known vulnerabilities with govulncheck.                |
+| `mise run gen-sql`        | Generates the query code in `dbgen` with sqlc.                    |
+| `mise run gen-templ`      | Generates the Go code of the templ components.                    |
+| `mise run gen-icons`      | Copies the Lucide icons in `icons.txt`.                           |
+| `mise run templ-fmt`      | Formats the templ files. Requires Prettier.                       |
+| `mise run fmt`            | Formats CSS, Markdown, YAML, JSON and SQL with Prettier.          |
+| `mise run fmt-check`      | Checks the formatting of these files with Prettier.               |
+| `mise run build`          | Builds the binary `plank` in the repository folder.               |
+| `mise run migrate-new`    | Creates a new migration.                                          |
+| `mise run migrate-status` | Shows which migrations ran on `plank.db` (or `DATABASE_PATH`).    |
+| `mise run migrate-down`   | Rolls back the last migration on `plank.db` (or `DATABASE_PATH`). |
 
 CI runs the tests, lint, `templ generate`, `templ fmt`, `sqlc diff`, Prettier and govulncheck on every pull request. Run them before you push.
 
@@ -52,7 +52,7 @@ CI runs the tests, lint, `templ generate`, `templ fmt`, `sqlc diff`, Prettier an
 
 ## Migrations
 
-Migrations are in `internal/database/migrations`. A migration on `main` never changes: CI fails a pull request that edits, deletes or renames one. Add a new migration with `mise run migrate-new <name>`. Outpost backs up the database before it runs new migrations.
+Migrations are in `internal/database/migrations`. A migration on `main` never changes: CI fails a pull request that edits, deletes or renames one. Add a new migration with `mise run migrate-new <name>`. Plank backs up the database before it runs new migrations.
 
 `mise run fmt` formats new migrations. `.prettierignore` lists the migrations that are older than the SQL formatting, so Prettier does not change them. When an update of Prettier or `prettier-plugin-sql` changes the layout of a migration on `main`, add that migration to `.prettierignore`.
 
@@ -144,8 +144,8 @@ These terms are used the same way in the UI, the code and the database.
 | Term                  | Meaning                                                                                                                                                                                          | Schema / code                                                               |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
 | **catalog**           | Game data cached from IGDB: games, platforms, genres, themes, game modes, companies, series and franchises. Never shown as such.                                                                 | `games`, the tables of the other kinds, and their link tables `game_<kind>` |
-| **catalog item**      | Code only: a genre, theme, game mode or platform, which Outpost stores by IGDB ID and name. The background task "Refresh genres, themes, game modes and platforms" fetches the full lists.       | `database.CatalogItems`, `igdb.Client.NamedItems`                           |
-| **background task**   | A job that Outpost runs on a schedule, at every start or on request. The admin page "Tasks" shows each task with its last run.                                                                   | `task_runs`, `server.task`                                                  |
+| **catalog item**      | Code only: a genre, theme, game mode or platform, which Plank stores by IGDB ID and name. The background task "Refresh genres, themes, game modes and platforms" fetches the full lists.         | `database.CatalogItems`, `igdb.Client.NamedItems`                           |
+| **background task**   | A job that Plank runs on a schedule, at every start or on request. The admin page "Tasks" shows each task with its last run.                                                                     | `task_runs`, `server.task`                                                  |
 | **library**           | Games and DLC you log: status, rating, notes, playthroughs. Owned or not.                                                                                                                        | `user_games` where `NOT wishlisted`                                         |
 | **wishlist**          | Games you want. No status, no copies.                                                                                                                                                            | `user_games` where `wishlisted`                                             |
 | **list**              | A named group of games that you make, with an optional description. Any game, in the library or not.                                                                                             | `game_lists`, `game_list_items`                                             |
@@ -154,7 +154,7 @@ These terms are used the same way in the UI, the code and the database.
 | **owned copy**        | One platform you own a game on.                                                                                                                                                                  | `owned_copies`                                                              |
 | **owned DLC**         | A DLC you own on one of your copies of the base game.                                                                                                                                            | `owned_dlc`                                                                 |
 | **playthrough**       | One attempt at playing a game, with an outcome.                                                                                                                                                  | `playthroughs`                                                              |
-| **account**           | A person who uses Outpost, with a username and a password. Each account has its own library and wishlist.                                                                                        | `users`                                                                     |
+| **account**           | A person who uses Plank, with a username and a password. Each account has its own library and wishlist.                                                                                          | `users`                                                                     |
 | **admin**             | An account with the role `admin`. The first account is an admin.                                                                                                                                 | `users.role`                                                                |
 | **sign in, sign out** | Start and end a session. The UI never says "log in" or "log out".                                                                                                                                | `/sign-in`, `/sign-out`                                                     |
 | **session**           | The period in which a browser stays signed in. It lasts 30 days after its last use.                                                                                                              | `sessions`                                                                  |
