@@ -1,4 +1,4 @@
-// Package server implements Outpost's HTTP layer: routing, request handlers, and response rendering. It also runs the
+// Package server implements Plank's HTTP layer: routing, request handlers, and response rendering. It also runs the
 // background tasks, such as the refresh of the game data.
 package server
 

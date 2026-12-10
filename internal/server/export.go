@@ -16,20 +16,20 @@ const exportFormatVersion = 1
 
 // exportFile is the content of the JSON export file.
 type exportFile struct {
-	FormatVersion  int                  `json:"format_version"`
-	OutpostVersion string               `json:"outpost_version"`
-	ExportedAt     time.Time            `json:"exported_at"`
-	Library        []exportLibraryGame  `json:"library"`
-	Wishlist       []exportWishlistGame `json:"wishlist"`
-	Lists          []exportGameList     `json:"lists"`
+	FormatVersion int                  `json:"format_version"`
+	AppVersion    string               `json:"plank_version"`
+	ExportedAt    time.Time            `json:"exported_at"`
+	Library       []exportLibraryGame  `json:"library"`
+	Wishlist      []exportWishlistGame `json:"wishlist"`
+	Lists         []exportGameList     `json:"lists"`
 }
 
 // exportAllFile is the content of the JSON export file of all users.
 type exportAllFile struct {
-	FormatVersion  int          `json:"format_version"`
-	OutpostVersion string       `json:"outpost_version"`
-	ExportedAt     time.Time    `json:"exported_at"`
-	Users          []exportUser `json:"users"`
+	FormatVersion int          `json:"format_version"`
+	AppVersion    string       `json:"plank_version"`
+	ExportedAt    time.Time    `json:"exported_at"`
+	Users         []exportUser `json:"users"`
 }
 
 // exportUser is one user in the export of all users, with the library, the wishlist and the lists. It holds no
@@ -114,12 +114,12 @@ func newExportFile(data database.ExportData, version string, exportedAt time.Tim
 	library, wishlist := newExportLists(data)
 
 	return exportFile{
-		FormatVersion:  exportFormatVersion,
-		OutpostVersion: version,
-		ExportedAt:     exportedAt.UTC().Truncate(time.Second),
-		Library:        library,
-		Wishlist:       wishlist,
-		Lists:          newExportGameLists(data.Lists),
+		FormatVersion: exportFormatVersion,
+		AppVersion:    version,
+		ExportedAt:    exportedAt.UTC().Truncate(time.Second),
+		Library:       library,
+		Wishlist:      wishlist,
+		Lists:         newExportGameLists(data.Lists),
 	}
 }
 
@@ -176,10 +176,10 @@ func newExportAllFile(users []database.UserExportData, version string, exportedA
 	}
 
 	return exportAllFile{
-		FormatVersion:  exportFormatVersion,
-		OutpostVersion: version,
-		ExportedAt:     exportedAt.UTC().Truncate(time.Second),
-		Users:          exportedUsers,
+		FormatVersion: exportFormatVersion,
+		AppVersion:    version,
+		ExportedAt:    exportedAt.UTC().Truncate(time.Second),
+		Users:         exportedUsers,
 	}
 }
 
@@ -278,13 +278,13 @@ func marshalExportJSON(v any) ([]byte, error) {
 }
 
 // exportFilename returns the name of the export file, with the date of exportedAt in its own time zone:
-// outpost-2026-11-15.json.
+// plank-2026-11-15.json.
 func exportFilename(exportedAt time.Time) string {
-	return "outpost-" + exportedAt.Format(time.DateOnly) + ".json"
+	return "plank-" + exportedAt.Format(time.DateOnly) + ".json"
 }
 
 // exportAllFilename returns the name of the export file of all users, with the date of exportedAt in its own time
-// zone: outpost-all-users-2026-11-15.json.
+// zone: plank-all-users-2026-11-15.json.
 func exportAllFilename(exportedAt time.Time) string {
-	return "outpost-all-users-" + exportedAt.Format(time.DateOnly) + ".json"
+	return "plank-all-users-" + exportedAt.Format(time.DateOnly) + ".json"
 }

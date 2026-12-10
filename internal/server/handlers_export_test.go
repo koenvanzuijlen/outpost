@@ -26,9 +26,9 @@ func TestHandleExportJSON(t *testing.T) {
 		t.Errorf("Content-Type = %q, want %q", contentType, "application/json; charset=utf-8")
 	}
 	disposition := w.Header().Get("Content-Disposition")
-	if !strings.HasPrefix(disposition, "attachment; filename=outpost-") || !strings.HasSuffix(disposition, ".json") {
+	if !strings.HasPrefix(disposition, "attachment; filename=plank-") || !strings.HasSuffix(disposition, ".json") {
 		t.Errorf("Content-Disposition = %q, want prefix %q and suffix %q",
-			disposition, "attachment; filename=outpost-", ".json")
+			disposition, "attachment; filename=plank-", ".json")
 	}
 
 	var file exportFile
@@ -49,8 +49,8 @@ func TestHandleExportJSON(t *testing.T) {
 	if file.FormatVersion != 1 {
 		t.Errorf("FormatVersion = %d, want %d", file.FormatVersion, 1)
 	}
-	if file.OutpostVersion != testVersion {
-		t.Errorf("OutpostVersion = %q, want %q", file.OutpostVersion, testVersion)
+	if file.AppVersion != testVersion {
+		t.Errorf("AppVersion = %q, want %q", file.AppVersion, testVersion)
 	}
 	if file.Library[0].IGDBID != 1942 {
 		t.Errorf("Library[0].IGDBID = %d, want %d", file.Library[0].IGDBID, 1942)
@@ -104,8 +104,8 @@ func TestHandleExportAllJSON(t *testing.T) {
 	w := getPage(t, server, "/admin/export.json")
 
 	disposition := w.Header().Get("Content-Disposition")
-	if !strings.HasPrefix(disposition, "attachment; filename=outpost-all-users-") {
-		t.Errorf("Content-Disposition = %q, want prefix %q", disposition, "attachment; filename=outpost-all-users-")
+	if !strings.HasPrefix(disposition, "attachment; filename=plank-all-users-") {
+		t.Errorf("Content-Disposition = %q, want prefix %q", disposition, "attachment; filename=plank-all-users-")
 	}
 	if strings.Contains(w.Body.String(), "$argon2id$") {
 		t.Errorf("export body contains a password hash")

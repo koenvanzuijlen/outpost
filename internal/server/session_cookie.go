@@ -12,7 +12,7 @@ import (
 )
 
 // sessionCookieName is the name of the cookie that holds the session token.
-const sessionCookieName = "outpost_session"
+const sessionCookieName = "plank_session"
 
 // setSessionCookie sends the session cookie with token. The browser keeps it until expiresAt. JavaScript cannot read
 // it, and the browser sends it only with same-site requests and top-level navigation.

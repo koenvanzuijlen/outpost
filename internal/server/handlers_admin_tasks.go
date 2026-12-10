@@ -90,7 +90,7 @@ func taskRunStatusLabel(status string) string {
 	case string(database.TaskRunStatusFailed):
 		return "Failed (see server log)"
 	case string(database.TaskRunStatusInterrupted):
-		return "Interrupted (Outpost stopped)"
+		return "Interrupted (Plank stopped)"
 	}
 	return status
 }

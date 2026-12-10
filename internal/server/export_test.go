@@ -103,7 +103,7 @@ func TestExportJSON(t *testing.T) {
 
 	want := `{
   "format_version": 1,
-  "outpost_version": "1.1.0",
+  "plank_version": "1.1.0",
   "exported_at": "2026-11-15T08:50:01Z",
   "library": [
     {
@@ -241,8 +241,8 @@ func TestExportFilename(t *testing.T) {
 		exportedAt time.Time
 		want       string
 	}{
-		{"zone ahead of UTC", time.Date(2026, 11, 15, 0, 30, 0, 0, time.FixedZone("CET", 3600)), "outpost-2026-11-15.json"},
-		{"UTC", time.Date(2026, 1, 2, 23, 59, 0, 0, time.UTC), "outpost-2026-01-02.json"},
+		{"zone ahead of UTC", time.Date(2026, 11, 15, 0, 30, 0, 0, time.FixedZone("CET", 3600)), "plank-2026-11-15.json"},
+		{"UTC", time.Date(2026, 1, 2, 23, 59, 0, 0, time.UTC), "plank-2026-01-02.json"},
 	}
 
 	for _, tt := range tests {
@@ -264,8 +264,8 @@ func TestExportAllFilename(t *testing.T) {
 		exportedAt time.Time
 		want       string
 	}{
-		{"late in the day", time.Date(2026, 11, 15, 23, 30, 0, 0, cet), "outpost-all-users-2026-11-15.json"},
-		{"next day in CET, previous day in UTC", time.Date(2026, 11, 16, 0, 30, 0, 0, cet), "outpost-all-users-2026-11-16.json"},
+		{"late in the day", time.Date(2026, 11, 15, 23, 30, 0, 0, cet), "plank-all-users-2026-11-15.json"},
+		{"next day in CET, previous day in UTC", time.Date(2026, 11, 16, 0, 30, 0, 0, cet), "plank-all-users-2026-11-16.json"},
 	}
 
 	for _, tt := range tests {

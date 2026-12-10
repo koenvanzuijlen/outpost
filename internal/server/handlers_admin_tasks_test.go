@@ -141,7 +141,7 @@ func TestTaskRunStatusLabel(t *testing.T) {
 		{"running", "Running"},
 		{"succeeded", "Succeeded"},
 		{"failed", "Failed (see server log)"},
-		{"interrupted", "Interrupted (Outpost stopped)"},
+		{"interrupted", "Interrupted (Plank stopped)"},
 		{"unknown", "unknown"},
 	}
 

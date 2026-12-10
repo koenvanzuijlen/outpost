@@ -18,7 +18,7 @@ FROM gcr.io/distroless/static-debian13:nonroot
 COPY --from=build /out/plank /plank
 COPY --from=build --chown=nonroot:nonroot /data /data
 
-ENV DATABASE_PATH=/data/outpost.db
+ENV DATABASE_PATH=/data/plank.db
 
 USER nonroot
 

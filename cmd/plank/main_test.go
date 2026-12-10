@@ -21,10 +21,10 @@ func TestEnvBool(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			if tt.value != nil {
-				t.Setenv("OUTPOST_TEST_BOOL", *tt.value)
+				t.Setenv("PLANK_TEST_BOOL", *tt.value)
 			}
 
-			got, err := envBool("OUTPOST_TEST_BOOL", false)
+			got, err := envBool("PLANK_TEST_BOOL", false)
 			if (err != nil) != tt.wantErr {
 				t.Fatalf("envBool() error = %v, want error %v", err, tt.wantErr)
 			}

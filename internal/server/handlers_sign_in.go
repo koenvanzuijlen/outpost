@@ -27,7 +27,7 @@ type signInPage struct {
 
 // dummyPasswordHash is a valid hash that no account uses. A sign-in with an unknown username verifies against it, so
 // the response time does not show whether the username exists. It is computed on first use.
-var dummyPasswordHash = sync.OnceValue(func() string { return auth.HashPassword("outpost dummy password") })
+var dummyPasswordHash = sync.OnceValue(func() string { return auth.HashPassword("plank dummy password") })
 
 // handleSetupPage renders the form that creates the first admin account. It renders a 404 when an admin already
 // exists. It reads no input.

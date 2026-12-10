@@ -10,7 +10,7 @@
 
 @layer reset {
   /* === Reset ===
-     Removes the browser defaults that Outpost does not use, so the components start from the same base. */
+     Removes the browser defaults that Plank does not use, so the components start from the same base. */
 
   *,
   *::before,
@@ -51,7 +51,7 @@
     color: inherit;
   }
 
-  /* Every fieldset in Outpost groups controls without a visible frame. */
+  /* Every fieldset in Plank groups controls without a visible frame. */
   fieldset {
     min-inline-size: 0;
     margin: 0;
