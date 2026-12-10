@@ -50,6 +50,13 @@ func TestKnownGenre(t *testing.T) {
 	}
 }
 
+func TestLibraryGenreURL(t *testing.T) {
+	want := "/library?genre=12&order=asc&sort=title"
+	if got := libraryGenreURL(12); got != want {
+		t.Errorf("libraryGenreURL(12) = %q, want %q", got, want)
+	}
+}
+
 func TestFilterByGenre(t *testing.T) {
 	identity := func(id int64) int64 { return id }
 

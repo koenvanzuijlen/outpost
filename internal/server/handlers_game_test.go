@@ -742,11 +742,14 @@ func TestGameFacts(t *testing.T) {
 		{
 			"genres and platforms",
 			database.GameOverview{
-				Genres:    []dbgen.Genre{{Name: "Adventure"}, {Name: "Role-playing (RPG)"}},
+				Genres:    []dbgen.Genre{{IgdbID: 31, Name: "Adventure"}, {IgdbID: 12, Name: "Role-playing (RPG)"}},
 				Platforms: []dbgen.Platform{{Name: "PC (Microsoft Windows)"}},
 			},
 			[]gameFact{
-				{Term: "Genres", Values: []string{"Adventure", "Role-playing (RPG)"}},
+				{Term: "Genres", Values: []gameFactValue{
+					{Text: "Adventure", Href: "/library?genre=31&order=asc&sort=title"},
+					{Text: "Role-playing (RPG)", Href: "/library?genre=12&order=asc&sort=title"},
+				}},
 			},
 		},
 		{
@@ -758,22 +761,24 @@ func TestGameFacts(t *testing.T) {
 			"all kinds",
 			database.GameOverview{
 				Platforms:  []dbgen.Platform{{Name: "PC (Microsoft Windows)"}},
-				Genres:     []dbgen.Genre{{Name: "Role-playing (RPG)"}},
-				Themes:     []dbgen.Theme{{Name: "Fantasy"}},
-				GameModes:  []dbgen.GameMode{{Name: "Single player"}},
-				Developers: []dbgen.Company{{Name: "CD Projekt RED"}},
-				Publishers: []dbgen.Company{{Name: "WB Games"}},
-				Series:     []dbgen.Series{{Name: "The Witcher"}},
-				Franchises: []dbgen.Franchise{{Name: "The Witcher"}},
+				Genres:     []dbgen.Genre{{IgdbID: 12, Name: "Role-playing (RPG)"}},
+				Themes:     []dbgen.Theme{{IgdbID: 1, Name: "Fantasy"}},
+				GameModes:  []dbgen.GameMode{{IgdbID: 1, Name: "Single player"}},
+				Developers: []dbgen.Company{{IgdbID: 908, Name: "CD Projekt RED"}},
+				Publishers: []dbgen.Company{{IgdbID: 1, Name: "WB Games"}},
+				Series:     []dbgen.Series{{IgdbID: 1, Name: "The Witcher"}},
+				Franchises: []dbgen.Franchise{{IgdbID: 1, Name: "The Witcher"}},
 			},
 			[]gameFact{
-				{Term: "Genres", Values: []string{"Role-playing (RPG)"}},
-				{Term: "Themes", Values: []string{"Fantasy"}},
-				{Term: "Game modes", Values: []string{"Single player"}},
-				{Term: "Developers", Values: []string{"CD Projekt RED"}},
-				{Term: "Publishers", Values: []string{"WB Games"}},
-				{Term: "Series", Values: []string{"The Witcher"}},
-				{Term: "Franchises", Values: []string{"The Witcher"}},
+				{Term: "Genres", Values: []gameFactValue{
+					{Text: "Role-playing (RPG)", Href: "/library?genre=12&order=asc&sort=title"},
+				}},
+				{Term: "Themes", Values: []gameFactValue{{Text: "Fantasy"}}},
+				{Term: "Game modes", Values: []gameFactValue{{Text: "Single player"}}},
+				{Term: "Developers", Values: []gameFactValue{{Text: "CD Projekt RED"}}},
+				{Term: "Publishers", Values: []gameFactValue{{Text: "WB Games"}}},
+				{Term: "Series", Values: []gameFactValue{{Text: "The Witcher"}}},
+				{Term: "Franchises", Values: []gameFactValue{{Text: "The Witcher"}}},
 			},
 		},
 	}
@@ -801,7 +806,8 @@ func TestHandleGameFacts(t *testing.T) {
 				return getTestGamePage(t, server)
 			},
 			[]string{
-				"Genres</dt>", "<li>Role-playing (RPG)</li>", "Themes</dt>", "<li>Open world</li>", "Game modes</dt>",
+				"Genres</dt>", `<li><a href="/library?genre=12&amp;order=asc&amp;sort=title">Role-playing (RPG)</a></li>`,
+				"Themes</dt>", "<li>Open world</li>", "Game modes</dt>",
 				"Developers</dt>", "<li>CD Projekt RED</li>", "Publishers</dt>", "<li>WB Games</li>", "Series</dt>",
 				"Franchises</dt>", "Release dates</dt>", "<li>PC (Microsoft Windows)</li>",
 				`<time datetime="2015-05-19">19 May 2015</time>`, `<time datetime="2021-01-28">28 January 2021</time>`,

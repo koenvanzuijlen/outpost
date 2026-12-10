@@ -37,3 +37,14 @@ func filterByGenre[T any](entries []T, gameID func(T) int64, gameIDs map[int64]b
 		return !gameIDs[gameID(e)]
 	})
 }
+
+// libraryGenreURL returns the library page URL that shows the games with the genre with the given IGDB ID, with the
+// default sort and order.
+func libraryGenreURL(genreIGDBID int64) string {
+	query := libraryQuery{
+		Genre: genreIGDBID,
+		Sort:  librarySortTitle,
+		Order: librarySortTitle.DefaultOrder(),
+	}
+	return query.URL()
+}
