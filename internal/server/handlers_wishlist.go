@@ -10,11 +10,12 @@ import (
 	"github.com/koenvanzuijlen/outpost/internal/igdb"
 )
 
-// wishlistPage represents the data needed to render the wishlist page: the filtered and sorted games, all genres in the
-// catalog with the selected genre IGDB ID (0 for all genres), the current and available sorts, and the order with the
-// link that reverses it.
+// wishlistPage represents the data needed to render the wishlist page: the filtered and sorted games, whether the
+// wishlist has no games before the filter, all genres in the catalog with the selected genre IGDB ID (0 for all
+// genres), the current and available sorts, and the order with the link that reverses it.
 type wishlistPage struct {
 	Games          []dbgen.ListWishlistedUserGamesRow
+	WishlistEmpty  bool
 	Genres         []dbgen.Genre
 	Genre          int64
 	Sort           wishlistSort
@@ -70,6 +71,7 @@ func (server *Server) handleWishlist(w http.ResponseWriter, r *http.Request) {
 		server.renderServerError(w, r)
 		return
 	}
+	wishlistEmpty := len(wishlistedGames) == 0
 
 	if genre != 0 {
 		gameIDs, err := server.store.GameIDsWithGenre(ctx, genre)
@@ -93,6 +95,7 @@ func (server *Server) handleWishlist(w http.ResponseWriter, r *http.Request) {
 
 	server.renderComponent(w, r, http.StatusOK, wishlistView(wishlistPage{
 		Games:          wishlistedGames,
+		WishlistEmpty:  wishlistEmpty,
 		Genres:         genres,
 		Genre:          genre,
 		Sort:           sort,

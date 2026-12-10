@@ -11,13 +11,14 @@ import (
 	"github.com/koenvanzuijlen/outpost/internal/igdb"
 )
 
-// libraryPage represents the data needed to render the library page: the filtered and sorted entries, the active
-// statuses with a toggle link for each status, all genres in the catalog with the selected genre IGDB ID (0 for all
-// genres), the current and available sorts, the order with the link that reverses it, select mode with the link that
-// switches it, the mass edit URL, the statuses that a mass edit offers and the lists that a mass edit can add the games
-// to.
+// libraryPage represents the data needed to render the library page: the filtered and sorted entries, whether the
+// library has no games before the filters, the active statuses with a toggle link for each status, all genres in the
+// catalog with the selected genre IGDB ID (0 for all genres), the current and available sorts, the order with the link
+// that reverses it, select mode with the link that switches it, the mass edit URL, the statuses that a mass edit offers
+// and the lists that a mass edit can add the games to.
 type libraryPage struct {
 	Games           []database.LibraryEntry
+	LibraryEmpty    bool
 	Statuses        []database.GameStatus
 	StatusToggles   []libraryStatusToggle
 	Genres          []dbgen.Genre
@@ -62,6 +63,7 @@ func (server *Server) handleLibrary(w http.ResponseWriter, r *http.Request) {
 		server.renderServerError(w, r)
 		return
 	}
+	libraryEmpty := len(games) == 0
 
 	games = filterLibrary(games, query.Statuses)
 
@@ -91,6 +93,7 @@ func (server *Server) handleLibrary(w http.ResponseWriter, r *http.Request) {
 
 	server.renderComponent(w, r, http.StatusOK, libraryView(libraryPage{
 		Games:           games,
+		LibraryEmpty:    libraryEmpty,
 		Statuses:        query.Statuses,
 		StatusToggles:   query.StatusToggles(),
 		Genres:          genres,

@@ -476,8 +476,43 @@ func TestHandleLibrarySelectModeEmpty(t *testing.T) {
 
 	w := getPage(t, server, "/library?select=true")
 
-	assertBodyContains(t, w, "No results.")
+	assertBodyContains(t, w, "Your library is empty.")
 	assertBodyNotContains(t, w, `class="select-form"`)
+}
+
+func TestHandleLibraryEmptyStates(t *testing.T) {
+	const (
+		empty   = `<p>Your library is empty. <a href="/search">Search for a game</a></p>`
+		noMatch = "No games match the filter."
+		witcher = `href="/games/1942"`
+	)
+	tests := []struct {
+		name    string
+		addGame bool
+		path    string
+		want    string
+		wantNot []string
+	}{
+		{"empty library", false, "/library", empty, []string{noMatch}},
+		{"empty library with filter", false, "/library?status=shelved", empty, []string{noMatch}},
+		{"filter without matches", true, "/library?status=shelved", noMatch, []string{empty}},
+		{"games", true, "/library", witcher, []string{empty, noMatch}},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			server := newTestServer(t)
+			if tt.addGame {
+				addTestGame(t, server)
+			}
+
+			w := getPage(t, server, tt.path)
+			assertBodyContains(t, w, tt.want)
+			for _, unwanted := range tt.wantNot {
+				assertBodyNotContains(t, w, unwanted)
+			}
+		})
+	}
 }
 
 // userGameOf returns the test user's library or wishlist entry for igdbID. It fails the test if there is none.

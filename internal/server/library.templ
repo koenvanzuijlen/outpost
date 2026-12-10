@@ -3,8 +3,9 @@ package server
 import "strconv"
 
 // libraryView renders the library page: a toggle link for each status, the genre select, the sort form, and the
-// matching games. In select mode, the games are checkboxes in the mass edit form, with a status picker, a list select
-// (when the user has lists), Apply and Cancel in a bar at the bottom of the window.
+// matching games. Without matching games, it shows a link to the search when the library is empty, or a note that the
+// filters match no games. In select mode, the games are checkboxes in the mass edit form, with a status picker, a list
+// select (when the user has lists), Apply and Cancel in a bar at the bottom of the window.
 templ libraryView(page libraryPage) {
 	@layout("") {
 		<h1>Library</h1>
@@ -93,8 +94,10 @@ templ libraryView(page libraryPage) {
 					}
 				</ul>
 			}
+		} else if page.LibraryEmpty {
+			<p>Your library is empty. <a href="/search">Search for a game</a></p>
 		} else {
-			<p>No results.</p>
+			<p>No games match the filter.</p>
 		}
 	}
 }

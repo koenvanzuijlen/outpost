@@ -198,11 +198,32 @@ func TestHandleWishlistsGames(t *testing.T) {
 	assertBodyContains(t, w, `href="/games/1942"`)
 }
 
-func TestHandleWishlistEmpty(t *testing.T) {
-	server := newTestServer(t)
-	w := getPage(t, server, "/wishlist")
+func TestHandleWishlistEmptyStates(t *testing.T) {
+	const (
+		empty   = `<p>Your wishlist is empty. <a href="/search">Search for a game</a></p>`
+		noMatch = "No games match the filter."
+	)
 
-	assertBodyContains(t, w, "Your wishlist is empty.")
+	t.Run("empty wishlist", func(t *testing.T) {
+		server := newTestServer(t)
+
+		w := getPage(t, server, "/wishlist")
+		assertBodyContains(t, w, empty)
+		assertBodyNotContains(t, w, noMatch)
+	})
+
+	t.Run("filter without matches", func(t *testing.T) {
+		server := newTestServer(t)
+		fake := addTestGame(t, server)
+		fake.game = igdb.Game{ID: 2000, Name: "No Genre Game"}
+		if w := postForm(t, server, "/games/2000/wishlist", ""); w.Code != http.StatusSeeOther {
+			t.Fatalf("wishlist status = %d, want %d", w.Code, http.StatusSeeOther)
+		}
+
+		w := getPage(t, server, "/wishlist?genre=12")
+		assertBodyContains(t, w, noMatch)
+		assertBodyNotContains(t, w, empty)
+	})
 }
 
 func TestHandleRemoveFromWishlist(t *testing.T) {
