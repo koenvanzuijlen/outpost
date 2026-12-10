@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/koenvanzuijlen/outpost/internal/database/dbgen"
+	"github.com/koenvanzuijlen/plank/internal/database/dbgen"
 )
 
 // ExportCopy is one owned copy: its platform and the DLC owned on it, sorted by title.

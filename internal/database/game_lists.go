@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/koenvanzuijlen/outpost/internal/database/dbgen"
+	"github.com/koenvanzuijlen/plank/internal/database/dbgen"
 )
 
 // ErrGameListNotFound is returned when the user has no list with the given ID.

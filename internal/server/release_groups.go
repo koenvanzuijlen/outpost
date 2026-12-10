@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/koenvanzuijlen/outpost/internal/database/dbgen"
-	"github.com/koenvanzuijlen/outpost/internal/igdb"
+	"github.com/koenvanzuijlen/plank/internal/database/dbgen"
+	"github.com/koenvanzuijlen/plank/internal/igdb"
 )
 
 // releaseGroup is one line of the release dates on the game page: a date label and the platforms that released on

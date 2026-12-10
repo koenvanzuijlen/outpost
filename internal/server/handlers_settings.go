@@ -6,8 +6,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/koenvanzuijlen/outpost/internal/auth"
-	"github.com/koenvanzuijlen/outpost/internal/database"
+	"github.com/koenvanzuijlen/plank/internal/auth"
+	"github.com/koenvanzuijlen/plank/internal/database"
 )
 
 // settingsAccountPage is the data for settingsAccountView. Saved is the message of a successful change.

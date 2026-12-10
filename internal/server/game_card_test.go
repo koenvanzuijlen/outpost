@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/koenvanzuijlen/outpost/internal/database"
-	"github.com/koenvanzuijlen/outpost/internal/database/dbgen"
+	"github.com/koenvanzuijlen/plank/internal/database"
+	"github.com/koenvanzuijlen/plank/internal/database/dbgen"
 )
 
 // TestGameCardZeroValues checks that the status badge, the rating and the cover show only for non-zero values.

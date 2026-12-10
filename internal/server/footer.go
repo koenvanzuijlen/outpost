@@ -2,15 +2,15 @@ package server
 
 import "context"
 
-// sourceURL is the location of the Outpost source code. The footer links to it. A modified version of Outpost sets
-// sourceURL to its own source code, as the AGPL requires.
-const sourceURL = "https://github.com/koenvanzuijlen/outpost"
+// sourceURL is the location of the Plank source code. The footer links to it. A modified version of
+// Plank sets sourceURL to its own source code, as the AGPL requires.
+const sourceURL = "https://github.com/koenvanzuijlen/plank"
 
 // igdbURL is the location of IGDB, the source of the game data. The footer links to it.
 const igdbURL = "https://www.igdb.com/"
 
-// versionContextKey is the context key for the version of Outpost. Its type is unexported, so no other package can
-// use the same key.
+// versionContextKey is the context key for the version of Plank. Its type is unexported, so no other
+// package can use the same key.
 type versionContextKey struct{}
 
 // withVersion returns a copy of ctx that holds version.

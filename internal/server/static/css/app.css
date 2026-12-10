@@ -10,7 +10,7 @@
 
 @layer reset {
   /* === Reset ===
-     Removes the browser defaults that Outpost does not use, so the components start from the same base. */
+     Removes the browser defaults that Plank does not use, so the components start from the same base. */
 
   *,
   *::before,
@@ -51,7 +51,7 @@
     color: inherit;
   }
 
-  /* Every fieldset in Outpost groups controls without a visible frame. */
+  /* Every fieldset in Plank groups controls without a visible frame. */
   fieldset {
     min-inline-size: 0;
     margin: 0;
@@ -246,29 +246,32 @@
 
   .menu-bar__brand {
     display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
     color: var(--color-accent);
     text-decoration: none;
   }
 
-  /* The logo is a mask over the text color, so it takes the accent color of the brand link in both themes. */
+  /* The logo is a mask over the text color, so it takes the accent color of the brand link in both themes. The mask
+     keeps the opacity of each face of the shelf. The aspect ratio is the viewBox of logo.svg. */
   .menu-bar__logo {
     display: inline-block;
-    width: 3rem;
+    aspect-ratio: 178 / 64;
     height: 3rem;
     background-color: currentColor;
-    -webkit-mask-image: url("/static/images/outpost.svg");
-    mask-image: url("/static/images/outpost.svg");
+    -webkit-mask-image: url("/static/images/logo.svg");
+    mask-image: url("/static/images/logo.svg");
     -webkit-mask-repeat: no-repeat;
     mask-repeat: no-repeat;
     -webkit-mask-size: contain;
     mask-size: contain;
   }
 
-  .menu-bar__name {
-    font-size: 1.5rem;
-    font-weight: 700;
+  /* On a narrow screen, the round logo takes less space than the wordmark. */
+  @media (max-width: 40rem) {
+    .menu-bar__logo {
+      aspect-ratio: 1;
+      -webkit-mask-image: url("/static/images/logo-round.svg");
+      mask-image: url("/static/images/logo-round.svg");
+    }
   }
 
   /* The auto margin moves the account menu to the right end of the bar. */

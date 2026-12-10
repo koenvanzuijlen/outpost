@@ -14,7 +14,7 @@ const (
 	dateFormatQuarterPrefix = "YYYYQ"
 )
 
-// The values of the IGDB field status.name that Outpost uses. Other statuses, such as alpha and beta, are not a
+// The values of the IGDB field status.name that Plank uses. Other statuses, such as alpha and beta, are not a
 // release.
 const (
 	releaseStatusFull        = "Full Release"
@@ -33,7 +33,7 @@ type ReleaseDate struct {
 	} `json:"status"`
 }
 
-// PlatformRelease is the release of a game on one platform that Outpost shows. Date is in Unix seconds, or 0 when
+// PlatformRelease is the release of a game on one platform that Plank shows. Date is in Unix seconds, or 0 when
 // the date is unknown. DateFormat is one of the DateFormat constants, or another value when IGDB adds one.
 type PlatformRelease struct {
 	Date        int
@@ -83,7 +83,7 @@ func (r PlatformRelease) before(other PlatformRelease) bool {
 	return r.Date < other.Date
 }
 
-// PlatformReleases returns the release that Outpost shows for each platform of g, by platform IGDB ID: the earliest
+// PlatformReleases returns the release that Plank shows for each platform of g, by platform IGDB ID: the earliest
 // full release in any region, or the earliest early access release when the platform has no full release. A platform
 // without a release is not in the map.
 func (g Game) PlatformReleases() map[int]PlatformRelease {

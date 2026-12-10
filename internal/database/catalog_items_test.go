@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/koenvanzuijlen/outpost/internal/database/dbgen"
+	"github.com/koenvanzuijlen/plank/internal/database/dbgen"
 )
 
 // catalogItemNames returns the names of the rows of the catalog table table, by IGDB ID. table is a table name that

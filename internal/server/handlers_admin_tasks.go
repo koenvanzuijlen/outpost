@@ -6,8 +6,8 @@ import (
 	"time"
 
 	"github.com/adhocore/gronx"
-	"github.com/koenvanzuijlen/outpost/internal/database"
-	"github.com/koenvanzuijlen/outpost/internal/database/dbgen"
+	"github.com/koenvanzuijlen/plank/internal/database"
+	"github.com/koenvanzuijlen/plank/internal/database/dbgen"
 )
 
 // adminTasksPage is the data for adminTasksView. Message is the notice after "Run now", or empty.
@@ -90,7 +90,7 @@ func taskRunStatusLabel(status string) string {
 	case string(database.TaskRunStatusFailed):
 		return "Failed (see server log)"
 	case string(database.TaskRunStatusInterrupted):
-		return "Interrupted (Outpost stopped)"
+		return "Interrupted (Plank stopped)"
 	}
 	return status
 }

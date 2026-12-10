@@ -4,8 +4,8 @@ import (
 	"net/http"
 	"slices"
 
-	"github.com/koenvanzuijlen/outpost/internal/database"
-	"github.com/koenvanzuijlen/outpost/internal/database/dbgen"
+	"github.com/koenvanzuijlen/plank/internal/database"
+	"github.com/koenvanzuijlen/plank/internal/database/dbgen"
 )
 
 // homeSampleSize is the number of random games shown in the backlog and wishlist sections of the home page.

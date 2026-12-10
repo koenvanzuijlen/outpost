@@ -6,9 +6,9 @@ import (
 	"slices"
 	"time"
 
-	"github.com/koenvanzuijlen/outpost/internal/database"
-	"github.com/koenvanzuijlen/outpost/internal/database/dbgen"
-	"github.com/koenvanzuijlen/outpost/internal/igdb"
+	"github.com/koenvanzuijlen/plank/internal/database"
+	"github.com/koenvanzuijlen/plank/internal/database/dbgen"
+	"github.com/koenvanzuijlen/plank/internal/igdb"
 )
 
 // libraryPage represents the data needed to render the library page: the filtered and sorted entries, whether the

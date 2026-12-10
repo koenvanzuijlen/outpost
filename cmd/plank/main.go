@@ -1,4 +1,4 @@
-// Command outpost runs the Outpost game-tracking server.
+// Command plank runs the Plank game-tracking server.
 package main
 
 import (
@@ -19,12 +19,12 @@ import (
 	_ "time/tzdata"
 
 	"github.com/adhocore/gronx"
-	"github.com/koenvanzuijlen/outpost/internal/database"
-	"github.com/koenvanzuijlen/outpost/internal/igdb"
-	"github.com/koenvanzuijlen/outpost/internal/server"
+	"github.com/koenvanzuijlen/plank/internal/database"
+	"github.com/koenvanzuijlen/plank/internal/igdb"
+	"github.com/koenvanzuijlen/plank/internal/server"
 )
 
-// version is the release version of Outpost, for example "1.0.0". The build sets it with
+// version is the release version of Plank, for example "1.0.0". The build sets it with
 // -ldflags "-X main.version=…". A build without that flag reports "dev".
 var version = "dev"
 
@@ -52,14 +52,14 @@ func main() {
 	}
 }
 
-// run starts the Outpost server and handles graceful shutdown.
+// run starts the Plank server and handles graceful shutdown.
 func run(logger *slog.Logger) error {
-	logger.Info("Starting Outpost", "version", version)
+	logger.Info("Starting Plank", "version", version)
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	dbPath := envOrDefault("DATABASE_PATH", "outpost.db")
+	dbPath := envOrDefault("DATABASE_PATH", "plank.db")
 	store, err := database.Open(ctx, logger, dbPath)
 	if err != nil {
 		return fmt.Errorf("open database: %w", err)

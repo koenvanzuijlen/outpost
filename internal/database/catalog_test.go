@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/koenvanzuijlen/outpost/internal/database/dbgen"
+	"github.com/koenvanzuijlen/plank/internal/database/dbgen"
 )
 
 func TestSaveGame(t *testing.T) {

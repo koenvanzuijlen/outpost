@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/koenvanzuijlen/outpost/internal/database/dbgen"
+	"github.com/koenvanzuijlen/plank/internal/database/dbgen"
 )
 
 // ErrPlaythroughNotFound is returned when a playthrough doesn't exist or doesn't belong to the given game.

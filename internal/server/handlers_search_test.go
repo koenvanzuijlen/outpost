@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/koenvanzuijlen/outpost/internal/igdb"
+	"github.com/koenvanzuijlen/plank/internal/igdb"
 )
 
 // searchTestGames returns n games with the IDs 1001 to 1000+n, in that order.

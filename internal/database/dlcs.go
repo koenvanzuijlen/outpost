@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/koenvanzuijlen/outpost/internal/database/dbgen"
-	"github.com/koenvanzuijlen/outpost/internal/igdb"
+	"github.com/koenvanzuijlen/plank/internal/database/dbgen"
+	"github.com/koenvanzuijlen/plank/internal/igdb"
 )
 
 // ErrDLCNotFound is returned when a game isn't a DLC of the given parent game.

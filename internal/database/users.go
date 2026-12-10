@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/koenvanzuijlen/outpost/internal/database/dbgen"
+	"github.com/koenvanzuijlen/plank/internal/database/dbgen"
 )
 
 // setupUserID is the user that the first migration seeds. The setup turns this user into the first admin,

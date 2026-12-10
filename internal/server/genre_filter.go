@@ -4,7 +4,7 @@ import (
 	"slices"
 	"strconv"
 
-	"github.com/koenvanzuijlen/outpost/internal/database/dbgen"
+	"github.com/koenvanzuijlen/plank/internal/database/dbgen"
 )
 
 // parseGenreID returns the genre IGDB ID in value, the query value genre. An empty value gives 0, which means all

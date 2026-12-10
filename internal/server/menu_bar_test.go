@@ -34,6 +34,7 @@ func TestMenuBar(t *testing.T) {
 			t.Fatalf("GET /sign-in status = %d, want %d", w.Code, http.StatusOK)
 		}
 		assertBodyContains(t, w, `class="menu-bar__brand"`)
+		assertBodyContains(t, w, `<span class="visually-hidden">Plank</span>`)
 		assertBodyNotContains(t, w, `href="/library"`)
 		assertBodyNotContains(t, w, `class="search-form"`)
 	})

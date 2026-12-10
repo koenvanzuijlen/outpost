@@ -34,7 +34,7 @@ type Cover struct {
 	URL string `json:"url"`
 }
 
-// NamedItem is an IGDB record that Outpost uses only by its ID and its name, such as a platform, a genre, a theme, a
+// NamedItem is an IGDB record that Plank uses only by its ID and its name, such as a platform, a genre, a theme, a
 // game mode, a company, a series or a franchise.
 type NamedItem struct {
 	ID   int    `json:"id"`
@@ -42,7 +42,7 @@ type NamedItem struct {
 }
 
 // InvolvedCompany is a company that worked on a game, with its roles. IGDB has more roles than developer and
-// publisher; Outpost uses only these two.
+// publisher; Plank uses only these two.
 type InvolvedCompany struct {
 	Company   NamedItem `json:"company"`
 	Developer bool      `json:"developer"`

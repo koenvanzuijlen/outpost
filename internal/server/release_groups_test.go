@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/koenvanzuijlen/outpost/internal/database/dbgen"
+	"github.com/koenvanzuijlen/plank/internal/database/dbgen"
 )
 
 // releaseDateCases are the release dates that TestReleaseDateLabel and TestReleaseDateTime share. Each case has the

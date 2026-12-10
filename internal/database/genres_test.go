@@ -4,7 +4,7 @@ import (
 	"maps"
 	"testing"
 
-	"github.com/koenvanzuijlen/outpost/internal/database/dbgen"
+	"github.com/koenvanzuijlen/plank/internal/database/dbgen"
 )
 
 func TestGameIDsWithGenre(t *testing.T) {

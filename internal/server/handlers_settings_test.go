@@ -4,8 +4,8 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/koenvanzuijlen/outpost/internal/auth"
-	"github.com/koenvanzuijlen/outpost/internal/database"
+	"github.com/koenvanzuijlen/plank/internal/auth"
+	"github.com/koenvanzuijlen/plank/internal/database"
 )
 
 // TestHandleSettingsSaved checks which success message each settings page shows for the saved query value. A message

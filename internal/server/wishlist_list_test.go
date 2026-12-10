@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/koenvanzuijlen/outpost/internal/database/dbgen"
+	"github.com/koenvanzuijlen/plank/internal/database/dbgen"
 )
 
 // wishlistRowBuilder returns a function that builds wishlist rows with IGDB IDs counting up from 1.

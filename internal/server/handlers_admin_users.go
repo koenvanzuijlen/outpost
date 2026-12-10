@@ -4,8 +4,8 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/koenvanzuijlen/outpost/internal/auth"
-	"github.com/koenvanzuijlen/outpost/internal/database"
+	"github.com/koenvanzuijlen/plank/internal/auth"
+	"github.com/koenvanzuijlen/plank/internal/database"
 )
 
 // adminUsersPage is the data for adminUsersView. Users are all users, sorted by username. SelfID is the ID of the

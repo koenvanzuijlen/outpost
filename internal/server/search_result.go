@@ -1,8 +1,8 @@
 package server
 
 import (
-	"github.com/koenvanzuijlen/outpost/internal/database"
-	"github.com/koenvanzuijlen/outpost/internal/igdb"
+	"github.com/koenvanzuijlen/plank/internal/database"
+	"github.com/koenvanzuijlen/plank/internal/igdb"
 )
 
 // searchResult is one result of the search page: the game from IGDB and the state of the game for the user.

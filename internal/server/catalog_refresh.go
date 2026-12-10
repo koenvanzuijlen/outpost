@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/koenvanzuijlen/outpost/internal/database"
+	"github.com/koenvanzuijlen/plank/internal/database"
 )
 
 // RefreshCatalog deletes the unused games from the catalog, then refreshes every other game from IGDB, with its

@@ -1,4 +1,4 @@
-// Package server implements Outpost's HTTP layer: routing, request handlers, and response rendering. It also runs the
+// Package server implements Plank's HTTP layer: routing, request handlers, and response rendering. It also runs the
 // background tasks, such as the refresh of the game data.
 package server
 
@@ -8,8 +8,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/koenvanzuijlen/outpost/internal/database"
-	"github.com/koenvanzuijlen/outpost/internal/igdb"
+	"github.com/koenvanzuijlen/plank/internal/database"
+	"github.com/koenvanzuijlen/plank/internal/igdb"
 )
 
 // IGDBClient is the subset of the IGDB API the server uses. *igdb.Client implements it.

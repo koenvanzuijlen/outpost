@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strconv"
 
-	"github.com/koenvanzuijlen/outpost/internal/database/dbgen"
+	"github.com/koenvanzuijlen/plank/internal/database/dbgen"
 )
 
 // wishlistSort is the type for sorting the wishlist.

@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/koenvanzuijlen/outpost/internal/database/dbgen"
+	"github.com/koenvanzuijlen/plank/internal/database/dbgen"
 )
 
 // CatalogItems holds the full IGDB lists of genres, themes, game modes and platforms, as SaveCatalogItems saves them.

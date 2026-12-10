@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/koenvanzuijlen/outpost/internal/database/dbgen"
+	"github.com/koenvanzuijlen/plank/internal/database/dbgen"
 )
 
 // TaskRunStatus is the result of a task run, stored as text in task_runs.status.
@@ -19,7 +19,7 @@ const (
 	TaskRunStatusSucceeded TaskRunStatus = "succeeded"
 	// TaskRunStatusFailed means that the run ended with an error; the log has it.
 	TaskRunStatusFailed TaskRunStatus = "failed"
-	// TaskRunStatusInterrupted means that Outpost stopped before the run ended.
+	// TaskRunStatusInterrupted means that Plank stopped before the run ended.
 	TaskRunStatusInterrupted TaskRunStatus = "interrupted"
 )
 
@@ -65,7 +65,7 @@ func (s *Store) FinishTaskRun(ctx context.Context, task string, status TaskRunSt
 }
 
 // InterruptTaskRuns marks every run that is still running as interrupted. Call it at startup, before any task runs: a
-// run that was running when Outpost stopped never stores its end.
+// run that was running when Plank stopped never stores its end.
 func (s *Store) InterruptTaskRuns(ctx context.Context) error {
 	err := s.queries.InterruptTaskRuns(ctx, dbgen.InterruptTaskRunsParams{
 		InterruptedStatus: string(TaskRunStatusInterrupted),

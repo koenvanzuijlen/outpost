@@ -1,4 +1,4 @@
-module github.com/koenvanzuijlen/outpost
+module github.com/koenvanzuijlen/plank
 
 go 1.27.4
 

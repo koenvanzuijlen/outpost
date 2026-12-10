@@ -40,7 +40,7 @@ func setupView(page setupPage) templ.Component {
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<section class=\"centered-column\"><h1>Set up Outpost</h1><p class=\"text-muted\">Create the admin account. Your library and wishlist stay with this account.</p><form class=\"stacked-form\" method=\"post\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<section class=\"centered-column\"><h1>Set up Plank</h1><p class=\"text-muted\">Create the admin account. Your library and wishlist stay with this account.</p><form class=\"stacked-form\" method=\"post\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

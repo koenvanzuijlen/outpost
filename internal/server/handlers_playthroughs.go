@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/koenvanzuijlen/outpost/internal/database"
+	"github.com/koenvanzuijlen/plank/internal/database"
 )
 
 // handleStartPlaythrough starts a playthrough of a library game. It reads path value igdbID and form values name and

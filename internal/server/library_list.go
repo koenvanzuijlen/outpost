@@ -7,7 +7,7 @@ import (
 	"slices"
 	"strconv"
 
-	"github.com/koenvanzuijlen/outpost/internal/database"
+	"github.com/koenvanzuijlen/plank/internal/database"
 )
 
 // librarySort is the type for sorting the library.

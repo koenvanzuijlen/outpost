@@ -3,8 +3,8 @@ package server
 import (
 	"net/http"
 
-	"github.com/koenvanzuijlen/outpost/internal/database/dbgen"
-	"github.com/koenvanzuijlen/outpost/internal/igdb"
+	"github.com/koenvanzuijlen/plank/internal/database/dbgen"
+	"github.com/koenvanzuijlen/plank/internal/igdb"
 )
 
 // searchState is the state of the search page: no query yet, no results, results, or a failed search.

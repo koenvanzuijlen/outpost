@@ -3,7 +3,7 @@ package server
 import (
 	"testing"
 
-	"github.com/koenvanzuijlen/outpost/internal/database"
+	"github.com/koenvanzuijlen/plank/internal/database"
 )
 
 // TestGameStatusIconFiles checks that every status has an icon file.

@@ -6,7 +6,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/koenvanzuijlen/outpost/internal/database/dbgen"
+	"github.com/koenvanzuijlen/plank/internal/database/dbgen"
 )
 
 // ErrPlatformNotFound is returned when a platform isn't in the catalog.

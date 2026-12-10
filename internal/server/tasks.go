@@ -8,7 +8,7 @@ import (
 	"time"
 
 	"github.com/adhocore/gronx"
-	"github.com/koenvanzuijlen/outpost/internal/database"
+	"github.com/koenvanzuijlen/plank/internal/database"
 )
 
 // The names of the tasks. A name is the stable ID of a task in URLs and in the database.
@@ -20,7 +20,7 @@ const (
 	taskRefreshCatalogItems = "refresh-catalog-items"
 )
 
-// task is a job that Outpost runs in the background, on its schedule or on request. Name is the stable ID in URLs
+// task is a job that Plank runs in the background, on its schedule or on request. Name is the stable ID in URLs
 // and in the database. Label and Description are the text of the tasks page. Schedule is a cron expression; an empty
 // Schedule means that the task runs only on request. RunAtStart runs the task once when RunTasks starts, before the
 // first wait for the schedule. runNow receives the requests to run the task now.
@@ -78,7 +78,7 @@ func runOnSchedule(ctx context.Context, schedule string, now func() time.Time, r
 }
 
 // RunTasks runs every task on its schedule and on request (startTask), until ctx ends. It first marks the runs that
-// were still running when Outpost stopped as interrupted. Then it runs each task with RunAtStart once. It returns
+// were still running when Plank stopped as interrupted. Then it runs each task with RunAtStart once. It returns
 // when every task has stopped.
 func (server *Server) RunTasks(ctx context.Context) {
 	err := server.store.InterruptTaskRuns(ctx)

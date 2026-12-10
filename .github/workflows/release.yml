@@ -47,7 +47,7 @@ jobs:
       - uses: docker/metadata-action@v6
         id: docker_metadata
         with:
-          images: ${{ vars.DOCKERHUB_USERNAME }}/outpost
+          images: ${{ vars.DOCKERHUB_USERNAME }}/plank
           tags: |
             type=semver,pattern={{version}},value=${{ needs.release.outputs.tag_name }}
             type=semver,pattern={{major}}.{{minor}},value=${{ needs.release.outputs.tag_name }}
