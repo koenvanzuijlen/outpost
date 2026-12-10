@@ -1,5 +1,29 @@
 # Changelog
 
+## [2.0.0](https://github.com/koenvanzuijlen/plank/compare/v1.2.0...v2.0.0) (2026-12-10)
+
+
+### ⚠ BREAKING CHANGES
+
+* rename Outpost to Plank, with a new logo ([#88](https://github.com/koenvanzuijlen/plank/issues/88))
+
+### Features
+
+* **admin:** fetch all genres, themes, game modes and platforms from IGDB ([#86](https://github.com/koenvanzuijlen/plank/issues/86)) ([7a070ae](https://github.com/koenvanzuijlen/plank/commit/7a070aedb112fa4f9c45fc6bdfb001fe0df3776f))
+* **admin:** show the background tasks on an admin page ([#81](https://github.com/koenvanzuijlen/plank/issues/81)) ([db05140](https://github.com/koenvanzuijlen/plank/commit/db051401b41be8d26b25c595ddb09027d4334db4))
+* **game:** delete unused games from the catalog before each refresh ([#79](https://github.com/koenvanzuijlen/plank/issues/79)) ([bfed18e](https://github.com/koenvanzuijlen/plank/commit/bfed18e95980b32bcbeef2092b4d3554fa31789e))
+* **game:** refresh the game data from IGDB on a schedule ([#75](https://github.com/koenvanzuijlen/plank/issues/75)) ([688ba70](https://github.com/koenvanzuijlen/plank/commit/688ba70f2cac13ee9e8f692af2ce6093f26b7055))
+* **game:** show the genres of a game on the game page ([#83](https://github.com/koenvanzuijlen/plank/issues/83)) ([1c964a9](https://github.com/koenvanzuijlen/plank/commit/1c964a965d41f1916eb24e24365b6d445df72161))
+* **game:** show the release date of each platform on the game page ([#85](https://github.com/koenvanzuijlen/plank/issues/85)) ([51176c4](https://github.com/koenvanzuijlen/plank/commit/51176c4e3ff224a7a750acb17626c917845ca51f))
+* **game:** show the themes, game modes, companies, series and franchises of a game ([#84](https://github.com/koenvanzuijlen/plank/issues/84)) ([be20afc](https://github.com/koenvanzuijlen/plank/commit/be20afcdd7d25e75353609ed1e32c492e1ce11f8))
+* **library:** filter the library and the wishlist by genre ([#87](https://github.com/koenvanzuijlen/plank/issues/87)) ([dd1a547](https://github.com/koenvanzuijlen/plank/commit/dd1a547d48cd280004d97d804e07f67a10ffa75e))
+* rename Outpost to Plank, with a new logo ([#88](https://github.com/koenvanzuijlen/plank/issues/88)) ([128c1cc](https://github.com/koenvanzuijlen/plank/commit/128c1cca26c38ecd5bac60ec2b518195e7cfdc44))
+
+
+### Dependencies
+
+* bump the go-dependencies group across 1 directory with 3 updates ([#89](https://github.com/koenvanzuijlen/plank/issues/89)) ([9a44d18](https://github.com/koenvanzuijlen/plank/commit/9a44d186e41481b4673a3a175d698fbab785410b))
+
 ## [1.2.0](https://github.com/koenvanzuijlen/outpost/compare/v1.1.0...v1.2.0) (2026-11-30)
 
 
