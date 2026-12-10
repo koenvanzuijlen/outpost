@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/koenvanzuijlen/outpost/internal/database"
-	"github.com/koenvanzuijlen/outpost/internal/database/dbgen"
+	"github.com/koenvanzuijlen/plank/internal/database"
+	"github.com/koenvanzuijlen/plank/internal/database/dbgen"
 )
 
 // exportFormatVersion is the version of the export file format. It changes when a change to the format can break a

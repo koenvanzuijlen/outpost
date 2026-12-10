@@ -8,8 +8,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/koenvanzuijlen/outpost/internal/database"
-	"github.com/koenvanzuijlen/outpost/internal/igdb"
+	"github.com/koenvanzuijlen/plank/internal/database"
+	"github.com/koenvanzuijlen/plank/internal/igdb"
 )
 
 // IGDBClient is the subset of the IGDB API the server uses. *igdb.Client implements it.

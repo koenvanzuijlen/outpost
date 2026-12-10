@@ -7,7 +7,7 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/koenvanzuijlen/outpost/internal/database/dbgen"
+	"github.com/koenvanzuijlen/plank/internal/database/dbgen"
 )
 
 // TestRunOnSchedule checks that runOnSchedule calls the job at each time of the schedule and not before, and returns

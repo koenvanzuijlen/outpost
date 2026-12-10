@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"strconv"
 
-	"github.com/koenvanzuijlen/outpost/internal/database"
+	"github.com/koenvanzuijlen/plank/internal/database"
 )
 
 // handleAddOwnedCopy adds a copy of a library game on another platform. It reads path value igdbID and form value

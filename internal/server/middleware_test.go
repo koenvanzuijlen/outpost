@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/koenvanzuijlen/outpost/internal/auth"
+	"github.com/koenvanzuijlen/plank/internal/auth"
 )
 
 func TestChainMiddleware(t *testing.T) {

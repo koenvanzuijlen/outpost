@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/koenvanzuijlen/outpost/internal/database/dbgen"
+	"github.com/koenvanzuijlen/plank/internal/database/dbgen"
 )
 
 // TaskRunStatus is the result of a task run, stored as text in task_runs.status.

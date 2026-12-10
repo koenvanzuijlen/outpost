@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/koenvanzuijlen/outpost/internal/database/dbgen"
+	"github.com/koenvanzuijlen/plank/internal/database/dbgen"
 )
 
 // UserGameState is the relation of a user with one game. The zero value means that the game is neither in the

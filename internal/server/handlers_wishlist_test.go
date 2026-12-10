@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/koenvanzuijlen/outpost/internal/igdb"
+	"github.com/koenvanzuijlen/plank/internal/igdb"
 )
 
 // addTwoWishlistGames adds The Witcher 3 (1942, released 2015) and The Witcher IV (194662, released 2029) to the

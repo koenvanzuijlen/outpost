@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/koenvanzuijlen/outpost/internal/database"
+	"github.com/koenvanzuijlen/plank/internal/database"
 )
 
 // TestUserLocation checks that a user without a time zone, or with a name that does not load, gets the server time

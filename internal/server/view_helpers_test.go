@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/koenvanzuijlen/outpost/internal/database"
-	"github.com/koenvanzuijlen/outpost/internal/database/dbgen"
+	"github.com/koenvanzuijlen/plank/internal/database"
+	"github.com/koenvanzuijlen/plank/internal/database/dbgen"
 )
 
 // TestGameCountLabel checks the singular and the plural of the game count of a list.

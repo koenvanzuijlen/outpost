@@ -8,15 +8,15 @@ _.path = ["{{config_root}}/node_modules/.bin"]
 
 [tasks.build]
 description = "Build the binary"
-run = "go build -o outpost ./cmd/outpost"
+run = "go build -o plank ./cmd/plank"
 
 [tasks.start]
 description = "Run the server"
-run = "go run ./cmd/outpost"
+run = "go run ./cmd/plank"
 
 [tasks.start-fresh]
 description = "Delete the database and run the server"
-run = ['rm -f "${DATABASE_PATH:-outpost.db}"*', "go run ./cmd/outpost"]
+run = ['rm -f "${DATABASE_PATH:-outpost.db}"*', "go run ./cmd/plank"]
 
 [tasks.test]
 description = "Run all tests with the race detector"

@@ -8,7 +8,7 @@ import (
 	"time"
 
 	"github.com/adhocore/gronx"
-	"github.com/koenvanzuijlen/outpost/internal/database"
+	"github.com/koenvanzuijlen/plank/internal/database"
 )
 
 // The names of the tasks. A name is the stable ID of a task in URLs and in the database.

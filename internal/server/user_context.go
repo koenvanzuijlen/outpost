@@ -4,7 +4,7 @@ import (
 	"context"
 	"net/http"
 
-	"github.com/koenvanzuijlen/outpost/internal/database"
+	"github.com/koenvanzuijlen/plank/internal/database"
 )
 
 // userContextKey is the context key of the signed-in user. The type is unexported, so no other package can use it.

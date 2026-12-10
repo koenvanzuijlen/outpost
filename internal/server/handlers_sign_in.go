@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"sync"
 
-	"github.com/koenvanzuijlen/outpost/internal/auth"
-	"github.com/koenvanzuijlen/outpost/internal/database"
+	"github.com/koenvanzuijlen/plank/internal/auth"
+	"github.com/koenvanzuijlen/plank/internal/database"
 )
 
 // setupPage is the data for setupView: the submitted username and the message of a failed attempt.

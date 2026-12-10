@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/koenvanzuijlen/outpost/internal/database/dbgen"
-	"github.com/koenvanzuijlen/outpost/internal/igdb"
+	"github.com/koenvanzuijlen/plank/internal/database/dbgen"
+	"github.com/koenvanzuijlen/plank/internal/igdb"
 )
 
 // newCatalogItemsIGDB returns a fake IGDB client with two genres, one theme, one game mode and one platform.

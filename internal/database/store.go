@@ -3,7 +3,7 @@ package database
 import (
 	"database/sql"
 
-	"github.com/koenvanzuijlen/outpost/internal/database/dbgen"
+	"github.com/koenvanzuijlen/plank/internal/database/dbgen"
 )
 
 // Store is the application's access to the database. Get one from Open.

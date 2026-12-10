@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/koenvanzuijlen/outpost/internal/database/dbgen"
+	"github.com/koenvanzuijlen/plank/internal/database/dbgen"
 )
 
 // ErrAlreadyAdded is returned when wishlisting a game that is already in the library or on the wishlist.

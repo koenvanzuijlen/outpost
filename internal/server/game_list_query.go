@@ -5,7 +5,7 @@ import (
 	"net/url"
 	"slices"
 
-	"github.com/koenvanzuijlen/outpost/internal/database/dbgen"
+	"github.com/koenvanzuijlen/plank/internal/database/dbgen"
 )
 
 // gameListSort is the type for sorting the games of a list.

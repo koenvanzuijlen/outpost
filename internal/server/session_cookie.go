@@ -7,8 +7,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/koenvanzuijlen/outpost/internal/auth"
-	"github.com/koenvanzuijlen/outpost/internal/database"
+	"github.com/koenvanzuijlen/plank/internal/auth"
+	"github.com/koenvanzuijlen/plank/internal/database"
 )
 
 // sessionCookieName is the name of the cookie that holds the session token.

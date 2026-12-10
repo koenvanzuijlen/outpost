@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/koenvanzuijlen/outpost/internal/auth"
-	"github.com/koenvanzuijlen/outpost/internal/database"
+	"github.com/koenvanzuijlen/plank/internal/auth"
+	"github.com/koenvanzuijlen/plank/internal/database"
 )
 
 // TestHandleCreateUser checks which users the admin can create, and that a created user has the role of the form.

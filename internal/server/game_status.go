@@ -3,7 +3,7 @@ package server
 import (
 	"strings"
 
-	"github.com/koenvanzuijlen/outpost/internal/database"
+	"github.com/koenvanzuijlen/plank/internal/database"
 )
 
 // gameStatusIcon returns the name of the Lucide icon for status. It returns an empty string for an unknown status.

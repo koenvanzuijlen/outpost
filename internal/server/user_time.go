@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/koenvanzuijlen/outpost/internal/database"
+	"github.com/koenvanzuijlen/plank/internal/database"
 )
 
 // userLocation returns the time zone of user. It returns the time zone of the server if the user has none, or if the

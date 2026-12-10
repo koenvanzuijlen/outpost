@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/koenvanzuijlen/outpost/internal/database/dbgen"
+	"github.com/koenvanzuijlen/plank/internal/database/dbgen"
 )
 
 // SessionLifetime is how long a session stays valid after it was created or last renewed.

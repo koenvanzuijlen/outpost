@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/koenvanzuijlen/outpost/internal/database/dbgen"
+	"github.com/koenvanzuijlen/plank/internal/database/dbgen"
 )
 
 // setupGameOnPCAndPS4 puts game 100 in user 1's library owned on PC, released on PC (6) and PS4 (48) only.

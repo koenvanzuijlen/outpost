@@ -1,4 +1,4 @@
-// Command outpost runs the Outpost game-tracking server.
+// Command plank runs the Plank game-tracking server.
 package main
 
 import (
@@ -19,9 +19,9 @@ import (
 	_ "time/tzdata"
 
 	"github.com/adhocore/gronx"
-	"github.com/koenvanzuijlen/outpost/internal/database"
-	"github.com/koenvanzuijlen/outpost/internal/igdb"
-	"github.com/koenvanzuijlen/outpost/internal/server"
+	"github.com/koenvanzuijlen/plank/internal/database"
+	"github.com/koenvanzuijlen/plank/internal/igdb"
+	"github.com/koenvanzuijlen/plank/internal/server"
 )
 
 // version is the release version of Outpost, for example "1.0.0". The build sets it with

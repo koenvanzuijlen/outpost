@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/koenvanzuijlen/outpost/internal/database/dbgen"
+	"github.com/koenvanzuijlen/plank/internal/database/dbgen"
 )
 
 // CatalogGame is a game as the catalog caches it: the game, the platforms it is released on, its genres, themes and

@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/koenvanzuijlen/outpost/internal/igdb"
+	"github.com/koenvanzuijlen/plank/internal/igdb"
 )
 
 func TestGetGameOwned(t *testing.T) {

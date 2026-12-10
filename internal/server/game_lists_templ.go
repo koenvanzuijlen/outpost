@@ -9,7 +9,7 @@ package server
 import "github.com/a-h/templ"
 import templruntime "github.com/a-h/templ/runtime"
 
-import "github.com/koenvanzuijlen/outpost/internal/database"
+import "github.com/koenvanzuijlen/plank/internal/database"
 
 // gameListsView renders the overview of the lists: one card per list, and the form that creates a list.
 func gameListsView(page gameListsPage) templ.Component {

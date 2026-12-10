@@ -3,8 +3,8 @@ package server
 import (
 	"testing"
 
-	"github.com/koenvanzuijlen/outpost/internal/database"
-	"github.com/koenvanzuijlen/outpost/internal/igdb"
+	"github.com/koenvanzuijlen/plank/internal/database"
+	"github.com/koenvanzuijlen/plank/internal/igdb"
 )
 
 // TestSearchResultCan checks which add forms change something for each state of a game.

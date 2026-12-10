@@ -9,7 +9,7 @@ package server
 import "github.com/a-h/templ"
 import templruntime "github.com/a-h/templ/runtime"
 
-import "github.com/koenvanzuijlen/outpost/internal/database"
+import "github.com/koenvanzuijlen/plank/internal/database"
 
 // gameStatusBadge shows status as a badge in the color of the status, with the status label as its text. See
 // gameStatusBadgeWithLabel.

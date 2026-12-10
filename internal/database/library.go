@@ -9,8 +9,8 @@ import (
 	"slices"
 	"time"
 
-	"github.com/koenvanzuijlen/outpost/internal/database/dbgen"
-	"github.com/koenvanzuijlen/outpost/internal/igdb"
+	"github.com/koenvanzuijlen/plank/internal/database/dbgen"
+	"github.com/koenvanzuijlen/plank/internal/igdb"
 )
 
 // ErrUserGameNotFound is returned when a game is not in the user's library or wishlist, or when an action needs a

@@ -9,7 +9,7 @@ package server
 import "github.com/a-h/templ"
 import templruntime "github.com/a-h/templ/runtime"
 
-import "github.com/koenvanzuijlen/outpost/internal/database"
+import "github.com/koenvanzuijlen/plank/internal/database"
 
 // settingsPreferencesView is the preferences page of the settings: the theme and the time zone. Each section shows the
 // message of its failed change.

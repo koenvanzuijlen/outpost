@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/koenvanzuijlen/outpost/internal/database/dbgen"
+	"github.com/koenvanzuijlen/plank/internal/database/dbgen"
 )
 
 // ErrAlreadyOwnedOnPlatform is returned when adding a copy on a platform the game is already owned on.

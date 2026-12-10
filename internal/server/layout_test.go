@@ -3,7 +3,7 @@ package server
 import (
 	"testing"
 
-	"github.com/koenvanzuijlen/outpost/internal/database"
+	"github.com/koenvanzuijlen/plank/internal/database"
 )
 
 // TestLayoutTheme checks the data-theme attribute of the html element. A signed-in user gets the stored theme on every
