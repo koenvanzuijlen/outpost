@@ -12,10 +12,10 @@ tool (
 
 require (
 	github.com/a-h/templ v0.3.1118
-	github.com/adhocore/gronx v1.20.14
+	github.com/adhocore/gronx v1.20.15
 	github.com/pressly/goose/v3 v3.30.2
-	golang.org/x/crypto v0.59.0
-	modernc.org/sqlite v1.63.0
+	golang.org/x/crypto v0.60.0
+	modernc.org/sqlite v1.64.0
 )
 
 require (
@@ -294,7 +294,7 @@ require (
 	golang.org/x/exp v0.0.0-20261109185158-a52e3aef5920 // indirect
 	golang.org/x/exp/typeparams v0.0.0-20260811152304-ee035b5b010f // indirect
 	golang.org/x/mod v0.43.0 // indirect
-	golang.org/x/net v0.62.0 // indirect
+	golang.org/x/net v0.63.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.50.0 // indirect
 	golang.org/x/telemetry v0.0.0-20261010193011-f71dc92da45e // indirect
