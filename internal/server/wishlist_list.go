@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"net/url"
 	"slices"
+	"strconv"
 
 	"github.com/koenvanzuijlen/outpost/internal/database/dbgen"
 )
@@ -58,15 +59,20 @@ func wishlistSortOptions() []wishlistSortOption {
 	}
 }
 
-// wishlistQuery holds the query values of the wishlist page: the sort and the sort order.
+// wishlistQuery holds the query values of the wishlist page: the genre IGDB ID (0 for all genres), the sort and the
+// sort order.
 type wishlistQuery struct {
+	Genre int64
 	Sort  wishlistSort
 	Order sortOrder
 }
 
-// URL returns the wishlist page URL for q.
+// URL returns the wishlist page URL for q. A query without a genre has no genre value.
 func (q wishlistQuery) URL() string {
 	values := url.Values{}
+	if q.Genre != 0 {
+		values.Set("genre", strconv.FormatInt(q.Genre, 10))
+	}
 	values.Set("sort", string(q.Sort))
 	values.Set("order", string(q.Order))
 	return "/wishlist?" + values.Encode()

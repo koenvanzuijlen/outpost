@@ -5,6 +5,8 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"github.com/koenvanzuijlen/outpost/internal/igdb"
 )
 
 // addTwoWishlistGames adds The Witcher 3 (1942, released 2015) and The Witcher IV (194662, released 2029) to the
@@ -53,6 +55,8 @@ func TestHandleWishlistInvalidQuery(t *testing.T) {
 	}{
 		{"invalid sort", "/wishlist?sort=bogus"},
 		{"invalid order", "/wishlist?order=bogus"},
+		{"invalid genre", "/wishlist?genre=abc"},
+		{"unknown genre", "/wishlist?genre=99"},
 	}
 
 	for _, tt := range tests {
@@ -63,6 +67,44 @@ func TestHandleWishlistInvalidQuery(t *testing.T) {
 
 			if w.Code != http.StatusBadRequest {
 				t.Errorf("status = %d, want %d", w.Code, http.StatusBadRequest)
+			}
+		})
+	}
+}
+
+func TestHandleWishlistFiltersByGenre(t *testing.T) {
+	server := newTestServer(t)
+	fake := wishlistTestGame(t, server)
+	fake.game = igdb.Game{ID: 2000, Name: "No Genre Game"}
+	if w := postForm(t, server, "/games/2000/wishlist", ""); w.Code != http.StatusSeeOther {
+		t.Fatalf("wishlist status = %d, want %d", w.Code, http.StatusSeeOther)
+	}
+
+	const (
+		witcher = `href="/games/1942"`
+		noGenre = `href="/games/2000"`
+	)
+	tests := []struct {
+		path    string
+		want    []string
+		wantNot []string
+	}{
+		{"/wishlist", []string{witcher, noGenre, "All genres"}, nil},
+		{
+			"/wishlist?genre=12",
+			[]string{witcher, `<option value="12" selected>`, `href="/wishlist?genre=12&amp;order=desc&amp;sort=released"`},
+			[]string{noGenre},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.path, func(t *testing.T) {
+			w := getPage(t, server, tt.path)
+			for _, want := range tt.want {
+				assertBodyContains(t, w, want)
+			}
+			for _, unwanted := range tt.wantNot {
+				assertBodyNotContains(t, w, unwanted)
 			}
 		})
 	}

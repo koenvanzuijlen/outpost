@@ -1,12 +1,13 @@
 package server
 
-// wishlistView renders the wishlist page: the sort form and all wishlisted games.
+// wishlistView renders the wishlist page: the genre select, the sort form and the matching wishlisted games.
 templ wishlistView(page wishlistPage) {
 	@layout("") {
 		<h1>Wishlist</h1>
 		<a href="/">Back to home</a>
 		<div class="list-controls">
 			<form class="sort-form" method="get" action="/wishlist">
+				@genreSelect(page.Genres, page.Genre)
 				<label class="field field--inline">
 					Sort by
 					<select class="input input--small" name="sort" data-auto-submit>
