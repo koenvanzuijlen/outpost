@@ -265,6 +265,15 @@
     mask-size: contain;
   }
 
+  /* On a narrow screen, the round logo takes less space than the wordmark. */
+  @media (max-width: 40rem) {
+    .menu-bar__logo {
+      aspect-ratio: 1;
+      -webkit-mask-image: url("/static/images/logo-round.svg");
+      mask-image: url("/static/images/logo-round.svg");
+    }
+  }
+
   /* The auto margin moves the account menu to the right end of the bar. */
   .menu-bar__account {
     margin-inline-start: auto;

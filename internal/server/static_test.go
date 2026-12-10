@@ -17,6 +17,7 @@ func TestStaticFiles(t *testing.T) {
 	}{
 		{"existing file", "/static/css/app.css", http.StatusOK, "public, max-age=3600"},
 		{"script", "/static/js/app.js", http.StatusOK, "public, max-age=3600"},
+		{"round logo", "/static/images/logo-round.svg", http.StatusOK, "public, max-age=3600"},
 		{"unknown file", "/static/missing.txt", http.StatusNotFound, ""},
 		{"directory", "/static/", http.StatusNotFound, ""},
 	}
