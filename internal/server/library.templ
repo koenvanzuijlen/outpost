@@ -2,9 +2,9 @@ package server
 
 import "strconv"
 
-// libraryView renders the library page: a toggle link for each status, the sort form, and the matching games. In
-// select mode, the games are checkboxes in the mass edit form, with a status picker, a list select (when the user has
-// lists), Apply and Cancel in a bar at the bottom of the window.
+// libraryView renders the library page: a toggle link for each status, the genre select, the sort form, and the
+// matching games. In select mode, the games are checkboxes in the mass edit form, with a status picker, a list select
+// (when the user has lists), Apply and Cancel in a bar at the bottom of the window.
 templ libraryView(page libraryPage) {
 	@layout("") {
 		<h1>Library</h1>
@@ -32,6 +32,15 @@ templ libraryView(page libraryPage) {
 				for _, status := range page.Statuses {
 					<input type="hidden" name="status" value={ string(status) }/>
 				}
+				<label class="field field--inline">
+					Genre
+					<select class="input input--small" name="genre" data-auto-submit>
+						<option value="" selected?={ page.Genre == 0 }>All genres</option>
+						for _, genre := range page.Genres {
+							<option value={ strconv.FormatInt(genre.IgdbID, 10) } selected?={ genre.IgdbID == page.Genre }>{ genre.Name }</option>
+						}
+					</select>
+				</label>
 				<label class="field field--inline">
 					Sort by
 					<select class="input input--small" name="sort" data-auto-submit>

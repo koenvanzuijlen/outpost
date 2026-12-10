@@ -314,6 +314,8 @@ func TestHandleLibraryInvalidQuery(t *testing.T) {
 		{"one invalid status", "/library?status=backlog&status=bogus"},
 		{"invalid order", "/library?order=bogus"},
 		{"invalid select", "/library?select=yes"},
+		{"invalid genre", "/library?genre=abc"},
+		{"unknown genre", "/library?genre=99"},
 	}
 
 	for _, tt := range tests {
@@ -327,6 +329,49 @@ func TestHandleLibraryInvalidQuery(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestHandleLibraryFiltersByGenre(t *testing.T) {
+	server := newTestServer(t)
+	fake := addTestGame(t, server)
+	fake.game = igdb.Game{ID: 2000, Name: "No Genre Game", Platforms: []igdb.NamedItem{{ID: 6, Name: "PC (Microsoft Windows)"}}}
+	if w := postForm(t, server, "/games/2000/library", "platform_id=6"); w.Code != http.StatusSeeOther {
+		t.Fatalf("add to library status = %d, want %d", w.Code, http.StatusSeeOther)
+	}
+
+	const (
+		witcher = `href="/games/1942"`
+		noGenre = `href="/games/2000"`
+	)
+	tests := []struct {
+		path    string
+		want    []string
+		wantNot []string
+	}{
+		{"/library", []string{witcher, noGenre, "All genres"}, nil},
+		{"/library?genre=12", []string{witcher, `<option value="12" selected>`}, []string{noGenre}},
+		{"/library?genre=12&status=shelved", nil, []string{witcher, noGenre}},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.path, func(t *testing.T) {
+			w := getPage(t, server, tt.path)
+			for _, want := range tt.want {
+				assertBodyContains(t, w, want)
+			}
+			for _, unwanted := range tt.wantNot {
+				assertBodyNotContains(t, w, unwanted)
+			}
+		})
+	}
+}
+
+func TestHandleLibraryKeepsGenre(t *testing.T) {
+	server := newTestServer(t)
+	addTestGame(t, server)
+
+	w := getPage(t, server, "/library?genre=12")
+	assertBodyContains(t, w, `/library?genre=12&amp;order=asc&amp;sort=title&amp;status=backlog`)
 }
 
 func TestHandleLibrarySelectedOptions(t *testing.T) {
